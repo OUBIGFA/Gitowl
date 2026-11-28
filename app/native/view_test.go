@@ -248,7 +248,7 @@ func TestOldRepositoryReplyCannotReplaceSelection(t *testing.T) {
 	h := newViewHarness(t)
 	h.a.ready = true
 	h.tt.Frame()
-	h.click(t, "Open project…")
+	h.click(t, "Open project")
 	h.tt.Type("C:/repos/old")
 	h.click(t, "Open")
 	old := h.request(t, "open")
@@ -303,17 +303,17 @@ func TestNativeErrorsDoNotInventEmptySuccess(t *testing.T) {
 	h := newViewHarness(t)
 	h.a.serviceErr = errors.New("service.js not found")
 	h.tt.Frame()
-	if !h.tt.HasText("Repository service unavailable: service.js not found") || h.tt.HasText("Working tree is clean.") || h.tt.HasText("No commits in this repository.") {
+	if !h.tt.HasText("Repository service unavailable: service.js not found") || h.tt.HasText("Working tree is clean") || h.tt.HasText("No commits in this repository") {
 		t.Fatalf("missing-service state: %q", h.tt.Texts())
 	}
 	h.a.serviceErr, h.a.ready = nil, true
 	h.tt.Frame()
-	h.click(t, "Open project…")
+	h.click(t, "Open project")
 	h.tt.Type("C:/repos/example")
 	h.click(t, "Open")
 	h.answer(t, "open", backend.Repository{ID: 1, Path: "C:/repos/example", Name: "example"}, nil)
 	h.answer(t, "status", backend.Status{}, errors.New("Git status failed"))
-	if !h.tt.HasText("Could not read changes: Git status failed") || h.tt.HasText("Working tree is clean.") {
+	if !h.tt.HasText("Could not read changes: Git status failed") || h.tt.HasText("Working tree is clean") {
 		t.Fatalf("failed status became clean tree: %q", h.tt.Texts())
 	}
 }
@@ -328,7 +328,7 @@ func TestNativeLanguageAndFollowSystemActions(t *testing.T) {
 		override = tag
 	}
 	h.tt.SetLocale("zh-Hans")
-	if !h.tt.HasText("打开项目…") || !h.tt.HasText("只读项目浏览") || h.tt.HasText("Open project…") || h.tt.HasText("Read-only project browser") {
+	if !h.tt.HasText("打开项目") || !h.tt.HasText("只读项目浏览") || h.tt.HasText("Open project") || h.tt.HasText("Read-only project browser") {
 		t.Fatalf("mixed-language view: %q", h.tt.Texts())
 	}
 	h.click(t, "设置")
@@ -354,7 +354,7 @@ func TestNativeLanguageAndFollowSystemActions(t *testing.T) {
 	h.tt.SetLocale("en")
 	h.click(t, "Close")
 	h.tt.SetLocale("zh-Hant")
-	if !h.tt.HasText("開啟專案…") || h.tt.HasText("Open project…") {
+	if !h.tt.HasText("開啟專案") || h.tt.HasText("Open project") {
 		t.Fatalf("traditional Chinese view: %q", h.tt.Texts())
 	}
 }
@@ -378,7 +378,7 @@ func TestMinimumWindowAndVirtualFileList(t *testing.T) {
 	if first != 0 || last < first || last > 100 || h.tt.HasText("file-09999.txt") {
 		t.Fatalf("list did not virtualize: visible %d..%d, text count %d", first, last, len(h.tt.Texts()))
 	}
-	for _, label := range []string{"Open project…", "Refresh", "Settings", "Version summary", "Save version"} {
+	for _, label := range []string{"Open project", "Refresh", "Settings", "Version summary", "Save version"} {
 		r, found := h.tt.Find(label)
 		if !found || r.X < 0 || r.X+r.W > 900 || r.Y+r.H > 620 {
 			t.Fatalf("control %q outside minimum window: %+v / %v", label, r, found)
@@ -396,9 +396,9 @@ func TestPreviewKindsUseProductionNativeView(t *testing.T) {
 		details string
 		message string
 	}{
-		{"binary", "", "Binary file — no text preview."},
-		{"unrenderable", "", "This file cannot be previewed."},
-		{"large-text", "", "This text diff is too large for the service to return."},
+		{"binary", "", "Binary file — no text preview"},
+		{"unrenderable", "", "This file cannot be previewed"},
+		{"large-text", "", "This text diff is too large for the service to return"},
 		{"submodule", `{"oldSha":"abc","newSha":"def"}`, "Submodule changes"},
 	} {
 		t.Run(test.kind, func(t *testing.T) {

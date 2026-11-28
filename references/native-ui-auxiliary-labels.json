@@ -5,14 +5,14 @@
     "zh-Hant": "選擇帳戶"
   },
   "aux.ConfirmAccountSignOut.title": {
-    "en": "Sign out of this account?",
-    "zh-Hans": "退出此账户？",
-    "zh-Hant": "登出此帳戶？"
+    "en": "Sign out of this account",
+    "zh-Hans": "退出此账户",
+    "zh-Hant": "登出此帳戶"
   },
   "aux.ConfirmAccountSignOut.description": {
-    "en": "Keep repository assignments to reuse this account next time, or clear them to choose an account again.",
-    "zh-Hans": "保留仓库分配以便下次继续使用此账户，或清除分配以重新选择账户。",
-    "zh-Hant": "保留儲存庫指派以便下次繼續使用此帳戶，或清除指派以重新選擇帳戶。"
+    "en": "Keep repository assignments to reuse this account next time, or clear them to choose an account again",
+    "zh-Hans": "保留仓库分配以便下次继续使用此账户，或清除分配以重新选择账户",
+    "zh-Hant": "保留儲存庫指派以便下次繼續使用此帳戶，或清除指派以重新選擇帳戶"
   },
   "aux.InstallGit.title": {
     "en": "Unable to locate Git",
@@ -20,9 +20,9 @@
     "zh-Hant": "找不到 Git"
   },
   "aux.InstallGit.description": {
-    "en": "Git is required to execute Git commands in your terminal. Install and configure Git, or open the terminal without it.",
-    "zh-Hans": "终端需要 Git 才能执行 Git 命令。请安装并配置 Git，或在没有 Git 的情况下打开终端。",
-    "zh-Hant": "終端機需要 Git 才能執行 Git 命令。請安裝並設定 Git，或在沒有 Git 的情況下開啟終端機。"
+    "en": "Git is required to execute Git commands in your terminal; install and configure Git, or open the terminal without it",
+    "zh-Hans": "终端需要 Git 才能执行 Git 命令；请安装并配置 Git，或在没有 Git 的情况下打开终端",
+    "zh-Hant": "終端機需要 Git 才能執行 Git 命令；請安裝並設定 Git，或在沒有 Git 的情況下開啟終端機"
   },
   "aux.About.title": {
     "en": "About",
@@ -30,9 +30,9 @@
     "zh-Hant": "關於"
   },
   "aux.About.description": {
-    "en": "Application information, updates, terms and open source notices.",
-    "zh-Hans": "应用信息、更新、条款和开源声明。",
-    "zh-Hant": "應用程式資訊、更新、條款和開源聲明。"
+    "en": "Application information, updates, terms and open source notices",
+    "zh-Hans": "应用信息、更新、条款和开源声明",
+    "zh-Hant": "應用程式資訊、更新、條款和開源聲明"
   },
   "aux.Acknowledgements.title": {
     "en": "License and Open Source Notices",
@@ -40,9 +40,9 @@
     "zh-Hant": "授權條款和開源聲明"
   },
   "aux.Acknowledgements.description": {
-    "en": "GitHub Desktop is an open source project under the MIT License and also distributes the libraries listed below.",
-    "zh-Hans": "GitHub Desktop 是采用 MIT 许可证的开源项目，并分发以下库。",
-    "zh-Hant": "GitHub Desktop 是採用 MIT 授權條款的開源專案，並散布以下程式庫。"
+    "en": "GitHub Desktop is an open source project under the MIT License and also distributes the libraries listed below",
+    "zh-Hans": "GitHub Desktop 是采用 MIT 许可证的开源项目，并分发以下库",
+    "zh-Hant": "GitHub Desktop 是採用 MIT 授權條款的開源專案，並散布以下程式庫"
   },
   "aux.UntrustedCertificate.title": {
     "en": "Untrusted server",
@@ -50,9 +50,9 @@
     "zh-Hant": "不受信任的伺服器"
   },
   "aux.UntrustedCertificate.description": {
-    "en": "The server identity cannot be verified. This certificate is invalid or untrusted. Attackers may be trying to steal your data. If unsure, cancel and contact your system administrator.",
-    "zh-Hans": "无法验证服务器身份。证书无效或不受信任，攻击者可能正在窃取您的数据。如果不确定，请取消并联系系统管理员。",
-    "zh-Hant": "無法驗證伺服器身分。憑證無效或不受信任，攻擊者可能正在竊取您的資料。如果不確定，請取消並聯絡系統管理員。"
+    "en": "The server identity cannot be verified; this certificate is invalid or untrusted; attackers may be trying to steal your data; if unsure, cancel and contact your system administrator",
+    "zh-Hans": "无法验证服务器身份；证书无效或不受信任，攻击者可能正在窃取您的数据；如果不确定，请取消并联系系统管理员",
+    "zh-Hant": "無法驗證伺服器身分；憑證無效或不受信任，攻擊者可能正在竊取您的資料；如果不確定，請取消並聯絡系統管理員"
   },
   "aux.TermsAndConditions.title": {
     "en": "GitHub Open Source Applications Terms and Conditions",
@@ -60,9 +60,9 @@
     "zh-Hant": "GitHub 開源應用程式條款與條件"
   },
   "aux.TermsAndConditions.description": {
-    "en": "Original legal terms are shown below.",
-    "zh-Hans": "以下为原始法律条款。",
-    "zh-Hant": "以下為原始法律條款。"
+    "en": "Original legal terms are shown below",
+    "zh-Hans": "以下为原始法律条款",
+    "zh-Hant": "以下為原始法律條款"
   },
   "aux.CLIInstalled.title": {
     "en": "Command line tool installed",
@@ -70,9 +70,9 @@
     "zh-Hant": "命令列工具已安裝"
   },
   "aux.CLIInstalled.description": {
-    "en": "The command line tool has been installed at the following location.",
-    "zh-Hans": "命令行工具已安装到以下位置。",
-    "zh-Hant": "命令列工具已安裝到以下位置。"
+    "en": "The command line tool has been installed at the following location",
+    "zh-Hans": "命令行工具已安装到以下位置",
+    "zh-Hant": "命令列工具已安裝到以下位置"
   },
   "aux.ExternalEditorFailed.title": {
     "en": "Unable to open external editor",
@@ -80,9 +80,9 @@
     "zh-Hant": "無法開啟外部編輯器"
   },
   "aux.ExternalEditorFailed.description": {
-    "en": "The external editor could not be launched.",
-    "zh-Hans": "无法启动外部编辑器。",
-    "zh-Hant": "無法啟動外部編輯器。"
+    "en": "The external editor could not be launched",
+    "zh-Hans": "无法启动外部编辑器",
+    "zh-Hant": "無法啟動外部編輯器"
   },
   "aux.CopilotAppNotFound.title": {
     "en": "GitHub Copilot",
@@ -90,19 +90,19 @@
     "zh-Hant": "GitHub Copilot"
   },
   "aux.CopilotAppNotFound.description": {
-    "en": "Could not find the GitHub Copilot App. Download it or configure its location in Preferences.",
-    "zh-Hans": "找不到 GitHub Copilot 应用。请下载该应用，或在偏好设置中配置其位置。",
-    "zh-Hant": "找不到 GitHub Copilot 應用程式。請下載該應用程式，或在偏好設定中設定其位置。"
+    "en": "Could not find the GitHub Copilot App; download it or configure its location in Preferences",
+    "zh-Hans": "找不到 GitHub Copilot 应用；请下载该应用，或在偏好设置中配置其位置",
+    "zh-Hant": "找不到 GitHub Copilot 應用程式；請下載該應用程式，或在偏好設定中設定其位置"
   },
   "aux.OpenWithExternalEditor.title": {
-    "en": "Open with…",
-    "zh-Hans": "打开方式…",
-    "zh-Hant": "開啟方式…"
+    "en": "Open with",
+    "zh-Hans": "打开方式",
+    "zh-Hant": "開啟方式"
   },
   "aux.OpenWithExternalEditor.description": {
-    "en": "Select an installed editor or configure a custom editor.",
-    "zh-Hans": "选择已安装的编辑器，或配置自定义编辑器。",
-    "zh-Hant": "選擇已安裝的編輯器，或設定自訂編輯器。"
+    "en": "Select an installed editor or configure a custom editor",
+    "zh-Hans": "选择已安装的编辑器，或配置自定义编辑器",
+    "zh-Hant": "選擇已安裝的編輯器，或設定自訂編輯器"
   },
   "aux.OpenShellFailed.title": {
     "en": "Unable to open shell",
@@ -110,9 +110,9 @@
     "zh-Hant": "無法開啟終端機"
   },
   "aux.OpenShellFailed.description": {
-    "en": "The configured shell could not be launched.",
-    "zh-Hans": "无法启动配置的终端。",
-    "zh-Hant": "無法啟動設定的終端機。"
+    "en": "The configured shell could not be launched",
+    "zh-Hans": "无法启动配置的终端",
+    "zh-Hant": "無法啟動設定的終端機"
   },
   "aux.InitializeLFS.title": {
     "en": "Initialize Git LFS",
@@ -120,19 +120,19 @@
     "zh-Hant": "初始化 Git LFS"
   },
   "aux.InitializeLFS.description": {
-    "en": "These repositories use Git LFS. To contribute, Git LFS must first be initialized. Initialize it now?",
-    "zh-Hans": "这些仓库使用 Git LFS。贡献前必须先初始化 Git LFS。现在初始化吗？",
-    "zh-Hant": "這些儲存庫使用 Git LFS。貢獻前必須先初始化 Git LFS。現在初始化嗎？"
+    "en": "These repositories use Git LFS; to contribute, Git LFS must first be initialized; initialize it now",
+    "zh-Hans": "这些仓库使用 Git LFS；贡献前必须先初始化 Git LFS；现在初始化吗",
+    "zh-Hant": "這些儲存庫使用 Git LFS；貢獻前必須先初始化 Git LFS；現在初始化嗎"
   },
   "aux.LFSAttributeMismatch.title": {
-    "en": "Update existing Git LFS filters?",
-    "zh-Hans": "更新现有 Git LFS 过滤器？",
-    "zh-Hant": "更新現有 Git LFS 篩選器？"
+    "en": "Update existing Git LFS filters",
+    "zh-Hans": "更新现有 Git LFS 过滤器",
+    "zh-Hant": "更新現有 Git LFS 篩選器"
   },
   "aux.LFSAttributeMismatch.description": {
-    "en": "Git LFS filters in your global Git config do not match the expected values. Update them now?",
-    "zh-Hans": "全局 Git 配置中的 Git LFS 过滤器与预期值不符。现在更新吗？",
-    "zh-Hant": "全域 Git 設定中的 Git LFS 篩選器與預期值不符。現在更新嗎？"
+    "en": "Git LFS filters in your global Git config do not match the expected values; update them now",
+    "zh-Hans": "全局 Git 配置中的 Git LFS 过滤器与预期值不符；现在更新吗",
+    "zh-Hant": "全域 Git 設定中的 Git LFS 篩選器與預期值不符；現在更新嗎"
   },
   "aux.ReleaseNotes.title": {
     "en": "Release notes",
@@ -140,9 +140,9 @@
     "zh-Hant": "版本說明"
   },
   "aux.ReleaseNotes.description": {
-    "en": "Changes in this release.",
-    "zh-Hans": "此版本的改动。",
-    "zh-Hant": "此版本的變更。"
+    "en": "Changes in this release",
+    "zh-Hans": "此版本的改动",
+    "zh-Hant": "此版本的變更"
   },
   "aux.DeletePullRequest.title": {
     "en": "Delete branch",
@@ -150,9 +150,9 @@
     "zh-Hant": "刪除分支"
   },
   "aux.DeletePullRequest.description": {
-    "en": "This branch may have an open pull request. If it has been merged, you can also delete the remote branch on GitHub.",
-    "zh-Hans": "此分支可能关联尚未合并的拉取请求。如果已合并，也可以前往 GitHub 删除远程分支。",
-    "zh-Hant": "此分支可能關聯尚未合併的提取要求。如果已合併，也可以前往 GitHub 刪除遠端分支。"
+    "en": "This branch may have an open pull request; if it has been merged, you can also delete the remote branch on GitHub",
+    "zh-Hans": "此分支可能关联尚未合并的拉取请求；如果已合并，也可以前往 GitHub 删除远程分支",
+    "zh-Hant": "此分支可能關聯尚未合併的提取要求；如果已合併，也可以前往 GitHub 刪除遠端分支"
   },
   "aux.PushRejectedDueToMissingWorkflowScope.title": {
     "en": "Push rejected",
@@ -160,9 +160,9 @@
     "zh-Hant": "推送遭拒"
   },
   "aux.PushRejectedDueToMissingWorkflowScope.description": {
-    "en": "The push changes a workflow file. Additional permissions are required. Continue in your browser to grant permission to update workflow files?",
-    "zh-Hans": "推送修改了工作流文件，需要额外权限。是否在浏览器中继续，授予更新工作流文件的权限？",
-    "zh-Hant": "推送修改了工作流程檔案，需要額外權限。是否在瀏覽器中繼續，授予更新工作流程檔案的權限？"
+    "en": "The push changes a workflow file; additional permissions are required; continue in your browser to grant permission to update workflow files",
+    "zh-Hans": "推送修改了工作流文件，需要额外权限；是否在浏览器中继续，授予更新工作流文件的权限",
+    "zh-Hant": "推送修改了工作流程檔案，需要額外權限；是否在瀏覽器中繼續，授予更新工作流程檔案的權限"
   },
   "aux.SAMLReauthRequired.title": {
     "en": "Re-authorization required",
@@ -170,29 +170,29 @@
     "zh-Hant": "需要重新授權"
   },
   "aux.SAMLReauthRequired.description": {
-    "en": "This organization enforces SAML SSO. Sign in again and grant permission to access its repositories?",
-    "zh-Hans": "此组织实施 SAML SSO。是否重新登录并授予访问其仓库的权限？",
-    "zh-Hant": "此組織實施 SAML SSO。是否重新登入並授予存取其儲存庫的權限？"
+    "en": "This organization enforces SAML SSO; sign in again and grant permission to access its repositories",
+    "zh-Hans": "此组织实施 SAML SSO；是否重新登录并授予访问其仓库的权限",
+    "zh-Hant": "此組織實施 SAML SSO；是否重新登入並授予存取其儲存庫的權限"
   },
   "aux.MoveToApplicationsFolder.title": {
-    "en": "Move to the Applications folder?",
-    "zh-Hans": "移至“应用程序”文件夹？",
-    "zh-Hant": "移至「應用程式」資料夾？"
+    "en": "Move to the Applications folder",
+    "zh-Hans": "移至“应用程序”文件夹",
+    "zh-Hant": "移至「應用程式」資料夾"
   },
   "aux.MoveToApplicationsFolder.description": {
-    "en": "Running outside the Applications folder can cause problems, including signing in. Moving the application will restart it.",
-    "zh-Hans": "从“应用程序”文件夹以外的位置运行可能导致问题，包括无法登录。移动应用会将其重启。",
-    "zh-Hant": "從「應用程式」資料夾以外的位置執行可能導致問題，包括無法登入。移動應用程式會將其重新啟動。"
+    "en": "Running outside the Applications folder can cause problems, including signing in; moving the application will restart it",
+    "zh-Hans": "从“应用程序”文件夹以外的位置运行可能导致问题，包括无法登录；移动应用会将其重启",
+    "zh-Hant": "從「應用程式」資料夾以外的位置執行可能導致問題，包括無法登入；移動應用程式會將其重新啟動"
   },
   "aux.ThankYou.title": {
-    "en": "Thank you!",
-    "zh-Hans": "谢谢！",
-    "zh-Hant": "謝謝！"
+    "en": "Thank you",
+    "zh-Hans": "谢谢",
+    "zh-Hant": "謝謝"
   },
   "aux.ThankYou.description": {
-    "en": "Thank you for your contributions and for making the application better for everyone.",
-    "zh-Hans": "感谢您的贡献，让应用更好地服务所有人。",
-    "zh-Hant": "感謝您的貢獻，讓應用程式更好地服務所有人。"
+    "en": "Thank you for your contributions and for making the application better for everyone",
+    "zh-Hans": "感谢您的贡献，让应用更好地服务所有人",
+    "zh-Hant": "感謝您的貢獻，讓應用程式更好地服務所有人"
   },
   "aux.InvalidatedToken.title": {
     "en": "Invalidated account token",
@@ -200,9 +200,9 @@
     "zh-Hant": "帳戶權杖已失效"
   },
   "aux.InvalidatedToken.description": {
-    "en": "Your account token is no longer valid and you have been signed out. Sign in to this account again?",
-    "zh-Hans": "账户令牌已失效，您已退出登录。是否重新登录此账户？",
-    "zh-Hant": "帳戶權杖已失效，您已登出。是否重新登入此帳戶？"
+    "en": "Your account token is no longer valid and you have been signed out; sign in to this account again",
+    "zh-Hans": "账户令牌已失效，您已退出登录；是否重新登录此账户",
+    "zh-Hant": "帳戶權杖已失效，您已登出；是否重新登入此帳戶"
   },
   "aux.PullRequestChecksFailed.title": {
     "en": "Pull request checks failed",
@@ -210,9 +210,9 @@
     "zh-Hant": "提取要求檢查失敗"
   },
   "aux.PullRequestChecksFailed.description": {
-    "en": "Review the failed checks and steps. Switch to the pull request to start fixing them.",
-    "zh-Hans": "查看失败的检查及步骤。切换到拉取请求以开始修复。",
-    "zh-Hant": "查看失敗的檢查及步驟。切換到提取要求以開始修復。"
+    "en": "Review the failed checks and steps; switch to the pull request to start fixing them",
+    "zh-Hans": "查看失败的检查及步骤；切换到拉取请求以开始修复",
+    "zh-Hant": "查看失敗的檢查及步驟；切換到提取要求以開始修復"
   },
   "aux.CICheckRunRerun.title": {
     "en": "Re-run checks",
@@ -220,9 +220,9 @@
     "zh-Hant": "重新執行檢查"
   },
   "aux.CICheckRunRerun.description": {
-    "en": "New attempts include dependent jobs. Checks cannot be re-run if they are over a month old, unfinished, or not configured to be re-run.",
-    "zh-Hans": "新尝试会包含依赖任务。超过一个月、未完成或未配置为可重新运行的检查无法重新运行。",
-    "zh-Hant": "新嘗試會包含相依工作。超過一個月、未完成或未設定為可重新執行的檢查無法重新執行。"
+    "en": "New attempts include dependent jobs; checks cannot be re-run if they are over a month old, unfinished, or not configured to be re-run",
+    "zh-Hans": "新尝试会包含依赖任务；超过一个月、未完成或未配置为可重新运行的检查无法重新运行",
+    "zh-Hant": "新嘗試會包含相依工作；超過一個月、未完成或未設定為可重新執行的檢查無法重新執行"
   },
   "aux.PullRequestReview.title": {
     "en": "Pull request review",
@@ -230,9 +230,9 @@
     "zh-Hant": "提取要求審查"
   },
   "aux.PullRequestReview.description": {
-    "en": "Review activity on your pull request.",
-    "zh-Hans": "拉取请求的审查动态。",
-    "zh-Hant": "提取要求的審查動態。"
+    "en": "Review activity on your pull request",
+    "zh-Hans": "拉取请求的审查动态",
+    "zh-Hant": "提取要求的審查動態"
   },
   "aux.UnreachableCommits.title": {
     "en": "Commit reachability",
@@ -240,9 +240,9 @@
     "zh-Hant": "提交可達性"
   },
   "aux.UnreachableCommits.description": {
-    "en": "Only commits in the ancestry path of the most recent selected commit contribute changes to this diff.",
-    "zh-Hans": "仅所选最新提交的祖先路径中的提交会在此差异中贡献改动。",
-    "zh-Hant": "僅所選最新提交的祖先路徑中的提交會在此差異中貢獻變更。"
+    "en": "Only commits in the ancestry path of the most recent selected commit contribute changes to this diff",
+    "zh-Hans": "仅所选最新提交的祖先路径中的提交会在此差异中贡献改动",
+    "zh-Hant": "僅所選最新提交的祖先路徑中的提交會在此差異中貢獻變更"
   },
   "aux.StartPullRequest.title": {
     "en": "Preview pull request",
@@ -250,19 +250,19 @@
     "zh-Hant": "預覽提取要求"
   },
   "aux.StartPullRequest.description": {
-    "en": "Compare your branch with a base branch before continuing on GitHub.",
-    "zh-Hans": "前往 GitHub 之前，将当前分支与基础分支比较。",
-    "zh-Hant": "前往 GitHub 之前，將目前分支與基底分支比較。"
+    "en": "Compare your branch with a base branch before continuing on GitHub",
+    "zh-Hans": "前往 GitHub 之前，将当前分支与基础分支比较",
+    "zh-Hant": "前往 GitHub 之前，將目前分支與基底分支比較"
   },
   "aux.InstallingUpdate.title": {
-    "en": "Installing update…",
-    "zh-Hans": "正在安装更新…",
-    "zh-Hant": "正在安裝更新…"
+    "en": "Installing update",
+    "zh-Hans": "正在安装更新",
+    "zh-Hant": "正在安裝更新"
   },
   "aux.InstallingUpdate.description": {
-    "en": "Do not close the application while the update is in progress. Closing now may break your installation.",
-    "zh-Hans": "更新进行中请勿关闭应用。现在关闭可能损坏安装。",
-    "zh-Hant": "更新進行中請勿關閉應用程式。現在關閉可能損壞安裝。"
+    "en": "Do not close the application while the update is in progress; closing now may break your installation",
+    "zh-Hans": "更新进行中请勿关闭应用；现在关闭可能损坏安装",
+    "zh-Hant": "更新進行中請勿關閉應用程式；現在關閉可能損壞安裝"
   },
   "aux.PullRequestComment.title": {
     "en": "Pull request comment",
@@ -270,9 +270,9 @@
     "zh-Hant": "提取要求留言"
   },
   "aux.PullRequestComment.description": {
-    "en": "Comment activity on your pull request.",
-    "zh-Hans": "拉取请求的评论动态。",
-    "zh-Hant": "提取要求的留言動態。"
+    "en": "Comment activity on your pull request",
+    "zh-Hans": "拉取请求的评论动态",
+    "zh-Hant": "提取要求的留言動態"
   },
   "aux.PushProtectionError.title": {
     "en": "Push blocked: secret detected",
@@ -280,9 +280,9 @@
     "zh-Hant": "推送遭封鎖：偵測到機密"
   },
   "aux.PushProtectionError.description": {
-    "en": "Secret Scanning found secrets in the commits you attempted to push. Exposing secrets allows others to identify them, access resources, act as their owner, or push them without blocking. Consider removing secrets from your commits and history.",
-    "zh-Hans": "机密扫描在尝试推送的提交中发现了机密。公开机密可能允许他人识别机密、访问资源、冒充所有者，或在不被阻止的情况下推送机密。请考虑从提交及历史中移除机密。",
-    "zh-Hant": "機密掃描在嘗試推送的提交中發現了機密。公開機密可能允許他人識別機密、存取資源、冒充擁有者，或在不被封鎖的情況下推送機密。請考慮從提交及歷程中移除機密。"
+    "en": "Secret Scanning found secrets in the commits you attempted to push; exposing secrets allows others to identify them, access resources, act as their owner, or push them without blocking; consider removing secrets from your commits and history",
+    "zh-Hans": "机密扫描在尝试推送的提交中发现了机密；公开机密可能允许他人识别机密、访问资源、冒充所有者，或在不被阻止的情况下推送机密；请考虑从提交及历史中移除机密",
+    "zh-Hant": "機密掃描在嘗試推送的提交中發現了機密；公開機密可能允許他人識別機密、存取資源、冒充擁有者，或在不被封鎖的情況下推送機密；請考慮從提交及歷程中移除機密"
   },
   "aux.BypassPushProtection.title": {
     "en": "Bypass push detection",
@@ -290,9 +290,9 @@
     "zh-Hant": "略過推送偵測"
   },
   "aux.BypassPushProtection.description": {
-    "en": "Why are you bypassing this secret? Select an explicit reason. Allowing a real secret exposes it and may open a security alert and notify repository admins.",
-    "zh-Hans": "为何绕过此机密？请明确选择原因。允许公开真实机密可能触发安全警报并通知仓库管理员。",
-    "zh-Hant": "為何略過此機密？請明確選擇原因。允許公開真實機密可能觸發安全警示並通知儲存庫管理員。"
+    "en": "Why are you bypassing this secret; select an explicit reason; allowing a real secret exposes it and may open a security alert and notify repository admins",
+    "zh-Hans": "为何绕过此机密？请明确选择原因；允许公开真实机密可能触发安全警报并通知仓库管理员",
+    "zh-Hant": "為何略過此機密？請明確選擇原因；允許公開真實機密可能觸發安全警示並通知儲存庫管理員"
   },
   "aux.CommitProgress.title": {
     "en": "Committing changes",
@@ -300,9 +300,9 @@
     "zh-Hant": "正在提交變更"
   },
   "aux.CommitProgress.description": {
-    "en": "Live output from the current commit operation. Closing this view does not abort the operation.",
-    "zh-Hans": "当前提交操作的实时输出。关闭此视图不会中止操作。",
-    "zh-Hant": "目前提交操作的即時輸出。關閉此檢視不會中止操作。"
+    "en": "Live output from the current commit operation; closing this view does not abort the operation",
+    "zh-Hans": "当前提交操作的实时输出；关闭此视图不会中止操作",
+    "zh-Hant": "目前提交操作的即時輸出；關閉此檢視不會中止操作"
   },
   "aux.linesAdded": {
     "en": "Lines added",
@@ -460,9 +460,9 @@
     "zh-Hant": "支援的作業系統"
   },
   "aux.loading": {
-    "en": "Loading…",
-    "zh-Hans": "正在加载…",
-    "zh-Hant": "正在載入…"
+    "en": "Loading",
+    "zh-Hans": "正在加载",
+    "zh-Hant": "正在載入"
   },
   "aux.license": {
     "en": "License",
@@ -555,9 +555,9 @@
     "zh-Hant": "選擇編輯器"
   },
   "aux.customEditor": {
-    "en": "Configure custom editor…",
-    "zh-Hans": "配置自定义编辑器…",
-    "zh-Hant": "設定自訂編輯器…"
+    "en": "Configure custom editor",
+    "zh-Hans": "配置自定义编辑器",
+    "zh-Hant": "設定自訂編輯器"
   },
   "aux.customPath": {
     "en": "Custom editor path",
@@ -845,19 +845,19 @@
     "zh-Hant": "提交數量"
   },
   "aux.noDefaultBranch": {
-    "en": "Could not find a default branch. Select a base branch above.",
-    "zh-Hans": "找不到默认分支。请在上方选择基础分支。",
-    "zh-Hant": "找不到預設分支。請在上方選擇基底分支。"
+    "en": "Could not find a default branch; select a base branch above",
+    "zh-Hans": "找不到默认分支；请在上方选择基础分支",
+    "zh-Hant": "找不到預設分支；請在上方選擇基底分支"
   },
   "aux.unrelatedHistories": {
-    "en": "There are no changes: these branches have entirely different histories.",
-    "zh-Hans": "没有可比较的改动：这些分支的历史完全不同。",
-    "zh-Hant": "沒有可比較的變更：這些分支的歷程完全不同。"
+    "en": "There are no changes: these branches have entirely different histories",
+    "zh-Hans": "没有可比较的改动：这些分支的历史完全不同",
+    "zh-Hant": "沒有可比較的變更：這些分支的歷程完全不同"
   },
   "aux.noChanges": {
-    "en": "There are no changes: the base branch is up to date with all commits.",
-    "zh-Hans": "没有改动：基础分支已包含所有提交。",
-    "zh-Hant": "沒有變更：基底分支已包含所有提交。"
+    "en": "There are no changes: the base branch is up to date with all commits",
+    "zh-Hans": "没有改动：基础分支已包含所有提交",
+    "zh-Hant": "沒有變更：基底分支已包含所有提交"
   },
   "aux.allCommits": {
     "en": "Showing changes from all commits",
@@ -990,24 +990,24 @@
     "zh-Hant": "機密描述"
   },
   "aux.reason": {
-    "en": "Why are you bypassing this secret?",
-    "zh-Hans": "为何绕过此机密？",
-    "zh-Hant": "為何略過此機密？"
+    "en": "Why are you bypassing this secret",
+    "zh-Hans": "为何绕过此机密",
+    "zh-Hant": "為何略過此機密"
   },
   "aux.reason.used_in_tests": {
-    "en": "It's used in tests — it poses no risk and cannot grant access to sensitive information.",
-    "zh-Hans": "仅用于测试：不构成风险，也无法用于访问敏感信息。",
-    "zh-Hant": "僅用於測試：不構成風險，也無法用於存取敏感資訊。"
+    "en": "It's used in tests — it poses no risk and cannot grant access to sensitive information",
+    "zh-Hans": "仅用于测试：不构成风险，也无法用于访问敏感信息",
+    "zh-Hant": "僅用於測試：不構成風險，也無法用於存取敏感資訊"
   },
   "aux.reason.false_positive": {
-    "en": "It's a false positive — the detected string is not a secret.",
-    "zh-Hans": "误报：检测到的字符串并非机密。",
-    "zh-Hant": "誤報：偵測到的字串並非機密。"
+    "en": "It's a false positive — the detected string is not a secret",
+    "zh-Hans": "误报：检测到的字符串并非机密",
+    "zh-Hant": "誤報：偵測到的字串並非機密"
   },
   "aux.reason.will_fix_later": {
-    "en": "I'll fix it later — it is real; I understand the risk and must revoke it. An alert will notify repository admins.",
-    "zh-Hans": "稍后修复：机密是真实的，我了解风险并必须撤销它。安全警报将通知仓库管理员。",
-    "zh-Hant": "稍後修復：機密是真實的，我瞭解風險並必須撤銷它。安全警示將通知儲存庫管理員。"
+    "en": "I'll fix it later — it is real; I understand the risk and must revoke it; an alert will notify repository admins",
+    "zh-Hans": "稍后修复：机密是真实的，我了解风险并必须撤销它；安全警报将通知仓库管理员",
+    "zh-Hant": "稍後修復：機密是真實的，我瞭解風險並必須撤銷它；安全警示將通知儲存庫管理員"
   },
   "aux.allowSecret": {
     "en": "Allow me to expose this secret",
@@ -1025,84 +1025,84 @@
     "zh-Hant": "合併狀態無法使用"
   },
   "aux.merge.loading": {
-    "en": "Checking mergeability… You can still create the pull request.",
-    "zh-Hans": "正在检查可合并性…您仍可创建拉取请求。",
-    "zh-Hant": "正在檢查可合併性…您仍可建立提取要求。"
+    "en": "Checking mergeability… You can still create the pull request",
+    "zh-Hans": "正在检查可合并性…您仍可创建拉取请求",
+    "zh-Hant": "正在檢查可合併性…您仍可建立提取要求"
   },
   "aux.merge.clean": {
-    "en": "Able to merge. These branches can be automatically merged.",
-    "zh-Hans": "可以合并。这些分支可以自动合并。",
-    "zh-Hant": "可以合併。這些分支可以自動合併。"
+    "en": "Able to merge; these branches can be automatically merged",
+    "zh-Hans": "可以合并；这些分支可以自动合并",
+    "zh-Hant": "可以合併；這些分支可以自動合併"
   },
   "aux.merge.conflicts": {
-    "en": "Cannot automatically merge. You can still create the pull request.",
-    "zh-Hans": "无法自动合并。您仍可创建拉取请求。",
-    "zh-Hant": "無法自動合併。您仍可建立提取要求。"
+    "en": "Cannot automatically merge; you can still create the pull request",
+    "zh-Hans": "无法自动合并；您仍可创建拉取请求",
+    "zh-Hant": "無法自動合併；您仍可建立提取要求"
   },
   "aux.merge.invalid": {
-    "en": "Error checking merge status. Unable to merge unrelated histories.",
-    "zh-Hans": "检查合并状态出错。无法合并无关历史。",
-    "zh-Hant": "檢查合併狀態出錯。無法合併無關歷程。"
+    "en": "Error checking merge status; unable to merge unrelated histories",
+    "zh-Hans": "检查合并状态出错；无法合并无关历史",
+    "zh-Hant": "檢查合併狀態出錯；無法合併無關歷程"
   },
   "aux.update.checking": {
-    "en": "Checking for updates…",
-    "zh-Hans": "正在检查更新…",
-    "zh-Hant": "正在檢查更新…"
+    "en": "Checking for updates",
+    "zh-Hans": "正在检查更新",
+    "zh-Hant": "正在檢查更新"
   },
   "aux.update.downloading": {
-    "en": "Downloading update…",
-    "zh-Hans": "正在下载更新…",
-    "zh-Hant": "正在下載更新…"
+    "en": "Downloading update",
+    "zh-Hans": "正在下载更新",
+    "zh-Hant": "正在下載更新"
   },
   "aux.update.latest": {
-    "en": "You have the latest version.",
-    "zh-Hans": "您使用的是最新版本。",
-    "zh-Hant": "您使用的是最新版本。"
+    "en": "You have the latest version",
+    "zh-Hans": "您使用的是最新版本",
+    "zh-Hant": "您使用的是最新版本"
   },
   "aux.update.ready": {
-    "en": "An update is ready to be installed.",
-    "zh-Hans": "更新已准备好安装。",
-    "zh-Hant": "更新已準備好安裝。"
+    "en": "An update is ready to be installed",
+    "zh-Hans": "更新已准备好安装",
+    "zh-Hant": "更新已準備好安裝"
   },
   "aux.update.notChecked": {
-    "en": "Updates have not been checked yet.",
-    "zh-Hans": "尚未检查更新。",
-    "zh-Hant": "尚未檢查更新。"
+    "en": "Updates have not been checked yet",
+    "zh-Hans": "尚未检查更新",
+    "zh-Hant": "尚未檢查更新"
   },
   "aux.update.development": {
-    "en": "Running in development; updates are disabled.",
-    "zh-Hans": "开发模式运行中，不接收更新。",
-    "zh-Hant": "開發模式執行中，不接收更新。"
+    "en": "Running in development; updates are disabled",
+    "zh-Hans": "开发模式运行中，不接收更新",
+    "zh-Hant": "開發模式執行中，不接收更新"
   },
   "aux.update.unsupportedOS": {
-    "en": "This operating system is no longer supported. Updates are disabled.",
-    "zh-Hans": "此操作系统已不再受支持，更新已禁用。",
-    "zh-Hant": "此作業系統已不再受支援，更新已停用。"
+    "en": "This operating system is no longer supported; updates are disabled",
+    "zh-Hans": "此操作系统已不再受支持，更新已禁用",
+    "zh-Hant": "此作業系統已不再受支援，更新已停用"
   },
   "aux.update.missingLastChecked": {
-    "en": "Could not determine when an update was last checked. Try a manual check or contact GitHub Support.",
-    "zh-Hans": "无法确定上次检查更新的时间。请手动检查或联系 GitHub 支持。",
-    "zh-Hant": "無法確定上次檢查更新的時間。請手動檢查或聯絡 GitHub 支援。"
+    "en": "Could not determine when an update was last checked; try a manual check or contact GitHub Support",
+    "zh-Hans": "无法确定上次检查更新的时间；请手动检查或联系 GitHub 支持",
+    "zh-Hant": "無法確定上次檢查更新的時間；請手動檢查或聯絡 GitHub 支援"
   },
   "aux.publishBranch.title": {
-    "en": "Publish branch?",
-    "zh-Hans": "发布分支？",
-    "zh-Hant": "發佈分支？"
+    "en": "Publish branch",
+    "zh-Hans": "发布分支",
+    "zh-Hant": "發佈分支"
   },
   "aux.publishBranch.description": {
-    "en": "This branch must be published before opening a pull request. Publish it now and continue in your browser?",
-    "zh-Hans": "创建拉取请求前必须先发布此分支。现在发布并在浏览器中继续吗？",
-    "zh-Hant": "建立提取要求前必須先發佈此分支。現在發佈並在瀏覽器中繼續嗎？"
+    "en": "This branch must be published before opening a pull request; publish it now and continue in your browser",
+    "zh-Hans": "创建拉取请求前必须先发布此分支；现在发布并在浏览器中继续吗",
+    "zh-Hant": "建立提取要求前必須先發佈此分支；現在發佈並在瀏覽器中繼續嗎"
   },
   "aux.pushCommits.title": {
-    "en": "Push local changes?",
-    "zh-Hans": "推送本地改动？",
-    "zh-Hant": "推送本機變更？"
+    "en": "Push local changes",
+    "zh-Hans": "推送本地改动",
+    "zh-Hant": "推送本機變更"
   },
   "aux.pushCommits.description": {
-    "en": "This branch has commits that have not been pushed. Push them before creating a pull request, or explicitly create without pushing.",
-    "zh-Hans": "此分支有尚未推送的提交。先推送再创建拉取请求，或明确选择不推送直接创建。",
-    "zh-Hant": "此分支有尚未推送的提交。先推送再建立提取要求，或明確選擇不推送直接建立。"
+    "en": "This branch has commits that have not been pushed; push them before creating a pull request, or explicitly create without pushing",
+    "zh-Hans": "此分支有尚未推送的提交；先推送再创建拉取请求，或明确选择不推送直接创建",
+    "zh-Hant": "此分支有尚未推送的提交；先推送再建立提取要求，或明確選擇不推送直接建立"
   },
   "aux.publishBranch": {
     "en": "Publish branch",
@@ -1130,9 +1130,9 @@
     "zh-Hant": "開始教學"
   },
   "aux.CreateTutorialRepository.description": {
-    "en": "This creates a local repository and pushes it to the account below. It will be private and visible only to you.",
-    "zh-Hans": "这将创建本地仓库并推送至以下账户。仓库保持私有，仅您可见。",
-    "zh-Hant": "這將建立本機儲存庫並推送至以下帳戶。儲存庫保持私人，僅您可見。"
+    "en": "This creates a local repository and pushes it to the account below; it will be private and visible only to you",
+    "zh-Hans": "这将创建本地仓库并推送至以下账户；仓库保持私有，仅您可见",
+    "zh-Hant": "這將建立本機儲存庫並推送至以下帳戶；儲存庫保持私人，僅您可見"
   },
   "aux.ConfirmExitTutorial.title": {
     "en": "Exit tutorial",
@@ -1140,9 +1140,9 @@
     "zh-Hant": "離開教學"
   },
   "aux.ConfirmExitTutorial.description": {
-    "en": "Leave the tutorial and return to the home screen? You can resume it later.",
-    "zh-Hans": "离开教程并返回首页？稍后可以继续教程。",
-    "zh-Hant": "離開教學並返回首頁？稍後可以繼續教學。"
+    "en": "Leave the tutorial and return to the home screen; you can resume it later",
+    "zh-Hans": "离开教程并返回首页？稍后可以继续教程",
+    "zh-Hant": "離開教學並返回首頁？稍後可以繼續教學"
   },
   "aux.tutorialProgress": {
     "en": "Tutorial repository progress",
@@ -1170,9 +1170,9 @@
     "zh-Hant": "應用程式 Bundle ID"
   },
   "aux.developmentOnly": {
-    "en": "These tools require the original test-menu capability. Release builds disable debug tools by default.",
-    "zh-Hans": "这些工具需要启用原测试菜单能力。发布构建默认不启用调试工具。",
-    "zh-Hant": "這些工具需要啟用原測試選單能力。發佈組建預設不啟用除錯工具。"
+    "en": "These tools require the original test-menu capability; release builds disable debug tools by default",
+    "zh-Hans": "这些工具需要启用原测试菜单能力；发布构建默认不启用调试工具",
+    "zh-Hant": "這些工具需要啟用原測試選單能力；發佈組建預設不啟用除錯工具"
   },
   "aux.TestIcons.title": {
     "en": "Icon preview",
@@ -1180,9 +1180,9 @@
     "zh-Hant": "圖示預覽"
   },
   "aux.TestIcons.description": {
-    "en": "All size variants from the original, locked Octicons library.",
-    "zh-Hans": "原始锁定 Octicons 图标库的全部尺寸变体。",
-    "zh-Hant": "原始鎖定 Octicons 圖示庫的全部尺寸變體。"
+    "en": "All size variants from the original, locked Octicons library",
+    "zh-Hans": "原始锁定 Octicons 图标库的全部尺寸变体",
+    "zh-Hant": "原始鎖定 Octicons 圖示庫的全部尺寸變體"
   },
   "aux.icons": {
     "en": "Octicons",
@@ -1195,9 +1195,9 @@
     "zh-Hant": "關於——更新測試"
   },
   "aux.TestAbout.description": {
-    "en": "Simulated update timing only. Installing from this test view just closes it; it does not install an update.",
-    "zh-Hans": "仅模拟更新时序。在此测试视图中选择安装只会关闭视图，不会安装更新。",
-    "zh-Hant": "僅模擬更新時序。在此測試檢視中選擇安裝只會關閉檢視，不會安裝更新。"
+    "en": "Simulated update timing only; installing from this test view just closes it; it does not install an update",
+    "zh-Hans": "仅模拟更新时序；在此测试视图中选择安装只会关闭视图，不会安装更新",
+    "zh-Hant": "僅模擬更新時序；在此測試檢視中選擇安裝只會關閉檢視，不會安裝更新"
   },
   "aux.TestCLIAction.title": {
     "en": "Dispatch CLI action",
@@ -1205,9 +1205,9 @@
     "zh-Hant": "分派 CLI 操作"
   },
   "aux.TestCLIAction.description": {
-    "en": "Development tool for the real CLI entry. Dispatching can open or clone a repository; results are not simulated.",
-    "zh-Hans": "真实 CLI 入口的开发测试工具。分发可能打开或克隆仓库，结果不会被模拟。",
-    "zh-Hant": "真實 CLI 入口的開發測試工具。分派可能開啟或複製儲存庫，結果不會被模擬。"
+    "en": "Development tool for the real CLI entry; dispatching can open or clone a repository; results are not simulated",
+    "zh-Hans": "真实 CLI 入口的开发测试工具；分发可能打开或克隆仓库，结果不会被模拟",
+    "zh-Hant": "真實 CLI 入口的開發測試工具；分派可能開啟或複製儲存庫，結果不會被模擬"
   },
   "aux.cliKind": {
     "en": "CLI action",
@@ -1251,9 +1251,9 @@
     "zh-Hant": "測試權杖到期"
   },
   "aux.TestTokenExpiration.description": {
-    "en": "Override local expiration only, not the token's actual lifetime. Overrides reset on renewal or restart. Ordinary requests renew within 10 minutes of expiry; Copilot session creation renews within 61 minutes and 1 second. No credentials are displayed or saved here.",
-    "zh-Hans": "仅覆盖本地过期时间，不改变令牌的真实有效期。续期或重启会重置覆盖。普通请求在到期前 10 分钟内续期，Copilot 会话创建在到期前 61 分 1 秒内续期。此处不显示或保存凭据。",
-    "zh-Hant": "僅覆寫本機到期時間，不改變權杖的真實有效期。續期或重新啟動會重設覆寫。一般請求在到期前 10 分鐘內續期，Copilot 工作階段建立在到期前 61 分 1 秒內續期。此處不顯示或儲存憑證。"
+    "en": "Override local expiration only, not the token's actual lifetime; overrides reset on renewal or restart; ordinary requests renew within 10 minutes of expiry; Copilot session creation renews within 61 minutes and 1 second; no credentials are displayed or saved here",
+    "zh-Hans": "仅覆盖本地过期时间，不改变令牌的真实有效期；续期或重启会重置覆盖；普通请求在到期前 10 分钟内续期，Copilot 会话创建在到期前 61 分 1 秒内续期；此处不显示或保存凭据",
+    "zh-Hant": "僅覆寫本機到期時間，不改變權杖的真實有效期；續期或重新啟動會重設覆寫；一般請求在到期前 10 分鐘內續期，Copilot 工作階段建立在到期前 61 分 1 秒內續期；此處不顯示或儲存憑證"
   },
   "aux.testAccount": { "en": "Account", "zh-Hans": "账户", "zh-Hant": "帳戶" },
   "aux.testDateTime": {
@@ -1277,9 +1277,9 @@
     "zh-Hant": "原始到期時間"
   },
   "aux.notRefreshable": {
-    "en": "Sign in with short-lived tokens to test expiration; this account has no refreshable token.",
-    "zh-Hans": "此账户没有可续期令牌。请启用短期令牌并重新登录后测试过期时间。",
-    "zh-Hant": "此帳戶沒有可續期權杖。請啟用短期權杖並重新登入後測試到期時間。"
+    "en": "Sign in with short-lived tokens to test expiration; this account has no refreshable token",
+    "zh-Hans": "此账户没有可续期令牌；请启用短期令牌并重新登录后测试过期时间",
+    "zh-Hant": "此帳戶沒有可續期權杖；請啟用短期權杖並重新登入後測試到期時間"
   },
   "aux.applyExpiration": {
     "en": "Apply expiry",
@@ -1327,19 +1327,19 @@
     "zh-Hant": "重新載入詳細資料"
   },
   "aux.tokenRestored": {
-    "en": "Original expiration restored.",
-    "zh-Hans": "原始过期时间已恢复。",
-    "zh-Hant": "原始到期時間已還原。"
+    "en": "Original expiration restored",
+    "zh-Hans": "原始过期时间已恢复",
+    "zh-Hant": "原始到期時間已還原"
   },
   "aux.tokenApplied": {
-    "en": "Expiration override applied.",
-    "zh-Hans": "过期时间覆盖已应用。",
-    "zh-Hant": "到期時間覆寫已套用。"
+    "en": "Expiration override applied",
+    "zh-Hans": "过期时间覆盖已应用",
+    "zh-Hant": "到期時間覆寫已套用"
   },
   "aux.debug.tokenFailed": {
-    "en": "Could not read or change token expiration. Confirm the account is signed in and refreshable, then reload details.",
-    "zh-Hans": "无法读取或修改令牌过期时间。请确认账户已登录且令牌可续期，再重新载入详情。",
-    "zh-Hant": "無法讀取或修改權杖到期時間。請確認帳戶已登入且權杖可續期，再重新載入詳細資料。"
+    "en": "Could not read or change token expiration; confirm the account is signed in and refreshable, then reload details",
+    "zh-Hans": "无法读取或修改令牌过期时间；请确认账户已登录且令牌可续期，再重新载入详情",
+    "zh-Hant": "無法讀取或修改權杖到期時間；請確認帳戶已登入且權杖可續期，再重新載入詳細資料"
   },
   "aux.TestNotifications.title": {
     "en": "Test notifications",
@@ -1347,24 +1347,24 @@
     "zh-Hant": "測試通知"
   },
   "aux.TestNotifications.description": {
-    "en": "Select real pull request data through the original debug store, then simulate its notification.",
-    "zh-Hans": "通过原调试存储选择真实拉取请求数据，再模拟对应通知。",
-    "zh-Hant": "透過原除錯儲存選擇真實提取要求資料，再模擬對應通知。"
+    "en": "Select real pull request data through the original debug store, then simulate its notification",
+    "zh-Hans": "通过原调试存储选择真实拉取请求数据，再模拟对应通知",
+    "zh-Hant": "透過原除錯儲存選擇真實提取要求資料，再模擬對應通知"
   },
   "aux.permission.default": {
-    "en": "Check that system notifications are enabled for Gitowl.",
-    "zh-Hans": "请确认系统已为 Gitowl 启用通知。",
-    "zh-Hant": "請確認系統已為 Gitowl 啟用通知。"
+    "en": "Check that system notifications are enabled for Gitowl",
+    "zh-Hans": "请确认系统已为 Gitowl 启用通知",
+    "zh-Hant": "請確認系統已為 Gitowl 啟用通知"
   },
   "aux.permission.granted": {
-    "en": "System notification permission is granted. Check notification settings if banners are not visible.",
-    "zh-Hans": "系统通知权限已授予。若横幅不可见，请检查通知设置。",
-    "zh-Hant": "系統通知權限已授予。若橫幅不可見，請檢查通知設定。"
+    "en": "System notification permission is granted; check notification settings if banners are not visible",
+    "zh-Hans": "系统通知权限已授予；若横幅不可见，请检查通知设置",
+    "zh-Hant": "系統通知權限已授予；若橫幅不可見，請檢查通知設定"
   },
   "aux.permission.denied": {
-    "en": "Notification permission is denied. Enable it in system notification settings.",
-    "zh-Hans": "通知权限被拒绝。请在系统通知设置中启用。",
-    "zh-Hant": "通知權限遭拒。請在系統通知設定中啟用。"
+    "en": "Notification permission is denied; enable it in system notification settings",
+    "zh-Hans": "通知权限被拒绝；请在系统通知设置中启用",
+    "zh-Hant": "通知權限遭拒；請在系統通知設定中啟用"
   },
   "aux.grantNotifications": {
     "en": "Grant notification permission",
@@ -1422,9 +1422,9 @@
     "zh-Hant": "返回"
   },
   "aux.debug.notificationFailed": {
-    "en": "Could not load notification test data. Go back, check the account and connection, then select again.",
-    "zh-Hans": "无法载入通知测试数据。请返回并检查账户和连接，再重新选择。",
-    "zh-Hant": "無法載入通知測試資料。請返回並檢查帳戶和連線，再重新選擇。"
+    "en": "Could not load notification test data; Go back, check the account and connection, then select again",
+    "zh-Hans": "无法载入通知测试数据；请返回并检查账户和连接，再重新选择",
+    "zh-Hant": "無法載入通知測試資料；請返回並檢查帳戶和連線，再重新選擇"
   },
   "aux.TestCopilotSnapshotCard.title": {
     "en": "Test Copilot snapshot card",
@@ -1432,9 +1432,9 @@
     "zh-Hant": "測試 Copilot 配額卡片"
   },
   "aux.TestCopilotSnapshotCard.description": {
-    "en": "Preview fake account and quota data using the original snapshot calculations. These controls never change real accounts or Copilot quotas.",
-    "zh-Hans": "使用原快照计算预览测试账户及配额数据。这些控制项不会修改真实账户或 Copilot 配额。",
-    "zh-Hant": "使用原快照計算預覽測試帳戶及配額資料。這些控制項不會修改真實帳戶或 Copilot 配額。"
+    "en": "Preview fake account and quota data using the original snapshot calculations; these controls never change real accounts or Copilot quotas",
+    "zh-Hans": "使用原快照计算预览测试账户及配额数据；这些控制项不会修改真实账户或 Copilot 配额",
+    "zh-Hant": "使用原快照計算預覽測試帳戶及配額資料；這些控制項不會修改真實帳戶或 Copilot 配額"
   },
   "aux.testLogin": {
     "en": "Test login",

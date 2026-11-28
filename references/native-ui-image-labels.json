@@ -49,14 +49,14 @@
     "zh-Hant": "圖片預覽"
   },
   "image.loading": {
-    "en": "Loading image…",
-    "zh-Hans": "正在加载图片…",
-    "zh-Hant": "正在載入圖片…"
+    "en": "Loading image",
+    "zh-Hans": "正在加载图片",
+    "zh-Hant": "正在載入圖片"
   },
   "image.computing": {
-    "en": "Computing difference…",
-    "zh-Hans": "正在计算差异…",
-    "zh-Hant": "正在計算差異…"
+    "en": "Computing difference",
+    "zh-Hans": "正在计算差异",
+    "zh-Hant": "正在計算差異"
   },
   "image.failed": {
     "en": "Image preview unavailable",

@@ -46,11 +46,11 @@ func (msgs Messages) AppName() string {
 	return Catalog.Format(msgs.locale, "appName", nil)
 }
 
-// OpenRepository says "Open project…"
+// OpenRepository says "Open project"
 // in the language the app shows.
 func OpenRepository() string { return In(i18n.Locale()).OpenRepository() }
 
-// OpenRepository says "Open project…"
+// OpenRepository says "Open project"
 // in the language of msgs.
 func (msgs Messages) OpenRepository() string {
 	return Catalog.Format(msgs.locale, "openRepository", nil)
@@ -96,121 +96,121 @@ func (msgs Messages) History() string {
 	return Catalog.Format(msgs.locale, "history", nil)
 }
 
-// NoRepository says "Open a local project to see its changes."
+// NoRepository says "Open a local project to see its changes"
 // in the language the app shows.
 func NoRepository() string { return In(i18n.Locale()).NoRepository() }
 
-// NoRepository says "Open a local project to see its changes."
+// NoRepository says "Open a local project to see its changes"
 // in the language of msgs.
 func (msgs Messages) NoRepository() string {
 	return Catalog.Format(msgs.locale, "noRepository", nil)
 }
 
-// NoChanges says "Working tree is clean."
+// NoChanges says "Working tree is clean"
 // in the language the app shows.
 func NoChanges() string { return In(i18n.Locale()).NoChanges() }
 
-// NoChanges says "Working tree is clean."
+// NoChanges says "Working tree is clean"
 // in the language of msgs.
 func (msgs Messages) NoChanges() string {
 	return Catalog.Format(msgs.locale, "noChanges", nil)
 }
 
-// NoHistory says "No commits in this repository."
+// NoHistory says "No commits in this repository"
 // in the language the app shows.
 func NoHistory() string { return In(i18n.Locale()).NoHistory() }
 
-// NoHistory says "No commits in this repository."
+// NoHistory says "No commits in this repository"
 // in the language of msgs.
 func (msgs Messages) NoHistory() string {
 	return Catalog.Format(msgs.locale, "noHistory", nil)
 }
 
-// SelectFile says "Select a file to view its changes."
+// SelectFile says "Select a file to view its changes"
 // in the language the app shows.
 func SelectFile() string { return In(i18n.Locale()).SelectFile() }
 
-// SelectFile says "Select a file to view its changes."
+// SelectFile says "Select a file to view its changes"
 // in the language of msgs.
 func (msgs Messages) SelectFile() string {
 	return Catalog.Format(msgs.locale, "selectFile", nil)
 }
 
-// SelectCommit says "Select a commit to view its files."
+// SelectCommit says "Select a commit to view its files"
 // in the language the app shows.
 func SelectCommit() string { return In(i18n.Locale()).SelectCommit() }
 
-// SelectCommit says "Select a commit to view its files."
+// SelectCommit says "Select a commit to view its files"
 // in the language of msgs.
 func (msgs Messages) SelectCommit() string {
 	return Catalog.Format(msgs.locale, "selectCommit", nil)
 }
 
-// NoCommitFiles says "This commit has no changed files."
+// NoCommitFiles says "This commit has no changed files"
 // in the language the app shows.
 func NoCommitFiles() string { return In(i18n.Locale()).NoCommitFiles() }
 
-// NoCommitFiles says "This commit has no changed files."
+// NoCommitFiles says "This commit has no changed files"
 // in the language of msgs.
 func (msgs Messages) NoCommitFiles() string {
 	return Catalog.Format(msgs.locale, "noCommitFiles", nil)
 }
 
-// LoadingRepository says "Opening project…"
+// LoadingRepository says "Opening project"
 // in the language the app shows.
 func LoadingRepository() string { return In(i18n.Locale()).LoadingRepository() }
 
-// LoadingRepository says "Opening project…"
+// LoadingRepository says "Opening project"
 // in the language of msgs.
 func (msgs Messages) LoadingRepository() string {
 	return Catalog.Format(msgs.locale, "loadingRepository", nil)
 }
 
-// LoadingStatus says "Reading changes…"
+// LoadingStatus says "Reading changes"
 // in the language the app shows.
 func LoadingStatus() string { return In(i18n.Locale()).LoadingStatus() }
 
-// LoadingStatus says "Reading changes…"
+// LoadingStatus says "Reading changes"
 // in the language of msgs.
 func (msgs Messages) LoadingStatus() string {
 	return Catalog.Format(msgs.locale, "loadingStatus", nil)
 }
 
-// LoadingHistory says "Reading history…"
+// LoadingHistory says "Reading history"
 // in the language the app shows.
 func LoadingHistory() string { return In(i18n.Locale()).LoadingHistory() }
 
-// LoadingHistory says "Reading history…"
+// LoadingHistory says "Reading history"
 // in the language of msgs.
 func (msgs Messages) LoadingHistory() string {
 	return Catalog.Format(msgs.locale, "loadingHistory", nil)
 }
 
-// LoadingChangeset says "Reading commit files…"
+// LoadingChangeset says "Reading commit files"
 // in the language the app shows.
 func LoadingChangeset() string { return In(i18n.Locale()).LoadingChangeset() }
 
-// LoadingChangeset says "Reading commit files…"
+// LoadingChangeset says "Reading commit files"
 // in the language of msgs.
 func (msgs Messages) LoadingChangeset() string {
 	return Catalog.Format(msgs.locale, "loadingChangeset", nil)
 }
 
-// LoadingDiff says "Reading diff…"
+// LoadingDiff says "Reading diff"
 // in the language the app shows.
 func LoadingDiff() string { return In(i18n.Locale()).LoadingDiff() }
 
-// LoadingDiff says "Reading diff…"
+// LoadingDiff says "Reading diff"
 // in the language of msgs.
 func (msgs Messages) LoadingDiff() string {
 	return Catalog.Format(msgs.locale, "loadingDiff", nil)
 }
 
-// Connecting says "Starting repository service…"
+// Connecting says "Starting repository service"
 // in the language the app shows.
 func Connecting() string { return In(i18n.Locale()).Connecting() }
 
-// Connecting says "Starting repository service…"
+// Connecting says "Starting repository service"
 // in the language of msgs.
 func (msgs Messages) Connecting() string {
 	return Catalog.Format(msgs.locale, "connecting", nil)
@@ -331,7 +331,7 @@ func (msgs Messages) NoBranch() string {
 // UpstreamLabel says "{name} · {ahead, number} ahead, {behind, number} behind"
 // in the language the app shows.
 //
-// The upstream and real local/remote divergence; not a fetch action.
+// The upstream and real local/remote divergence; not a fetch action
 func UpstreamLabel(name string, ahead int, behind int) string {
 	return In(i18n.Locale()).UpstreamLabel(name, ahead, behind)
 }
@@ -339,7 +339,7 @@ func UpstreamLabel(name string, ahead int, behind int) string {
 // UpstreamLabel says "{name} · {ahead, number} ahead, {behind, number} behind"
 // in the language of msgs.
 //
-// The upstream and real local/remote divergence; not a fetch action.
+// The upstream and real local/remote divergence; not a fetch action
 func (msgs Messages) UpstreamLabel(name string, ahead int, behind int) string {
 	return Catalog.Format(msgs.locale, "upstreamLabel", map[string]any{"name": name, "ahead": ahead, "behind": behind})
 }
@@ -417,13 +417,13 @@ func (msgs Messages) Conflicted() string {
 // FileCount says "{count, plural, one {# changed file} other {# changed files}}"
 // in the language the app shows.
 //
-// Number of real files in the selected working tree or changeset.
+// Number of real files in the selected working tree or changeset
 func FileCount(count int) string { return In(i18n.Locale()).FileCount(count) }
 
 // FileCount says "{count, plural, one {# changed file} other {# changed files}}"
 // in the language of msgs.
 //
-// Number of real files in the selected working tree or changeset.
+// Number of real files in the selected working tree or changeset
 func (msgs Messages) FileCount(count int) string {
 	return Catalog.Format(msgs.locale, "fileCount", map[string]any{"count": count})
 }
@@ -478,41 +478,41 @@ func (msgs Messages) CollapseDiff() string {
 	return Catalog.Format(msgs.locale, "collapseDiff", nil)
 }
 
-// DiffEmpty says "No text changes in this patch."
+// DiffEmpty says "No text changes in this patch"
 // in the language the app shows.
 func DiffEmpty() string { return In(i18n.Locale()).DiffEmpty() }
 
-// DiffEmpty says "No text changes in this patch."
+// DiffEmpty says "No text changes in this patch"
 // in the language of msgs.
 func (msgs Messages) DiffEmpty() string {
 	return Catalog.Format(msgs.locale, "diffEmpty", nil)
 }
 
-// DiffLarge says "This text diff is too large for the service to return."
+// DiffLarge says "This text diff is too large for the service to return"
 // in the language the app shows.
 func DiffLarge() string { return In(i18n.Locale()).DiffLarge() }
 
-// DiffLarge says "This text diff is too large for the service to return."
+// DiffLarge says "This text diff is too large for the service to return"
 // in the language of msgs.
 func (msgs Messages) DiffLarge() string {
 	return Catalog.Format(msgs.locale, "diffLarge", nil)
 }
 
-// DiffBinary says "Binary file — no text preview."
+// DiffBinary says "Binary file — no text preview"
 // in the language the app shows.
 func DiffBinary() string { return In(i18n.Locale()).DiffBinary() }
 
-// DiffBinary says "Binary file — no text preview."
+// DiffBinary says "Binary file — no text preview"
 // in the language of msgs.
 func (msgs Messages) DiffBinary() string {
 	return Catalog.Format(msgs.locale, "diffBinary", nil)
 }
 
-// DiffUnrenderable says "This file cannot be previewed."
+// DiffUnrenderable says "This file cannot be previewed"
 // in the language the app shows.
 func DiffUnrenderable() string { return In(i18n.Locale()).DiffUnrenderable() }
 
-// DiffUnrenderable says "This file cannot be previewed."
+// DiffUnrenderable says "This file cannot be previewed"
 // in the language of msgs.
 func (msgs Messages) DiffUnrenderable() string {
 	return Catalog.Format(msgs.locale, "diffUnrenderable", nil)
@@ -528,11 +528,11 @@ func (msgs Messages) DiffSubmodule() string {
 	return Catalog.Format(msgs.locale, "diffSubmodule", nil)
 }
 
-// DiffSubmoduleEmpty says "The service returned no submodule details."
+// DiffSubmoduleEmpty says "The service returned no submodule details"
 // in the language the app shows.
 func DiffSubmoduleEmpty() string { return In(i18n.Locale()).DiffSubmoduleEmpty() }
 
-// DiffSubmoduleEmpty says "The service returned no submodule details."
+// DiffSubmoduleEmpty says "The service returned no submodule details"
 // in the language of msgs.
 func (msgs Messages) DiffSubmoduleEmpty() string {
 	return Catalog.Format(msgs.locale, "diffSubmoduleEmpty", nil)
@@ -558,11 +558,11 @@ func (msgs Messages) ImageAfter() string {
 	return Catalog.Format(msgs.locale, "imageAfter", nil)
 }
 
-// ImageMissing says "File not present."
+// ImageMissing says "File not present"
 // in the language the app shows.
 func ImageMissing() string { return In(i18n.Locale()).ImageMissing() }
 
-// ImageMissing says "File not present."
+// ImageMissing says "File not present"
 // in the language of msgs.
 func (msgs Messages) ImageMissing() string {
 	return Catalog.Format(msgs.locale, "imageMissing", nil)
@@ -571,13 +571,13 @@ func (msgs Messages) ImageMissing() string {
 // ImageInfo says "{type} · {bytes, number} bytes"
 // in the language the app shows.
 //
-// Image media type and size reported by the service.
+// Image media type and size reported by the service
 func ImageInfo(type_ string, bytes int) string { return In(i18n.Locale()).ImageInfo(type_, bytes) }
 
 // ImageInfo says "{type} · {bytes, number} bytes"
 // in the language of msgs.
 //
-// Image media type and size reported by the service.
+// Image media type and size reported by the service
 func (msgs Messages) ImageInfo(type_ string, bytes int) string {
 	return Catalog.Format(msgs.locale, "imageInfo", map[string]any{"type": type_, "bytes": bytes})
 }
@@ -662,11 +662,11 @@ func (msgs Messages) RepositoryPathPlaceholder() string {
 	return Catalog.Format(msgs.locale, "repositoryPathPlaceholder", nil)
 }
 
-// Browse says "Browse…"
+// Browse says "Browse"
 // in the language the app shows.
 func Browse() string { return In(i18n.Locale()).Browse() }
 
-// Browse says "Browse…"
+// Browse says "Browse"
 // in the language of msgs.
 func (msgs Messages) Browse() string {
 	return Catalog.Format(msgs.locale, "browse", nil)
@@ -817,13 +817,13 @@ func (msgs Messages) CommitDetails(author string, sha string, date string) strin
 // CommitStats says "{added, plural, one {# line added} other {# lines added}}, {deleted, number} deleted"
 // in the language the app shows.
 //
-// Line counts from a real commit changeset.
+// Line counts from a real commit changeset
 func CommitStats(added int, deleted int) string { return In(i18n.Locale()).CommitStats(added, deleted) }
 
 // CommitStats says "{added, plural, one {# line added} other {# lines added}}, {deleted, number} deleted"
 // in the language of msgs.
 //
-// Line counts from a real commit changeset.
+// Line counts from a real commit changeset
 func (msgs Messages) CommitStats(added int, deleted int) string {
 	return Catalog.Format(msgs.locale, "commitStats", map[string]any{"added": added, "deleted": deleted})
 }
@@ -853,15 +853,15 @@ func (msgs Messages) ModeChange(before string, after string) string {
 // SaveVersion says "Save version"
 // in the language the app shows.
 //
-// A real local Git commit using upstream staging and hooks, never a push.
-// Hide unless the service advertises repository.commit.
+// A real local Git commit using upstream staging and hooks, never a push;
+// Hide unless the service advertises repository.commit
 func SaveVersion() string { return In(i18n.Locale()).SaveVersion() }
 
 // SaveVersion says "Save version"
 // in the language of msgs.
 //
-// A real local Git commit using upstream staging and hooks, never a push.
-// Hide unless the service advertises repository.commit.
+// A real local Git commit using upstream staging and hooks, never a push;
+// Hide unless the service advertises repository.commit
 func (msgs Messages) SaveVersion() string {
 	return Catalog.Format(msgs.locale, "saveVersion", nil)
 }
@@ -896,51 +896,51 @@ func (msgs Messages) SaveVersionAndPush() string {
 	return Catalog.Format(msgs.locale, "saveVersionAndPush", nil)
 }
 
-// SaveVersionAndPushTooltip says "Save the selected changes and push the new version to the remote repository."
+// SaveVersionAndPushTooltip says "Save the selected changes and push the new version to the remote repository"
 // in the language the app shows.
 func SaveVersionAndPushTooltip() string { return In(i18n.Locale()).SaveVersionAndPushTooltip() }
 
-// SaveVersionAndPushTooltip says "Save the selected changes and push the new version to the remote repository."
+// SaveVersionAndPushTooltip says "Save the selected changes and push the new version to the remote repository"
 // in the language of msgs.
 func (msgs Messages) SaveVersionAndPushTooltip() string {
 	return Catalog.Format(msgs.locale, "saveVersionAndPushTooltip", nil)
 }
 
-// SavingVersionAndPush says "Saving and pushing…"
+// SavingVersionAndPush says "Saving and pushing"
 // in the language the app shows.
 func SavingVersionAndPush() string { return In(i18n.Locale()).SavingVersionAndPush() }
 
-// SavingVersionAndPush says "Saving and pushing…"
+// SavingVersionAndPush says "Saving and pushing"
 // in the language of msgs.
 func (msgs Messages) SavingVersionAndPush() string {
 	return Catalog.Format(msgs.locale, "savingVersionAndPush", nil)
 }
 
-// SaveActionPreferenceFailed says "Could not remember the save option. Try again."
+// SaveActionPreferenceFailed says "Could not remember the save option; try again"
 // in the language the app shows.
 func SaveActionPreferenceFailed() string { return In(i18n.Locale()).SaveActionPreferenceFailed() }
 
-// SaveActionPreferenceFailed says "Could not remember the save option. Try again."
+// SaveActionPreferenceFailed says "Could not remember the save option; try again"
 // in the language of msgs.
 func (msgs Messages) SaveActionPreferenceFailed() string {
 	return Catalog.Format(msgs.locale, "saveActionPreferenceFailed", nil)
 }
 
-// SaveVersionTooltip says "Create a local Git commit for the selected changes. This does not push or upload changes."
+// SaveVersionTooltip says "Create a local Git commit for the selected changes; this does not push or upload changes"
 // in the language the app shows.
 func SaveVersionTooltip() string { return In(i18n.Locale()).SaveVersionTooltip() }
 
-// SaveVersionTooltip says "Create a local Git commit for the selected changes. This does not push or upload changes."
+// SaveVersionTooltip says "Create a local Git commit for the selected changes; this does not push or upload changes"
 // in the language of msgs.
 func (msgs Messages) SaveVersionTooltip() string {
 	return Catalog.Format(msgs.locale, "saveVersionTooltip", nil)
 }
 
-// SavingVersion says "Saving local version…"
+// SavingVersion says "Saving local version"
 // in the language the app shows.
 func SavingVersion() string { return In(i18n.Locale()).SavingVersion() }
 
-// SavingVersion says "Saving local version…"
+// SavingVersion says "Saving local version"
 // in the language of msgs.
 func (msgs Messages) SavingVersion() string {
 	return Catalog.Format(msgs.locale, "savingVersion", nil)
@@ -1006,11 +1006,11 @@ func (msgs Messages) IncludedFiles(count int) string {
 	return Catalog.Format(msgs.locale, "includedFiles", map[string]any{"count": count})
 }
 
-// CommitBlocked says "Resolve conflicts and finish the current repository operation before saving."
+// CommitBlocked says "Resolve conflicts and finish the current repository operation before saving"
 // in the language the app shows.
 func CommitBlocked() string { return In(i18n.Locale()).CommitBlocked() }
 
-// CommitBlocked says "Resolve conflicts and finish the current repository operation before saving."
+// CommitBlocked says "Resolve conflicts and finish the current repository operation before saving"
 // in the language of msgs.
 func (msgs Messages) CommitBlocked() string {
 	return Catalog.Format(msgs.locale, "commitBlocked", nil)
@@ -1026,11 +1026,11 @@ func (msgs Messages) FailedSaveVersion(message string) string {
 	return Catalog.Format(msgs.locale, "failedSaveVersion", map[string]any{"message": message})
 }
 
-// NoAutomaticRetry says "Not retried. Check history before trying again."
+// NoAutomaticRetry says "Not retried; check history before trying again"
 // in the language the app shows.
 func NoAutomaticRetry() string { return In(i18n.Locale()).NoAutomaticRetry() }
 
-// NoAutomaticRetry says "Not retried. Check history before trying again."
+// NoAutomaticRetry says "Not retried; check history before trying again"
 // in the language of msgs.
 func (msgs Messages) NoAutomaticRetry() string {
 	return Catalog.Format(msgs.locale, "noAutomaticRetry", nil)
@@ -1139,15 +1139,15 @@ func (msgs Messages) ChangedFiles() string {
 // OpenFile says "Review {path}"
 // in the language the app shows.
 //
-// Opens the focused native file review. Does not change which whole files
-// are included in the local commit.
+// Opens the focused native file review; Does not change which whole files
+// are included in the local commit
 func OpenFile(path string) string { return In(i18n.Locale()).OpenFile(path) }
 
 // OpenFile says "Review {path}"
 // in the language of msgs.
 //
-// Opens the focused native file review. Does not change which whole files
-// are included in the local commit.
+// Opens the focused native file review; Does not change which whole files
+// are included in the local commit
 func (msgs Messages) OpenFile(path string) string {
 	return Catalog.Format(msgs.locale, "openFile", map[string]any{"path": path})
 }
@@ -1372,11 +1372,11 @@ func (msgs Messages) StopGeneration() string {
 	return Catalog.Format(msgs.locale, "stopGeneration", nil)
 }
 
-// GeneratingMessage says "Generating message…"
+// GeneratingMessage says "Generating message"
 // in the language the app shows.
 func GeneratingMessage() string { return In(i18n.Locale()).GeneratingMessage() }
 
-// GeneratingMessage says "Generating message…"
+// GeneratingMessage says "Generating message"
 // in the language of msgs.
 func (msgs Messages) GeneratingMessage() string {
 	return Catalog.Format(msgs.locale, "generatingMessage", nil)
@@ -1402,11 +1402,11 @@ func (msgs Messages) ChooseGenerationModel() string {
 	return Catalog.Format(msgs.locale, "chooseGenerationModel", nil)
 }
 
-// ConfigureModels says "Configure models…"
+// ConfigureModels says "Configure models"
 // in the language the app shows.
 func ConfigureModels() string { return In(i18n.Locale()).ConfigureModels() }
 
-// ConfigureModels says "Configure models…"
+// ConfigureModels says "Configure models"
 // in the language of msgs.
 func (msgs Messages) ConfigureModels() string {
 	return Catalog.Format(msgs.locale, "configureModels", nil)
@@ -1432,11 +1432,11 @@ func (msgs Messages) GenerationLanguageAutomatic() string {
 	return Catalog.Format(msgs.locale, "generationLanguageAutomatic", nil)
 }
 
-// CustomGenerationLanguage says "Other language…"
+// CustomGenerationLanguage says "Other language"
 // in the language the app shows.
 func CustomGenerationLanguage() string { return In(i18n.Locale()).CustomGenerationLanguage() }
 
-// CustomGenerationLanguage says "Other language…"
+// CustomGenerationLanguage says "Other language"
 // in the language of msgs.
 func (msgs Messages) CustomGenerationLanguage() string {
 	return Catalog.Format(msgs.locale, "customGenerationLanguage", nil)
@@ -1462,41 +1462,41 @@ func (msgs Messages) ApplyLanguage() string {
 	return Catalog.Format(msgs.locale, "applyLanguage", nil)
 }
 
-// GenerationLanguageInvalid says "Enter a valid BCP 47 tag, such as fr-CA."
+// GenerationLanguageInvalid says "Enter a valid BCP 47 tag, such as fr-CA"
 // in the language the app shows.
 func GenerationLanguageInvalid() string { return In(i18n.Locale()).GenerationLanguageInvalid() }
 
-// GenerationLanguageInvalid says "Enter a valid BCP 47 tag, such as fr-CA."
+// GenerationLanguageInvalid says "Enter a valid BCP 47 tag, such as fr-CA"
 // in the language of msgs.
 func (msgs Messages) GenerationLanguageInvalid() string {
 	return Catalog.Format(msgs.locale, "generationLanguageInvalid", nil)
 }
 
-// GenerationUnavailable says "This service does not support message generation yet."
+// GenerationUnavailable says "This service does not support message generation yet"
 // in the language the app shows.
 func GenerationUnavailable() string { return In(i18n.Locale()).GenerationUnavailable() }
 
-// GenerationUnavailable says "This service does not support message generation yet."
+// GenerationUnavailable says "This service does not support message generation yet"
 // in the language of msgs.
 func (msgs Messages) GenerationUnavailable() string {
 	return Catalog.Format(msgs.locale, "generationUnavailable", nil)
 }
 
-// GenerationSettingsLoading says "Reading generation settings…"
+// GenerationSettingsLoading says "Reading generation settings"
 // in the language the app shows.
 func GenerationSettingsLoading() string { return In(i18n.Locale()).GenerationSettingsLoading() }
 
-// GenerationSettingsLoading says "Reading generation settings…"
+// GenerationSettingsLoading says "Reading generation settings"
 // in the language of msgs.
 func (msgs Messages) GenerationSettingsLoading() string {
 	return Catalog.Format(msgs.locale, "generationSettingsLoading", nil)
 }
 
-// GenerationSettingsWorking says "Updating generation settings…"
+// GenerationSettingsWorking says "Updating generation settings"
 // in the language the app shows.
 func GenerationSettingsWorking() string { return In(i18n.Locale()).GenerationSettingsWorking() }
 
-// GenerationSettingsWorking says "Updating generation settings…"
+// GenerationSettingsWorking says "Updating generation settings"
 // in the language of msgs.
 func (msgs Messages) GenerationSettingsWorking() string {
 	return Catalog.Format(msgs.locale, "generationSettingsWorking", nil)
@@ -1512,61 +1512,61 @@ func (msgs Messages) GenerationSettingsFailed() string {
 	return Catalog.Format(msgs.locale, "generationSettingsFailed", nil)
 }
 
-// GenerationFailed says "Could not generate. Your draft is unchanged."
+// GenerationFailed says "Could not generate; your draft is unchanged"
 // in the language the app shows.
 func GenerationFailed() string { return In(i18n.Locale()).GenerationFailed() }
 
-// GenerationFailed says "Could not generate. Your draft is unchanged."
+// GenerationFailed says "Could not generate; your draft is unchanged"
 // in the language of msgs.
 func (msgs Messages) GenerationFailed() string {
 	return Catalog.Format(msgs.locale, "generationFailed", nil)
 }
 
-// GenerationNoRetry says "Not retried. Check the source or choose another model."
+// GenerationNoRetry says "Not retried; check the source or choose another model"
 // in the language the app shows.
 func GenerationNoRetry() string { return In(i18n.Locale()).GenerationNoRetry() }
 
-// GenerationNoRetry says "Not retried. Check the source or choose another model."
+// GenerationNoRetry says "Not retried; check the source or choose another model"
 // in the language of msgs.
 func (msgs Messages) GenerationNoRetry() string {
 	return Catalog.Format(msgs.locale, "generationNoRetry", nil)
 }
 
-// GenerationStopped says "Generation stopped. Your draft is unchanged."
+// GenerationStopped says "Generation stopped; your draft is unchanged"
 // in the language the app shows.
 func GenerationStopped() string { return In(i18n.Locale()).GenerationStopped() }
 
-// GenerationStopped says "Generation stopped. Your draft is unchanged."
+// GenerationStopped says "Generation stopped; your draft is unchanged"
 // in the language of msgs.
 func (msgs Messages) GenerationStopped() string {
 	return Catalog.Format(msgs.locale, "generationStopped", nil)
 }
 
-// GenerationChanged says "Inputs changed. The old reply was discarded."
+// GenerationChanged says "Inputs changed; the old reply was discarded"
 // in the language the app shows.
 func GenerationChanged() string { return In(i18n.Locale()).GenerationChanged() }
 
-// GenerationChanged says "Inputs changed. The old reply was discarded."
+// GenerationChanged says "Inputs changed; the old reply was discarded"
 // in the language of msgs.
 func (msgs Messages) GenerationChanged() string {
 	return Catalog.Format(msgs.locale, "generationChanged", nil)
 }
 
-// GenerationFilled says "Draft filled. Review it before saving."
+// GenerationFilled says "Draft filled; review it before saving"
 // in the language the app shows.
 func GenerationFilled() string { return In(i18n.Locale()).GenerationFilled() }
 
-// GenerationFilled says "Draft filled. Review it before saving."
+// GenerationFilled says "Draft filled; review it before saving"
 // in the language of msgs.
 func (msgs Messages) GenerationFilled() string {
 	return Catalog.Format(msgs.locale, "generationFilled", nil)
 }
 
-// GenerationOnly says "Only fills the draft. Does not commit or push."
+// GenerationOnly says "Only fills the draft; does not commit or push"
 // in the language the app shows.
 func GenerationOnly() string { return In(i18n.Locale()).GenerationOnly() }
 
-// GenerationOnly says "Only fills the draft. Does not commit or push."
+// GenerationOnly says "Only fills the draft; does not commit or push"
 // in the language of msgs.
 func (msgs Messages) GenerationOnly() string {
 	return Catalog.Format(msgs.locale, "generationOnly", nil)
@@ -1592,23 +1592,23 @@ func (msgs Messages) GenerationFullErrorDetails() string {
 	return Catalog.Format(msgs.locale, "generationFullErrorDetails", nil)
 }
 
-// SendingDiffTitle says "Send selected changes?"
+// SendingDiffTitle says "Send selected changes"
 // in the language the app shows.
 func SendingDiffTitle() string { return In(i18n.Locale()).SendingDiffTitle() }
 
-// SendingDiffTitle says "Send selected changes?"
+// SendingDiffTitle says "Send selected changes"
 // in the language of msgs.
 func (msgs Messages) SendingDiffTitle() string {
 	return Catalog.Format(msgs.locale, "sendingDiffTitle", nil)
 }
 
-// SendingDiffNotice says "Send the diff of {count, plural, one {# selected file} other {# selected files}} to {source}."
+// SendingDiffNotice says "Send the diff of {count, plural, one {# selected file} other {# selected files}} to {source}"
 // in the language the app shows.
 func SendingDiffNotice(count int, source string) string {
 	return In(i18n.Locale()).SendingDiffNotice(count, source)
 }
 
-// SendingDiffNotice says "Send the diff of {count, plural, one {# selected file} other {# selected files}} to {source}."
+// SendingDiffNotice says "Send the diff of {count, plural, one {# selected file} other {# selected files}} to {source}"
 // in the language of msgs.
 func (msgs Messages) SendingDiffNotice(count int, source string) string {
 	return Catalog.Format(msgs.locale, "sendingDiffNotice", map[string]any{"count": count, "source": source})
@@ -1666,21 +1666,21 @@ func (msgs Messages) CustomProviders() string {
 	return Catalog.Format(msgs.locale, "customProviders", nil)
 }
 
-// ProviderDescription says "Connect a model service and choose which models can generate commit messages."
+// ProviderDescription says "Connect a model service and choose which models can generate commit messages"
 // in the language the app shows.
 func ProviderDescription() string { return In(i18n.Locale()).ProviderDescription() }
 
-// ProviderDescription says "Connect a model service and choose which models can generate commit messages."
+// ProviderDescription says "Connect a model service and choose which models can generate commit messages"
 // in the language of msgs.
 func (msgs Messages) ProviderDescription() string {
 	return Catalog.Format(msgs.locale, "providerDescription", nil)
 }
 
-// NoProviders says "No custom providers yet."
+// NoProviders says "No custom providers yet"
 // in the language the app shows.
 func NoProviders() string { return In(i18n.Locale()).NoProviders() }
 
-// NoProviders says "No custom providers yet."
+// NoProviders says "No custom providers yet"
 // in the language of msgs.
 func (msgs Messages) NoProviders() string {
 	return Catalog.Format(msgs.locale, "noProviders", nil)
@@ -1766,31 +1766,31 @@ func (msgs Messages) ProviderBaseURL() string {
 	return Catalog.Format(msgs.locale, "providerBaseURL", nil)
 }
 
-// ProviderURLApiRoot says "API base address, including /v1. Leave out /responses or /chat/completions."
+// ProviderURLApiRoot says "API base address, including /v1; leave out /responses or /chat/completions"
 // in the language the app shows.
 func ProviderURLApiRoot() string { return In(i18n.Locale()).ProviderURLApiRoot() }
 
-// ProviderURLApiRoot says "API base address, including /v1. Leave out /responses or /chat/completions."
+// ProviderURLApiRoot says "API base address, including /v1; leave out /responses or /chat/completions"
 // in the language of msgs.
 func (msgs Messages) ProviderURLApiRoot() string {
 	return Catalog.Format(msgs.locale, "providerURLApiRoot", nil)
 }
 
-// ProviderURLServiceRoot says "Service base address. Leave out the message or model endpoint."
+// ProviderURLServiceRoot says "Service base address; leave out the message or model endpoint"
 // in the language the app shows.
 func ProviderURLServiceRoot() string { return In(i18n.Locale()).ProviderURLServiceRoot() }
 
-// ProviderURLServiceRoot says "Service base address. Leave out the message or model endpoint."
+// ProviderURLServiceRoot says "Service base address; leave out the message or model endpoint"
 // in the language of msgs.
 func (msgs Messages) ProviderURLServiceRoot() string {
 	return Catalog.Format(msgs.locale, "providerURLServiceRoot", nil)
 }
 
-// ProviderURLAzure says "Resource API root ending /openai/v1."
+// ProviderURLAzure says "Resource API root ending /openai/v1"
 // in the language the app shows.
 func ProviderURLAzure() string { return In(i18n.Locale()).ProviderURLAzure() }
 
-// ProviderURLAzure says "Resource API root ending /openai/v1."
+// ProviderURLAzure says "Resource API root ending /openai/v1"
 // in the language of msgs.
 func (msgs Messages) ProviderURLAzure() string {
 	return Catalog.Format(msgs.locale, "providerURLAzure", nil)
@@ -1856,21 +1856,21 @@ func (msgs Messages) ProviderSecret() string {
 	return Catalog.Format(msgs.locale, "providerSecret", nil)
 }
 
-// ProviderSecretRequired says "Enter a credential for this new authentication configuration."
+// ProviderSecretRequired says "Enter a credential for this new authentication configuration"
 // in the language the app shows.
 func ProviderSecretRequired() string { return In(i18n.Locale()).ProviderSecretRequired() }
 
-// ProviderSecretRequired says "Enter a credential for this new authentication configuration."
+// ProviderSecretRequired says "Enter a credential for this new authentication configuration"
 // in the language of msgs.
 func (msgs Messages) ProviderSecretRequired() string {
 	return Catalog.Format(msgs.locale, "providerSecretRequired", nil)
 }
 
-// ProviderSecretRetain says "Leave blank to keep the stored credential."
+// ProviderSecretRetain says "Leave blank to keep the stored credential"
 // in the language the app shows.
 func ProviderSecretRetain() string { return In(i18n.Locale()).ProviderSecretRetain() }
 
-// ProviderSecretRetain says "Leave blank to keep the stored credential."
+// ProviderSecretRetain says "Leave blank to keep the stored credential"
 // in the language of msgs.
 func (msgs Messages) ProviderSecretRetain() string {
 	return Catalog.Format(msgs.locale, "providerSecretRetain", nil)
@@ -1906,21 +1906,21 @@ func (msgs Messages) DeleteProvider() string {
 	return Catalog.Format(msgs.locale, "deleteProvider", nil)
 }
 
-// DeleteProviderTitle says "Delete {name}?"
+// DeleteProviderTitle says "Delete {name}"
 // in the language the app shows.
 func DeleteProviderTitle(name string) string { return In(i18n.Locale()).DeleteProviderTitle(name) }
 
-// DeleteProviderTitle says "Delete {name}?"
+// DeleteProviderTitle says "Delete {name}"
 // in the language of msgs.
 func (msgs Messages) DeleteProviderTitle(name string) string {
 	return Catalog.Format(msgs.locale, "deleteProviderTitle", map[string]any{"name": name})
 }
 
-// DeleteProviderNotice says "Removes its configuration and credential. A model in use must be selected again."
+// DeleteProviderNotice says "Removes its configuration and credential; a model in use must be selected again"
 // in the language the app shows.
 func DeleteProviderNotice() string { return In(i18n.Locale()).DeleteProviderNotice() }
 
-// DeleteProviderNotice says "Removes its configuration and credential. A model in use must be selected again."
+// DeleteProviderNotice says "Removes its configuration and credential; a model in use must be selected again"
 // in the language of msgs.
 func (msgs Messages) DeleteProviderNotice() string {
 	return Catalog.Format(msgs.locale, "deleteProviderNotice", nil)
@@ -1956,11 +1956,11 @@ func (msgs Messages) ManuallyAddModel() string {
 	return Catalog.Format(msgs.locale, "manuallyAddModel", nil)
 }
 
-// AzureDeploymentHint says "Azure v1 uses deployment names, not a model catalog. Add your deployment manually."
+// AzureDeploymentHint says "Azure v1 uses deployment names, not a model catalog; add your deployment manually"
 // in the language the app shows.
 func AzureDeploymentHint() string { return In(i18n.Locale()).AzureDeploymentHint() }
 
-// AzureDeploymentHint says "Azure v1 uses deployment names, not a model catalog. Add your deployment manually."
+// AzureDeploymentHint says "Azure v1 uses deployment names, not a model catalog; add your deployment manually"
 // in the language of msgs.
 func (msgs Messages) AzureDeploymentHint() string {
 	return Catalog.Format(msgs.locale, "azureDeploymentHint", nil)
@@ -2076,51 +2076,51 @@ func (msgs Messages) EnableModel(name string) string {
 	return Catalog.Format(msgs.locale, "enableModel", map[string]any{"name": name})
 }
 
-// NoModels says "Fetch models or add an exact model ID."
+// NoModels says "Fetch models or add an exact model ID"
 // in the language the app shows.
 func NoModels() string { return In(i18n.Locale()).NoModels() }
 
-// NoModels says "Fetch models or add an exact model ID."
+// NoModels says "Fetch models or add an exact model ID"
 // in the language of msgs.
 func (msgs Messages) NoModels() string {
 	return Catalog.Format(msgs.locale, "noModels", nil)
 }
 
-// NoModelMatches says "No matching models."
+// NoModelMatches says "No matching models"
 // in the language the app shows.
 func NoModelMatches() string { return In(i18n.Locale()).NoModelMatches() }
 
-// NoModelMatches says "No matching models."
+// NoModelMatches says "No matching models"
 // in the language of msgs.
 func (msgs Messages) NoModelMatches() string {
 	return Catalog.Format(msgs.locale, "noModelMatches", nil)
 }
 
-// ModelSelectionHint says "Only checked, available models appear in the workspace."
+// ModelSelectionHint says "Only checked, available models appear in the workspace"
 // in the language the app shows.
 func ModelSelectionHint() string { return In(i18n.Locale()).ModelSelectionHint() }
 
-// ModelSelectionHint says "Only checked, available models appear in the workspace."
+// ModelSelectionHint says "Only checked, available models appear in the workspace"
 // in the language of msgs.
 func (msgs Messages) ModelSelectionHint() string {
 	return Catalog.Format(msgs.locale, "modelSelectionHint", nil)
 }
 
-// StopToConfigure says "Stop generation before changing settings."
+// StopToConfigure says "Stop generation before changing settings"
 // in the language the app shows.
 func StopToConfigure() string { return In(i18n.Locale()).StopToConfigure() }
 
-// StopToConfigure says "Stop generation before changing settings."
+// StopToConfigure says "Stop generation before changing settings"
 // in the language of msgs.
 func (msgs Messages) StopToConfigure() string {
 	return Catalog.Format(msgs.locale, "stopToConfigure", nil)
 }
 
-// CopilotAccessHint says "Sign-in alone does not confirm Copilot access. Fetch models and enable those available to this account."
+// CopilotAccessHint says "Sign-in alone does not confirm Copilot access; fetch models and enable those available to this account"
 // in the language the app shows.
 func CopilotAccessHint() string { return In(i18n.Locale()).CopilotAccessHint() }
 
-// CopilotAccessHint says "Sign-in alone does not confirm Copilot access. Fetch models and enable those available to this account."
+// CopilotAccessHint says "Sign-in alone does not confirm Copilot access; fetch models and enable those available to this account"
 // in the language of msgs.
 func (msgs Messages) CopilotAccessHint() string {
 	return Catalog.Format(msgs.locale, "copilotAccessHint", nil)
@@ -2146,11 +2146,11 @@ func (msgs Messages) CopilotRefreshAccounts() string {
 	return Catalog.Format(msgs.locale, "copilotRefreshAccounts", nil)
 }
 
-// CopilotLoading says "Reading GitHub accounts…"
+// CopilotLoading says "Reading GitHub accounts"
 // in the language the app shows.
 func CopilotLoading() string { return In(i18n.Locale()).CopilotLoading() }
 
-// CopilotLoading says "Reading GitHub accounts…"
+// CopilotLoading says "Reading GitHub accounts"
 // in the language of msgs.
 func (msgs Messages) CopilotLoading() string {
 	return Catalog.Format(msgs.locale, "copilotLoading", nil)
@@ -2176,11 +2176,11 @@ func (msgs Messages) CopilotNotSignedIn() string {
 	return Catalog.Format(msgs.locale, "copilotNotSignedIn", nil)
 }
 
-// CopilotNoAccounts says "No GitHub accounts returned by the SDK."
+// CopilotNoAccounts says "No GitHub accounts returned by the SDK"
 // in the language the app shows.
 func CopilotNoAccounts() string { return In(i18n.Locale()).CopilotNoAccounts() }
 
-// CopilotNoAccounts says "No GitHub accounts returned by the SDK."
+// CopilotNoAccounts says "No GitHub accounts returned by the SDK"
 // in the language of msgs.
 func (msgs Messages) CopilotNoAccounts() string {
 	return Catalog.Format(msgs.locale, "copilotNoAccounts", nil)
@@ -2216,31 +2216,31 @@ func (msgs Messages) CopilotPlan(plan string) string {
 	return Catalog.Format(msgs.locale, "copilotPlan", map[string]any{"plan": plan})
 }
 
-// CopilotBrowserHint says "Complete sign-in in your browser. Do not enter your password or token in Gitowl."
+// CopilotBrowserHint says "Complete sign-in in your browser; do not enter your password or token in Gitowl"
 // in the language the app shows.
 func CopilotBrowserHint() string { return In(i18n.Locale()).CopilotBrowserHint() }
 
-// CopilotBrowserHint says "Complete sign-in in your browser. Do not enter your password or token in Gitowl."
+// CopilotBrowserHint says "Complete sign-in in your browser; do not enter your password or token in Gitowl"
 // in the language of msgs.
 func (msgs Messages) CopilotBrowserHint() string {
 	return Catalog.Format(msgs.locale, "copilotBrowserHint", nil)
 }
 
-// CopilotLoginPending says "Waiting for GitHub…"
+// CopilotLoginPending says "Waiting for GitHub"
 // in the language the app shows.
 func CopilotLoginPending() string { return In(i18n.Locale()).CopilotLoginPending() }
 
-// CopilotLoginPending says "Waiting for GitHub…"
+// CopilotLoginPending says "Waiting for GitHub"
 // in the language of msgs.
 func (msgs Messages) CopilotLoginPending() string {
 	return Catalog.Format(msgs.locale, "copilotLoginPending", nil)
 }
 
-// CopilotLoginStart says "Starting GitHub sign-in…"
+// CopilotLoginStart says "Starting GitHub sign-in"
 // in the language the app shows.
 func CopilotLoginStart() string { return In(i18n.Locale()).CopilotLoginStart() }
 
-// CopilotLoginStart says "Starting GitHub sign-in…"
+// CopilotLoginStart says "Starting GitHub sign-in"
 // in the language of msgs.
 func (msgs Messages) CopilotLoginStart() string {
 	return Catalog.Format(msgs.locale, "copilotLoginStart", nil)
@@ -2286,21 +2286,21 @@ func (msgs Messages) CopilotUseAccount(login string) string {
 	return Catalog.Format(msgs.locale, "copilotUseAccount", map[string]any{"login": login})
 }
 
-// CopilotLoginCompleted says "GitHub sign-in completed. Model access is checked separately."
+// CopilotLoginCompleted says "GitHub sign-in completed; model access is checked separately"
 // in the language the app shows.
 func CopilotLoginCompleted() string { return In(i18n.Locale()).CopilotLoginCompleted() }
 
-// CopilotLoginCompleted says "GitHub sign-in completed. Model access is checked separately."
+// CopilotLoginCompleted says "GitHub sign-in completed; model access is checked separately"
 // in the language of msgs.
 func (msgs Messages) CopilotLoginCompleted() string {
 	return Catalog.Format(msgs.locale, "copilotLoginCompleted", nil)
 }
 
-// CopilotLoginCancelled says "Sign-in cancelled."
+// CopilotLoginCancelled says "Sign-in cancelled"
 // in the language the app shows.
 func CopilotLoginCancelled() string { return In(i18n.Locale()).CopilotLoginCancelled() }
 
-// CopilotLoginCancelled says "Sign-in cancelled."
+// CopilotLoginCancelled says "Sign-in cancelled"
 // in the language of msgs.
 func (msgs Messages) CopilotLoginCancelled() string {
 	return Catalog.Format(msgs.locale, "copilotLoginCancelled", nil)
@@ -2326,41 +2326,41 @@ func (msgs Messages) CopilotAccountsFailed() string {
 	return Catalog.Format(msgs.locale, "copilotAccountsFailed", nil)
 }
 
-// CopilotUnsafeURL says "Blocked an unexpected authorization URL. No browser was opened."
+// CopilotUnsafeURL says "Blocked an unexpected authorization URL; no browser was opened"
 // in the language the app shows.
 func CopilotUnsafeURL() string { return In(i18n.Locale()).CopilotUnsafeURL() }
 
-// CopilotUnsafeURL says "Blocked an unexpected authorization URL. No browser was opened."
+// CopilotUnsafeURL says "Blocked an unexpected authorization URL; no browser was opened"
 // in the language of msgs.
 func (msgs Messages) CopilotUnsafeURL() string {
 	return Catalog.Format(msgs.locale, "copilotUnsafeURL", nil)
 }
 
-// CopilotStorageUnavailable says "Secure storage is unavailable. Sign-in cancelled; plaintext tokens are not allowed."
+// CopilotStorageUnavailable says "Secure storage is unavailable; sign-in cancelled; plaintext tokens are not allowed"
 // in the language the app shows.
 func CopilotStorageUnavailable() string { return In(i18n.Locale()).CopilotStorageUnavailable() }
 
-// CopilotStorageUnavailable says "Secure storage is unavailable. Sign-in cancelled; plaintext tokens are not allowed."
+// CopilotStorageUnavailable says "Secure storage is unavailable; sign-in cancelled; plaintext tokens are not allowed"
 // in the language of msgs.
 func (msgs Messages) CopilotStorageUnavailable() string {
 	return Catalog.Format(msgs.locale, "copilotStorageUnavailable", nil)
 }
 
-// CopilotUnsupportedStep says "Complete sign-in in the browser. Gitowl cannot accept a password or token."
+// CopilotUnsupportedStep says "Complete sign-in in the browser; Gitowl cannot accept a password or token"
 // in the language the app shows.
 func CopilotUnsupportedStep() string { return In(i18n.Locale()).CopilotUnsupportedStep() }
 
-// CopilotUnsupportedStep says "Complete sign-in in the browser. Gitowl cannot accept a password or token."
+// CopilotUnsupportedStep says "Complete sign-in in the browser; Gitowl cannot accept a password or token"
 // in the language of msgs.
 func (msgs Messages) CopilotUnsupportedStep() string {
 	return Catalog.Format(msgs.locale, "copilotUnsupportedStep", nil)
 }
 
-// CopilotBrowserFailed says "Could not open the browser. Try opening GitHub sign-in again."
+// CopilotBrowserFailed says "Could not open the browser; try opening GitHub sign-in again"
 // in the language the app shows.
 func CopilotBrowserFailed() string { return In(i18n.Locale()).CopilotBrowserFailed() }
 
-// CopilotBrowserFailed says "Could not open the browser. Try opening GitHub sign-in again."
+// CopilotBrowserFailed says "Could not open the browser; try opening GitHub sign-in again"
 // in the language of msgs.
 func (msgs Messages) CopilotBrowserFailed() string {
 	return Catalog.Format(msgs.locale, "copilotBrowserFailed", nil)
@@ -2376,11 +2376,11 @@ func (msgs Messages) BackToAccounts() string {
 	return Catalog.Format(msgs.locale, "backToAccounts", nil)
 }
 
-// CopilotNoModels says "Fetch this account's models to check availability."
+// CopilotNoModels says "Fetch this account's models to check availability"
 // in the language the app shows.
 func CopilotNoModels() string { return In(i18n.Locale()).CopilotNoModels() }
 
-// CopilotNoModels says "Fetch this account's models to check availability."
+// CopilotNoModels says "Fetch this account's models to check availability"
 // in the language of msgs.
 func (msgs Messages) CopilotNoModels() string {
 	return Catalog.Format(msgs.locale, "copilotNoModels", nil)
@@ -2390,14 +2390,14 @@ func (msgs Messages) CopilotNoModels() string {
 // in the language the app shows.
 //
 // Runs the original Desktop fetch continuation, not pull, merge, or push
-// retry.
+// retry
 func FetchUpdates() string { return In(i18n.Locale()).FetchUpdates() }
 
 // FetchUpdates says "Fetch updates"
 // in the language of msgs.
 //
 // Runs the original Desktop fetch continuation, not pull, merge, or push
-// retry.
+// retry
 func (msgs Messages) FetchUpdates() string {
 	return Catalog.Format(msgs.locale, "fetchUpdates", nil)
 }
@@ -2422,11 +2422,11 @@ func (msgs Messages) PushChanges() string {
 	return Catalog.Format(msgs.locale, "pushChanges", nil)
 }
 
-// KernelConnecting says "Starting Gitowl…"
+// KernelConnecting says "Starting Gitowl"
 // in the language the app shows.
 func KernelConnecting() string { return In(i18n.Locale()).KernelConnecting() }
 
-// KernelConnecting says "Starting Gitowl…"
+// KernelConnecting says "Starting Gitowl"
 // in the language of msgs.
 func (msgs Messages) KernelConnecting() string {
 	return Catalog.Format(msgs.locale, "kernelConnecting", nil)
@@ -2452,28 +2452,28 @@ func (msgs Messages) KernelFailure() string {
 	return Catalog.Format(msgs.locale, "kernelFailure", nil)
 }
 
-// WelcomePending says "The Desktop kernel is waiting for first-run setup. This native interface cannot complete it yet."
+// WelcomePending says "The Desktop kernel is waiting for first-run setup; this native interface cannot complete it yet"
 // in the language the app shows.
 func WelcomePending() string { return In(i18n.Locale()).WelcomePending() }
 
-// WelcomePending says "The Desktop kernel is waiting for first-run setup. This native interface cannot complete it yet."
+// WelcomePending says "The Desktop kernel is waiting for first-run setup; this native interface cannot complete it yet"
 // in the language of msgs.
 func (msgs Messages) WelcomePending() string {
 	return Catalog.Format(msgs.locale, "welcomePending", nil)
 }
 
-// PopupUnsupported says "This Desktop dialog is not supported by the native interface. The operation is blocked; no decision has been sent."
+// PopupUnsupported says "This Desktop dialog is not supported by the native interface; the operation is blocked; no decision has been sent"
 // in the language the app shows.
 //
-// Unknown original popups stay blocking. Do not attach a pretend submit or
-// close action.
+// Unknown original popups stay blocking; Do not attach a pretend submit or
+// close action
 func PopupUnsupported() string { return In(i18n.Locale()).PopupUnsupported() }
 
-// PopupUnsupported says "This Desktop dialog is not supported by the native interface. The operation is blocked; no decision has been sent."
+// PopupUnsupported says "This Desktop dialog is not supported by the native interface; the operation is blocked; no decision has been sent"
 // in the language of msgs.
 //
-// Unknown original popups stay blocking. Do not attach a pretend submit or
-// close action.
+// Unknown original popups stay blocking; Do not attach a pretend submit or
+// close action
 func (msgs Messages) PopupUnsupported() string {
 	return Catalog.Format(msgs.locale, "popupUnsupported", nil)
 }
@@ -2510,11 +2510,11 @@ func (msgs Messages) GenerationConfigurationPending() string {
 	return Catalog.Format(msgs.locale, "generationConfigurationPending", nil)
 }
 
-// RemoteUnconfigured says "No remote is configured. Publish this repository or configure its remote in Repository settings."
+// RemoteUnconfigured says "No remote is configured; publish this repository or configure its remote in Repository settings"
 // in the language the app shows.
 func RemoteUnconfigured() string { return In(i18n.Locale()).RemoteUnconfigured() }
 
-// RemoteUnconfigured says "No remote is configured. Publish this repository or configure its remote in Repository settings."
+// RemoteUnconfigured says "No remote is configured; publish this repository or configure its remote in Repository settings"
 // in the language of msgs.
 func (msgs Messages) RemoteUnconfigured() string {
 	return Catalog.Format(msgs.locale, "remoteUnconfigured", nil)
@@ -2550,11 +2550,11 @@ func (msgs Messages) ActionSaveBusy() string {
 	return Catalog.Format(msgs.locale, "actionSaveBusy", nil)
 }
 
-// ActionNotAvailable says "This action is unavailable in the current repository state."
+// ActionNotAvailable says "This action is unavailable in the current repository state"
 // in the language the app shows.
 func ActionNotAvailable() string { return In(i18n.Locale()).ActionNotAvailable() }
 
-// ActionNotAvailable says "This action is unavailable in the current repository state."
+// ActionNotAvailable says "This action is unavailable in the current repository state"
 // in the language of msgs.
 func (msgs Messages) ActionNotAvailable() string {
 	return Catalog.Format(msgs.locale, "actionNotAvailable", nil)
@@ -2572,11 +2572,11 @@ func (msgs Messages) PopupOpenGitHubCopilotSettings() string {
 	return Catalog.Format(msgs.locale, "popupOpenGitHubCopilotSettings", nil)
 }
 
-// GenerationNeedsAccount says "This repository has no available Copilot account. Configure an account or choose a custom provider."
+// GenerationNeedsAccount says "This repository has no available Copilot account; configure an account or choose a custom provider"
 // in the language the app shows.
 func GenerationNeedsAccount() string { return In(i18n.Locale()).GenerationNeedsAccount() }
 
-// GenerationNeedsAccount says "This repository has no available Copilot account. Configure an account or choose a custom provider."
+// GenerationNeedsAccount says "This repository has no available Copilot account; configure an account or choose a custom provider"
 // in the language of msgs.
 func (msgs Messages) GenerationNeedsAccount() string {
 	return Catalog.Format(msgs.locale, "generationNeedsAccount", nil)
@@ -2592,21 +2592,21 @@ func (msgs Messages) GenerationNeedsFiles() string {
 	return Catalog.Format(msgs.locale, "generationNeedsFiles", nil)
 }
 
-// PopupSSHHostTitle says "Trust this SSH host?"
+// PopupSSHHostTitle says "Trust this SSH host"
 // in the language the app shows.
 func PopupSSHHostTitle() string { return In(i18n.Locale()).PopupSSHHostTitle() }
 
-// PopupSSHHostTitle says "Trust this SSH host?"
+// PopupSSHHostTitle says "Trust this SSH host"
 // in the language of msgs.
 func (msgs Messages) PopupSSHHostTitle() string {
 	return Catalog.Format(msgs.locale, "popupSSHHostTitle", nil)
 }
 
-// PopupSSHHostNotice says "The identity of this SSH host has not been verified. Compare its fingerprint with a trusted source before connecting."
+// PopupSSHHostNotice says "The identity of this SSH host has not been verified; compare its fingerprint with a trusted source before connecting"
 // in the language the app shows.
 func PopupSSHHostNotice() string { return In(i18n.Locale()).PopupSSHHostNotice() }
 
-// PopupSSHHostNotice says "The identity of this SSH host has not been verified. Compare its fingerprint with a trusted source before connecting."
+// PopupSSHHostNotice says "The identity of this SSH host has not been verified; compare its fingerprint with a trusted source before connecting"
 // in the language of msgs.
 func (msgs Messages) PopupSSHHostNotice() string {
 	return Catalog.Format(msgs.locale, "popupSSHHostNotice", nil)
@@ -2772,11 +2772,11 @@ func (msgs Messages) PopupAuthenticationTitle() string {
 	return Catalog.Format(msgs.locale, "popupAuthenticationTitle", nil)
 }
 
-// PopupAuthenticationNotice says "Enter credentials for this remote to continue authentication."
+// PopupAuthenticationNotice says "Enter credentials for this remote to continue authentication"
 // in the language the app shows.
 func PopupAuthenticationNotice() string { return In(i18n.Locale()).PopupAuthenticationNotice() }
 
-// PopupAuthenticationNotice says "Enter credentials for this remote to continue authentication."
+// PopupAuthenticationNotice says "Enter credentials for this remote to continue authentication"
 // in the language of msgs.
 func (msgs Messages) PopupAuthenticationNotice() string {
 	return Catalog.Format(msgs.locale, "popupAuthenticationNotice", nil)
@@ -2792,21 +2792,21 @@ func (msgs Messages) PopupRemoteURL() string {
 	return Catalog.Format(msgs.locale, "popupRemoteURL", nil)
 }
 
-// PopupUsernameFixed says "The username cannot be changed for this request."
+// PopupUsernameFixed says "The username cannot be changed for this request"
 // in the language the app shows.
 func PopupUsernameFixed() string { return In(i18n.Locale()).PopupUsernameFixed() }
 
-// PopupUsernameFixed says "The username cannot be changed for this request."
+// PopupUsernameFixed says "The username cannot be changed for this request"
 // in the language of msgs.
 func (msgs Messages) PopupUsernameFixed() string {
 	return Catalog.Format(msgs.locale, "popupUsernameFixed", nil)
 }
 
-// PopupAuthenticationTokenHint says "Your hosting service may require a personal access token instead of a password."
+// PopupAuthenticationTokenHint says "Your hosting service may require a personal access token instead of a password"
 // in the language the app shows.
 func PopupAuthenticationTokenHint() string { return In(i18n.Locale()).PopupAuthenticationTokenHint() }
 
-// PopupAuthenticationTokenHint says "Your hosting service may require a personal access token instead of a password."
+// PopupAuthenticationTokenHint says "Your hosting service may require a personal access token instead of a password"
 // in the language of msgs.
 func (msgs Messages) PopupAuthenticationTokenHint() string {
 	return Catalog.Format(msgs.locale, "popupAuthenticationTokenHint", nil)
@@ -2832,18 +2832,18 @@ func (msgs Messages) PopupHookFailedTitle() string {
 	return Catalog.Format(msgs.locale, "popupHookFailedTitle", nil)
 }
 
-// PopupHookFailedNotice says "The {name} hook failed. Abort this operation, or ignore the failure and continue."
+// PopupHookFailedNotice says "The {name} hook failed; abort this operation, or ignore the failure and continue"
 // in the language the app shows.
 //
 // The original hook name is presentation data; only abort and ignore
-// continuations are available.
+// continuations are available
 func PopupHookFailedNotice(name string) string { return In(i18n.Locale()).PopupHookFailedNotice(name) }
 
-// PopupHookFailedNotice says "The {name} hook failed. Abort this operation, or ignore the failure and continue."
+// PopupHookFailedNotice says "The {name} hook failed; abort this operation, or ignore the failure and continue"
 // in the language of msgs.
 //
 // The original hook name is presentation data; only abort and ignore
-// continuations are available.
+// continuations are available
 func (msgs Messages) PopupHookFailedNotice(name string) string {
 	return Catalog.Format(msgs.locale, "popupHookFailedNotice", map[string]any{"name": name})
 }
@@ -2878,21 +2878,21 @@ func (msgs Messages) PopupIgnoreHook() string {
 	return Catalog.Format(msgs.locale, "popupIgnoreHook", nil)
 }
 
-// PopupGenerationOverrideTitle says "Replace the current message?"
+// PopupGenerationOverrideTitle says "Replace the current message"
 // in the language the app shows.
 func PopupGenerationOverrideTitle() string { return In(i18n.Locale()).PopupGenerationOverrideTitle() }
 
-// PopupGenerationOverrideTitle says "Replace the current message?"
+// PopupGenerationOverrideTitle says "Replace the current message"
 // in the language of msgs.
 func (msgs Messages) PopupGenerationOverrideTitle() string {
 	return Catalog.Format(msgs.locale, "popupGenerationOverrideTitle", nil)
 }
 
-// PopupGenerationOverrideNotice says "The generated message will replace the summary and description you entered."
+// PopupGenerationOverrideNotice says "The generated message will replace the summary and description you entered"
 // in the language the app shows.
 func PopupGenerationOverrideNotice() string { return In(i18n.Locale()).PopupGenerationOverrideNotice() }
 
-// PopupGenerationOverrideNotice says "The generated message will replace the summary and description you entered."
+// PopupGenerationOverrideNotice says "The generated message will replace the summary and description you entered"
 // in the language of msgs.
 func (msgs Messages) PopupGenerationOverrideNotice() string {
 	return Catalog.Format(msgs.locale, "popupGenerationOverrideNotice", nil)
@@ -2902,16 +2902,16 @@ func (msgs Messages) PopupGenerationOverrideNotice() string {
 // in the language the app shows.
 //
 // Checked means false for confirmCommitMessageOverride and
-// askForConfirmationOnForcePush in the original reply. Cancel does not
-// update either preference.
+// askForConfirmationOnForcePush in the original reply; Cancel does not
+// update either preference
 func PopupDontAskAgain() string { return In(i18n.Locale()).PopupDontAskAgain() }
 
 // PopupDontAskAgain says "Do not ask again"
 // in the language of msgs.
 //
 // Checked means false for confirmCommitMessageOverride and
-// askForConfirmationOnForcePush in the original reply. Cancel does not
-// update either preference.
+// askForConfirmationOnForcePush in the original reply; Cancel does not
+// update either preference
 func (msgs Messages) PopupDontAskAgain() string {
 	return Catalog.Format(msgs.locale, "popupDontAskAgain", nil)
 }
@@ -2926,11 +2926,11 @@ func (msgs Messages) PopupOverrideAndGenerate() string {
 	return Catalog.Format(msgs.locale, "popupOverrideAndGenerate", nil)
 }
 
-// PopupCopilotInstructionsTip says "Copilot instructions can customize how messages are generated."
+// PopupCopilotInstructionsTip says "Copilot instructions can customize how messages are generated"
 // in the language the app shows.
 func PopupCopilotInstructionsTip() string { return In(i18n.Locale()).PopupCopilotInstructionsTip() }
 
-// PopupCopilotInstructionsTip says "Copilot instructions can customize how messages are generated."
+// PopupCopilotInstructionsTip says "Copilot instructions can customize how messages are generated"
 // in the language of msgs.
 func (msgs Messages) PopupCopilotInstructionsTip() string {
 	return Catalog.Format(msgs.locale, "popupCopilotInstructionsTip", nil)
@@ -2946,13 +2946,13 @@ func (msgs Messages) PopupCopilotInstructions() string {
 	return Catalog.Format(msgs.locale, "popupCopilotInstructions", nil)
 }
 
-// PopupGenerationDisclaimerNotice says "AI-generated messages can contain mistakes. Review and edit the draft before saving. Your selected provider processes…"
+// PopupGenerationDisclaimerNotice says "AI-generated messages can contain mistakes; review and edit the draft before saving; your selected provider processes…"
 // in the language the app shows.
 func PopupGenerationDisclaimerNotice() string {
 	return In(i18n.Locale()).PopupGenerationDisclaimerNotice()
 }
 
-// PopupGenerationDisclaimerNotice says "AI-generated messages can contain mistakes. Review and edit the draft before saving. Your selected provider processes…"
+// PopupGenerationDisclaimerNotice says "AI-generated messages can contain mistakes; review and edit the draft before saving; your selected provider processes…"
 // in the language of msgs.
 func (msgs Messages) PopupGenerationDisclaimerNotice() string {
 	return Catalog.Format(msgs.locale, "popupGenerationDisclaimerNotice", nil)
@@ -2988,20 +2988,20 @@ func (msgs Messages) PopupRepositoryAccountTitle() string {
 	return Catalog.Format(msgs.locale, "popupRepositoryAccountTitle", nil)
 }
 
-// PopupRepositoryAccountNotice says "Choose an account for GitHub API requests and HTTPS authentication for {name}. This does not change your Git author n…"
+// PopupRepositoryAccountNotice says "Choose an account for GitHub API requests and HTTPS authentication for {name}; this does not change your Git author n…"
 // in the language the app shows.
 //
-// Repository name is presentation data. Choosing an account never changes
-// Git author identity.
+// Repository name is presentation data; Choosing an account never changes
+// Git author identity
 func PopupRepositoryAccountNotice(name string) string {
 	return In(i18n.Locale()).PopupRepositoryAccountNotice(name)
 }
 
-// PopupRepositoryAccountNotice says "Choose an account for GitHub API requests and HTTPS authentication for {name}. This does not change your Git author n…"
+// PopupRepositoryAccountNotice says "Choose an account for GitHub API requests and HTTPS authentication for {name}; this does not change your Git author n…"
 // in the language of msgs.
 //
-// Repository name is presentation data. Choosing an account never changes
-// Git author identity.
+// Repository name is presentation data; Choosing an account never changes
+// Git author identity
 func (msgs Messages) PopupRepositoryAccountNotice(name string) string {
 	return Catalog.Format(msgs.locale, "popupRepositoryAccountNotice", map[string]any{"name": name})
 }
@@ -3026,11 +3026,11 @@ func (msgs Messages) PopupAssignedLogin() string {
 	return Catalog.Format(msgs.locale, "popupAssignedLogin", nil)
 }
 
-// PopupAccountSignInRequired says "Sign in to continue with the assigned account, or explicitly choose another account."
+// PopupAccountSignInRequired says "Sign in to continue with the assigned account, or explicitly choose another account"
 // in the language the app shows.
 func PopupAccountSignInRequired() string { return In(i18n.Locale()).PopupAccountSignInRequired() }
 
-// PopupAccountSignInRequired says "Sign in to continue with the assigned account, or explicitly choose another account."
+// PopupAccountSignInRequired says "Sign in to continue with the assigned account, or explicitly choose another account"
 // in the language of msgs.
 func (msgs Messages) PopupAccountSignInRequired() string {
 	return Catalog.Format(msgs.locale, "popupAccountSignInRequired", nil)
@@ -3066,11 +3066,11 @@ func (msgs Messages) PopupChooseAccount() string {
 	return Catalog.Format(msgs.locale, "popupChooseAccount", nil)
 }
 
-// PopupNoAccounts says "No account is available for this server."
+// PopupNoAccounts says "No account is available for this server"
 // in the language the app shows.
 func PopupNoAccounts() string { return In(i18n.Locale()).PopupNoAccounts() }
 
-// PopupNoAccounts says "No account is available for this server."
+// PopupNoAccounts says "No account is available for this server"
 // in the language of msgs.
 func (msgs Messages) PopupNoAccounts() string {
 	return Catalog.Format(msgs.locale, "popupNoAccounts", nil)
@@ -3086,21 +3086,21 @@ func (msgs Messages) PopupUseAccount() string {
 	return Catalog.Format(msgs.locale, "popupUseAccount", nil)
 }
 
-// PopupForcePushTitle says "Force push this branch?"
+// PopupForcePushTitle says "Force push this branch"
 // in the language the app shows.
 func PopupForcePushTitle() string { return In(i18n.Locale()).PopupForcePushTitle() }
 
-// PopupForcePushTitle says "Force push this branch?"
+// PopupForcePushTitle says "Force push this branch"
 // in the language of msgs.
 func (msgs Messages) PopupForcePushTitle() string {
 	return Catalog.Format(msgs.locale, "popupForcePushTitle", nil)
 }
 
-// PopupForcePushNotice says "Force pushing rewrites remote history. Collaborators will need to reset their local branch to match."
+// PopupForcePushNotice says "Force pushing rewrites remote history; collaborators will need to reset their local branch to match"
 // in the language the app shows.
 func PopupForcePushNotice() string { return In(i18n.Locale()).PopupForcePushNotice() }
 
-// PopupForcePushNotice says "Force pushing rewrites remote history. Collaborators will need to reset their local branch to match."
+// PopupForcePushNotice says "Force pushing rewrites remote history; collaborators will need to reset their local branch to match"
 // in the language of msgs.
 func (msgs Messages) PopupForcePushNotice() string {
 	return Catalog.Format(msgs.locale, "popupForcePushNotice", nil)
@@ -3136,11 +3136,11 @@ func (msgs Messages) PopupPushNeedsFetchTitle() string {
 	return Catalog.Format(msgs.locale, "popupPushNeedsFetchTitle", nil)
 }
 
-// PopupPushNeedsFetchNotice says "The remote has commits that are not in your local branch. Fetch them to review and reconcile before pushing. This act…"
+// PopupPushNeedsFetchNotice says "The remote has commits that are not in your local branch; fetch them to review and reconcile before pushing; this act…"
 // in the language the app shows.
 func PopupPushNeedsFetchNotice() string { return In(i18n.Locale()).PopupPushNeedsFetchNotice() }
 
-// PopupPushNeedsFetchNotice says "The remote has commits that are not in your local branch. Fetch them to review and reconcile before pushing. This act…"
+// PopupPushNeedsFetchNotice says "The remote has commits that are not in your local branch; fetch them to review and reconcile before pushing; this act…"
 // in the language of msgs.
 func (msgs Messages) PopupPushNeedsFetchNotice() string {
 	return Catalog.Format(msgs.locale, "popupPushNeedsFetchNotice", nil)
@@ -3250,11 +3250,11 @@ func (msgs Messages) PopupBillingErrorTitle() string {
 	return Catalog.Format(msgs.locale, "popupBillingErrorTitle", nil)
 }
 
-// PopupErrorNotice says "The operation could not be completed. Review the details below."
+// PopupErrorNotice says "The operation could not be completed; review the details below"
 // in the language the app shows.
 func PopupErrorNotice() string { return In(i18n.Locale()).PopupErrorNotice() }
 
-// PopupErrorNotice says "The operation could not be completed. Review the details below."
+// PopupErrorNotice says "The operation could not be completed; review the details below"
 // in the language of msgs.
 func (msgs Messages) PopupErrorNotice() string {
 	return Catalog.Format(msgs.locale, "popupErrorNotice", nil)
@@ -3290,11 +3290,11 @@ func (msgs Messages) PopupOpenPreferences() string {
 	return Catalog.Format(msgs.locale, "popupOpenPreferences", nil)
 }
 
-// PopupInvalid says "This dialog could not be displayed. No action was taken."
+// PopupInvalid says "This dialog could not be displayed; no action was taken"
 // in the language the app shows.
 func PopupInvalid() string { return In(i18n.Locale()).PopupInvalid() }
 
-// PopupInvalid says "This dialog could not be displayed. No action was taken."
+// PopupInvalid says "This dialog could not be displayed; no action was taken"
 // in the language of msgs.
 func (msgs Messages) PopupInvalid() string {
 	return Catalog.Format(msgs.locale, "popupInvalid", nil)
@@ -3310,11 +3310,11 @@ func (msgs Messages) OnboardingTitle() string {
 	return Catalog.Format(msgs.locale, "onboardingTitle", nil)
 }
 
-// OnboardingIntro says "Sign in to work with your projects on GitHub or GitHub Enterprise. You can also use local projects without signing in."
+// OnboardingIntro says "Sign in to work with your projects on GitHub or GitHub Enterprise; you can also use local projects without signing in"
 // in the language the app shows.
 func OnboardingIntro() string { return In(i18n.Locale()).OnboardingIntro() }
 
-// OnboardingIntro says "Sign in to work with your projects on GitHub or GitHub Enterprise. You can also use local projects without signing in."
+// OnboardingIntro says "Sign in to work with your projects on GitHub or GitHub Enterprise; you can also use local projects without signing in"
 // in the language of msgs.
 func (msgs Messages) OnboardingIntro() string {
 	return Catalog.Format(msgs.locale, "onboardingIntro", nil)
@@ -3350,11 +3350,11 @@ func (msgs Messages) OnboardingAuthorStep() string {
 	return Catalog.Format(msgs.locale, "onboardingAuthorStep", nil)
 }
 
-// OnboardingLocalHint says "Review changes and save versions locally. Pushing is a separate action."
+// OnboardingLocalHint says "Review changes and save versions locally; pushing is a separate action"
 // in the language the app shows.
 func OnboardingLocalHint() string { return In(i18n.Locale()).OnboardingLocalHint() }
 
-// OnboardingLocalHint says "Review changes and save versions locally. Pushing is a separate action."
+// OnboardingLocalHint says "Review changes and save versions locally; pushing is a separate action"
 // in the language of msgs.
 func (msgs Messages) OnboardingLocalHint() string {
 	return Catalog.Format(msgs.locale, "onboardingLocalHint", nil)
@@ -3370,11 +3370,11 @@ func (msgs Messages) OnboardingDotcom() string {
 	return Catalog.Format(msgs.locale, "onboardingDotcom", nil)
 }
 
-// OnboardingEnterprise says "Sign in to GitHub Enterprise…"
+// OnboardingEnterprise says "Sign in to GitHub Enterprise"
 // in the language the app shows.
 func OnboardingEnterprise() string { return In(i18n.Locale()).OnboardingEnterprise() }
 
-// OnboardingEnterprise says "Sign in to GitHub Enterprise…"
+// OnboardingEnterprise says "Sign in to GitHub Enterprise"
 // in the language of msgs.
 func (msgs Messages) OnboardingEnterprise() string {
 	return Catalog.Format(msgs.locale, "onboardingEnterprise", nil)
@@ -3390,11 +3390,11 @@ func (msgs Messages) OnboardingEnterpriseTitle() string {
 	return Catalog.Format(msgs.locale, "onboardingEnterpriseTitle", nil)
 }
 
-// OnboardingBrowserOnly says "Sign-in takes place in your system browser. Gitowl does not ask for your GitHub password or token."
+// OnboardingBrowserOnly says "Sign-in takes place in your system browser; Gitowl does not ask for your GitHub password or token"
 // in the language the app shows.
 func OnboardingBrowserOnly() string { return In(i18n.Locale()).OnboardingBrowserOnly() }
 
-// OnboardingBrowserOnly says "Sign-in takes place in your system browser. Gitowl does not ask for your GitHub password or token."
+// OnboardingBrowserOnly says "Sign-in takes place in your system browser; Gitowl does not ask for your GitHub password or token"
 // in the language of msgs.
 func (msgs Messages) OnboardingBrowserOnly() string {
 	return Catalog.Format(msgs.locale, "onboardingBrowserOnly", nil)
@@ -3420,11 +3420,11 @@ func (msgs Messages) OnboardingSkip() string {
 	return Catalog.Format(msgs.locale, "onboardingSkip", nil)
 }
 
-// OnboardingTermsNotice says "Creating a GitHub account is subject to GitHub terms and privacy practices. Desktop usage metrics help improve the pr…"
+// OnboardingTermsNotice says "Creating a GitHub account is subject to GitHub terms and privacy practices; Desktop usage metrics help improve the pr…"
 // in the language the app shows.
 func OnboardingTermsNotice() string { return In(i18n.Locale()).OnboardingTermsNotice() }
 
-// OnboardingTermsNotice says "Creating a GitHub account is subject to GitHub terms and privacy practices. Desktop usage metrics help improve the pr…"
+// OnboardingTermsNotice says "Creating a GitHub account is subject to GitHub terms and privacy practices; Desktop usage metrics help improve the pr…"
 // in the language of msgs.
 func (msgs Messages) OnboardingTermsNotice() string {
 	return Catalog.Format(msgs.locale, "onboardingTermsNotice", nil)
@@ -3470,11 +3470,11 @@ func (msgs Messages) OnboardingConfigureTitle() string {
 	return Catalog.Format(msgs.locale, "onboardingConfigureTitle", nil)
 }
 
-// OnboardingAuthorNotice says "Your name and email identify the commits you create. Anyone can see this information when you publish commits."
+// OnboardingAuthorNotice says "Your name and email identify the commits you create; anyone can see this information when you publish commits"
 // in the language the app shows.
 func OnboardingAuthorNotice() string { return In(i18n.Locale()).OnboardingAuthorNotice() }
 
-// OnboardingAuthorNotice says "Your name and email identify the commits you create. Anyone can see this information when you publish commits."
+// OnboardingAuthorNotice says "Your name and email identify the commits you create; anyone can see this information when you publish commits"
 // in the language of msgs.
 func (msgs Messages) OnboardingAuthorNotice() string {
 	return Catalog.Format(msgs.locale, "onboardingAuthorNotice", nil)
@@ -3552,11 +3552,11 @@ func (msgs Messages) OnboardingEmail() string {
 	return Catalog.Format(msgs.locale, "onboardingEmail", nil)
 }
 
-// OnboardingEmailWarning says "This email is not listed on your GitHub account. Commits may not be linked to that account."
+// OnboardingEmailWarning says "This email is not listed on your GitHub account; commits may not be linked to that account"
 // in the language the app shows.
 func OnboardingEmailWarning() string { return In(i18n.Locale()).OnboardingEmailWarning() }
 
-// OnboardingEmailWarning says "This email is not listed on your GitHub account. Commits may not be linked to that account."
+// OnboardingEmailWarning says "This email is not listed on your GitHub account; commits may not be linked to that account"
 // in the language of msgs.
 func (msgs Messages) OnboardingEmailWarning() string {
 	return Catalog.Format(msgs.locale, "onboardingEmailWarning", nil)
@@ -3565,17 +3565,17 @@ func (msgs Messages) OnboardingEmailWarning() string {
 // OnboardingFinish says "Finish"
 // in the language the app shows.
 //
-// Calls the original author-save helper, then endWelcomeFlow. Empty manual
-// fields remain allowed and do not clear existing global Git values. The
-// view must not write Git configuration.
+// Calls the original author-save helper, then endWelcomeFlow; Empty manual
+// fields remain allowed and do not clear existing global Git values; The
+// view must not write Git configuration
 func OnboardingFinish() string { return In(i18n.Locale()).OnboardingFinish() }
 
 // OnboardingFinish says "Finish"
 // in the language of msgs.
 //
-// Calls the original author-save helper, then endWelcomeFlow. Empty manual
-// fields remain allowed and do not clear existing global Git values. The
-// view must not write Git configuration.
+// Calls the original author-save helper, then endWelcomeFlow; Empty manual
+// fields remain allowed and do not clear existing global Git values; The
+// view must not write Git configuration
 func (msgs Messages) OnboardingFinish() string {
 	return Catalog.Format(msgs.locale, "onboardingFinish", nil)
 }
@@ -3610,11 +3610,11 @@ func (msgs Messages) OnboardingAuthorPreview() string {
 	return Catalog.Format(msgs.locale, "onboardingAuthorPreview", nil)
 }
 
-// OnboardingLockNotice says "Git configuration could not be updated because a lock file exists. Another tool may be modifying the configuration. C…"
+// OnboardingLockNotice says "Git configuration could not be updated because a lock file exists; another tool may be modifying the configuration; c…"
 // in the language the app shows.
 func OnboardingLockNotice() string { return In(i18n.Locale()).OnboardingLockNotice() }
 
-// OnboardingLockNotice says "Git configuration could not be updated because a lock file exists. Another tool may be modifying the configuration. C…"
+// OnboardingLockNotice says "Git configuration could not be updated because a lock file exists; another tool may be modifying the configuration; c…"
 // in the language of msgs.
 func (msgs Messages) OnboardingLockNotice() string {
 	return Catalog.Format(msgs.locale, "onboardingLockNotice", nil)
@@ -3643,46 +3643,46 @@ func (msgs Messages) OnboardingLockConfirm() string {
 // OnboardingDeleteLock says "Delete lock file"
 // in the language the app shows.
 //
-// Requires explicit checkbox consent. Sends an action only; the original
-// presenter owns the lock path and deletion. Does not retry Finish
-// automatically.
+// Requires explicit checkbox consent; Sends an action only; the original
+// presenter owns the lock path and deletion; Does not retry Finish
+// automatically
 func OnboardingDeleteLock() string { return In(i18n.Locale()).OnboardingDeleteLock() }
 
 // OnboardingDeleteLock says "Delete lock file"
 // in the language of msgs.
 //
-// Requires explicit checkbox consent. Sends an action only; the original
-// presenter owns the lock path and deletion. Does not retry Finish
-// automatically.
+// Requires explicit checkbox consent; Sends an action only; the original
+// presenter owns the lock path and deletion; Does not retry Finish
+// automatically
 func (msgs Messages) OnboardingDeleteLock() string {
 	return Catalog.Format(msgs.locale, "onboardingDeleteLock", nil)
 }
 
-// OnboardingWorking says "Please wait…"
+// OnboardingWorking says "Please wait"
 // in the language the app shows.
 func OnboardingWorking() string { return In(i18n.Locale()).OnboardingWorking() }
 
-// OnboardingWorking says "Please wait…"
+// OnboardingWorking says "Please wait"
 // in the language of msgs.
 func (msgs Messages) OnboardingWorking() string {
 	return Catalog.Format(msgs.locale, "onboardingWorking", nil)
 }
 
-// OnboardingRequestFailed says "The request could not be completed. Review the details and try again, or cancel."
+// OnboardingRequestFailed says "The request could not be completed; review the details and try again, or cancel"
 // in the language the app shows.
 func OnboardingRequestFailed() string { return In(i18n.Locale()).OnboardingRequestFailed() }
 
-// OnboardingRequestFailed says "The request could not be completed. Review the details and try again, or cancel."
+// OnboardingRequestFailed says "The request could not be completed; review the details and try again, or cancel"
 // in the language of msgs.
 func (msgs Messages) OnboardingRequestFailed() string {
 	return Catalog.Format(msgs.locale, "onboardingRequestFailed", nil)
 }
 
-// OnboardingUnknownStep says "This setup step is unavailable. No action was taken."
+// OnboardingUnknownStep says "This setup step is unavailable; no action was taken"
 // in the language the app shows.
 func OnboardingUnknownStep() string { return In(i18n.Locale()).OnboardingUnknownStep() }
 
-// OnboardingUnknownStep says "This setup step is unavailable. No action was taken."
+// OnboardingUnknownStep says "This setup step is unavailable; no action was taken"
 // in the language of msgs.
 func (msgs Messages) OnboardingUnknownStep() string {
 	return Catalog.Format(msgs.locale, "onboardingUnknownStep", nil)
@@ -3718,11 +3718,11 @@ func (msgs Messages) SignInEndpoint() string {
 	return Catalog.Format(msgs.locale, "signInEndpoint", nil)
 }
 
-// SignInEndpointHint says "Enter your GitHub Enterprise server address to continue."
+// SignInEndpointHint says "Enter your GitHub Enterprise server address to continue"
 // in the language the app shows.
 func SignInEndpointHint() string { return In(i18n.Locale()).SignInEndpointHint() }
 
-// SignInEndpointHint says "Enter your GitHub Enterprise server address to continue."
+// SignInEndpointHint says "Enter your GitHub Enterprise server address to continue"
 // in the language of msgs.
 func (msgs Messages) SignInEndpointHint() string {
 	return Catalog.Format(msgs.locale, "signInEndpointHint", nil)
@@ -3738,35 +3738,35 @@ func (msgs Messages) SignInServer() string {
 	return Catalog.Format(msgs.locale, "signInServer", nil)
 }
 
-// SignInUnrecognizedServer says "Git is requesting sign-in to an unrecognized server. Only continue if you recognize and trust it. Confirm this addres…"
+// SignInUnrecognizedServer says "Git is requesting sign-in to an unrecognized server; only continue if you recognize and trust it; confirm this addres…"
 // in the language the app shows.
 func SignInUnrecognizedServer() string { return In(i18n.Locale()).SignInUnrecognizedServer() }
 
-// SignInUnrecognizedServer says "Git is requesting sign-in to an unrecognized server. Only continue if you recognize and trust it. Confirm this addres…"
+// SignInUnrecognizedServer says "Git is requesting sign-in to an unrecognized server; only continue if you recognize and trust it; confirm this addres…"
 // in the language of msgs.
 func (msgs Messages) SignInUnrecognizedServer() string {
 	return Catalog.Format(msgs.locale, "signInUnrecognizedServer", nil)
 }
 
-// SignInExpectedLogin says "Sign in as {login} on the server shown above to continue."
+// SignInExpectedLogin says "Sign in as {login} on the server shown above to continue"
 // in the language the app shows.
 //
-// Login is original SignInStore view data, not an editable credential.
+// Login is original SignInStore view data, not an editable credential
 func SignInExpectedLogin(login string) string { return In(i18n.Locale()).SignInExpectedLogin(login) }
 
-// SignInExpectedLogin says "Sign in as {login} on the server shown above to continue."
+// SignInExpectedLogin says "Sign in as {login} on the server shown above to continue"
 // in the language of msgs.
 //
-// Login is original SignInStore view data, not an editable credential.
+// Login is original SignInStore view data, not an editable credential
 func (msgs Messages) SignInExpectedLogin(login string) string {
 	return Catalog.Format(msgs.locale, "signInExpectedLogin", map[string]any{"login": login})
 }
 
-// SignInBrowserHint says "Your browser will redirect you back to Gitowl after sign-in. Allow your browser to open Gitowl if it asks. Do not ent…"
+// SignInBrowserHint says "Your browser will redirect you back to Gitowl after sign-in; allow your browser to open Gitowl if it asks; do not ent…"
 // in the language the app shows.
 func SignInBrowserHint() string { return In(i18n.Locale()).SignInBrowserHint() }
 
-// SignInBrowserHint says "Your browser will redirect you back to Gitowl after sign-in. Allow your browser to open Gitowl if it asks. Do not ent…"
+// SignInBrowserHint says "Your browser will redirect you back to Gitowl after sign-in; allow your browser to open Gitowl if it asks; do not ent…"
 // in the language of msgs.
 func (msgs Messages) SignInBrowserHint() string {
 	return Catalog.Format(msgs.locale, "signInBrowserHint", nil)
@@ -3792,51 +3792,51 @@ func (msgs Messages) SignInBrowser() string {
 	return Catalog.Format(msgs.locale, "signInBrowser", nil)
 }
 
-// SignInFailed says "Sign-in could not continue. Check the server address or try the browser again."
+// SignInFailed says "Sign-in could not continue; check the server address or try the browser again"
 // in the language the app shows.
 func SignInFailed() string { return In(i18n.Locale()).SignInFailed() }
 
-// SignInFailed says "Sign-in could not continue. Check the server address or try the browser again."
+// SignInFailed says "Sign-in could not continue; check the server address or try the browser again"
 // in the language of msgs.
 func (msgs Messages) SignInFailed() string {
 	return Catalog.Format(msgs.locale, "signInFailed", nil)
 }
 
-// SignInUnknownStep says "This sign-in step is not supported. Cancel to return; no authentication request has been sent."
+// SignInUnknownStep says "This sign-in step is not supported; cancel to return; no authentication request has been sent"
 // in the language the app shows.
 func SignInUnknownStep() string { return In(i18n.Locale()).SignInUnknownStep() }
 
-// SignInUnknownStep says "This sign-in step is not supported. Cancel to return; no authentication request has been sent."
+// SignInUnknownStep says "This sign-in step is not supported; cancel to return; no authentication request has been sent"
 // in the language of msgs.
 func (msgs Messages) SignInUnknownStep() string {
 	return Catalog.Format(msgs.locale, "signInUnknownStep", nil)
 }
 
-// PopupCheckingFields says "Checking fields…"
+// PopupCheckingFields says "Checking fields"
 // in the language the app shows.
 func PopupCheckingFields() string { return In(i18n.Locale()).PopupCheckingFields() }
 
-// PopupCheckingFields says "Checking fields…"
+// PopupCheckingFields says "Checking fields"
 // in the language of msgs.
 func (msgs Messages) PopupCheckingFields() string {
 	return Catalog.Format(msgs.locale, "popupCheckingFields", nil)
 }
 
-// PopupWorking says "Please wait…"
+// PopupWorking says "Please wait"
 // in the language the app shows.
 func PopupWorking() string { return In(i18n.Locale()).PopupWorking() }
 
-// PopupWorking says "Please wait…"
+// PopupWorking says "Please wait"
 // in the language of msgs.
 func (msgs Messages) PopupWorking() string {
 	return Catalog.Format(msgs.locale, "popupWorking", nil)
 }
 
-// PopupReplyFailed says "The action could not be completed. Review the details and try again."
+// PopupReplyFailed says "The action could not be completed; review the details and try again"
 // in the language the app shows.
 func PopupReplyFailed() string { return In(i18n.Locale()).PopupReplyFailed() }
 
-// PopupReplyFailed says "The action could not be completed. Review the details and try again."
+// PopupReplyFailed says "The action could not be completed; review the details and try again"
 // in the language of msgs.
 func (msgs Messages) PopupReplyFailed() string {
 	return Catalog.Format(msgs.locale, "popupReplyFailed", nil)
@@ -3852,21 +3852,21 @@ func (msgs Messages) RequiredField(label string) string {
 	return Catalog.Format(msgs.locale, "requiredField", map[string]any{"label": label})
 }
 
-// RequiredFieldEmpty says "This field cannot be empty."
+// RequiredFieldEmpty says "This field cannot be empty"
 // in the language the app shows.
 func RequiredFieldEmpty() string { return In(i18n.Locale()).RequiredFieldEmpty() }
 
-// RequiredFieldEmpty says "This field cannot be empty."
+// RequiredFieldEmpty says "This field cannot be empty"
 // in the language of msgs.
 func (msgs Messages) RequiredFieldEmpty() string {
 	return Catalog.Format(msgs.locale, "requiredFieldEmpty", nil)
 }
 
-// QuitWaitingForWork says "{count, plural, one {Waiting for # operation to finish. Gitowl will quit when it is done.} other {Waiting for # opera…"
+// QuitWaitingForWork says "{count, plural, one {Waiting for # operation to finish; Gitowl will quit when it is done} other {Waiting for # operat…"
 // in the language the app shows.
 func QuitWaitingForWork(count int) string { return In(i18n.Locale()).QuitWaitingForWork(count) }
 
-// QuitWaitingForWork says "{count, plural, one {Waiting for # operation to finish. Gitowl will quit when it is done.} other {Waiting for # opera…"
+// QuitWaitingForWork says "{count, plural, one {Waiting for # operation to finish; Gitowl will quit when it is done} other {Waiting for # operat…"
 // in the language of msgs.
 func (msgs Messages) QuitWaitingForWork(count int) string {
 	return Catalog.Format(msgs.locale, "quitWaitingForWork", map[string]any{"count": count})
@@ -3964,13 +3964,13 @@ func (msgs Messages) OpenGitowl() string {
 	return Catalog.Format(msgs.locale, "openGitowl", nil)
 }
 
-// WindowPreferenceFailed says "Window setting error. Current close behavior: {behavior}."
+// WindowPreferenceFailed says "Window setting error; current close behavior: {behavior}"
 // in the language the app shows.
 func WindowPreferenceFailed(behavior string) string {
 	return In(i18n.Locale()).WindowPreferenceFailed(behavior)
 }
 
-// WindowPreferenceFailed says "Window setting error. Current close behavior: {behavior}."
+// WindowPreferenceFailed says "Window setting error; current close behavior: {behavior}"
 // in the language of msgs.
 func (msgs Messages) WindowPreferenceFailed(behavior string) string {
 	return Catalog.Format(msgs.locale, "windowPreferenceFailed", map[string]any{"behavior": behavior})
@@ -3980,14 +3980,14 @@ func (msgs Messages) WindowPreferenceFailed(behavior string) string {
 // in the language the app shows.
 //
 // A project's branch divergence from its upstream, from the original
-// repository list.
+// repository list
 func AheadBehind(ahead int, behind int) string { return In(i18n.Locale()).AheadBehind(ahead, behind) }
 
 // AheadBehind says "{ahead, number} ahead, {behind, number} behind"
 // in the language of msgs.
 //
 // A project's branch divergence from its upstream, from the original
-// repository list.
+// repository list
 func (msgs Messages) AheadBehind(ahead int, behind int) string {
 	return Catalog.Format(msgs.locale, "aheadBehind", map[string]any{"ahead": ahead, "behind": behind})
 }
@@ -3996,14 +3996,14 @@ func (msgs Messages) AheadBehind(ahead int, behind int) string {
 // in the language the app shows.
 //
 // A history record that exists only locally; the original GitStore's local
-// commits.
+// commits
 func NotPushed() string { return In(i18n.Locale()).NotPushed() }
 
 // NotPushed says "Not pushed"
 // in the language of msgs.
 //
 // A history record that exists only locally; the original GitStore's local
-// commits.
+// commits
 func (msgs Messages) NotPushed() string {
 	return Catalog.Format(msgs.locale, "notPushed", nil)
 }
@@ -4011,13 +4011,13 @@ func (msgs Messages) NotPushed() string {
 // TagNotPushed says "Tag {name} is not pushed yet"
 // in the language the app shows.
 //
-// Tooltip of a tag the next push will publish.
+// Tooltip of a tag the next push will publish
 func TagNotPushed(name string) string { return In(i18n.Locale()).TagNotPushed(name) }
 
 // TagNotPushed says "Tag {name} is not pushed yet"
 // in the language of msgs.
 //
-// Tooltip of a tag the next push will publish.
+// Tooltip of a tag the next push will publish
 func (msgs Messages) TagNotPushed(name string) string {
 	return Catalog.Format(msgs.locale, "tagNotPushed", map[string]any{"name": name})
 }
@@ -4025,7 +4025,7 @@ func (msgs Messages) TagNotPushed(name string) string {
 // SelectedOfTotal says "{selected, number} of {total, number} selected"
 // in the language the app shows.
 //
-// How many changed files are included in the version.
+// How many changed files are included in the version
 func SelectedOfTotal(selected int, total int) string {
 	return In(i18n.Locale()).SelectedOfTotal(selected, total)
 }
@@ -4033,7 +4033,7 @@ func SelectedOfTotal(selected int, total int) string {
 // SelectedOfTotal says "{selected, number} of {total, number} selected"
 // in the language of msgs.
 //
-// How many changed files are included in the version.
+// How many changed files are included in the version
 func (msgs Messages) SelectedOfTotal(selected int, total int) string {
 	return Catalog.Format(msgs.locale, "selectedOfTotal", map[string]any{"selected": selected, "total": total})
 }
@@ -4180,11 +4180,11 @@ func (msgs Messages) EditorBacklinks() string {
 	return Catalog.Format(msgs.locale, "editorBacklinks", nil)
 }
 
-// EditorSearching says "Searching…"
+// EditorSearching says "Searching"
 // in the language the app shows.
 func EditorSearching() string { return In(i18n.Locale()).EditorSearching() }
 
-// EditorSearching says "Searching…"
+// EditorSearching says "Searching"
 // in the language of msgs.
 func (msgs Messages) EditorSearching() string {
 	return Catalog.Format(msgs.locale, "editorSearching", nil)
@@ -4280,71 +4280,71 @@ func (msgs Messages) EditorDiscard() string {
 	return Catalog.Format(msgs.locale, "editorDiscard", nil)
 }
 
-// EditorUnsaved says "Save your edits before closing?"
+// EditorUnsaved says "Save your edits before closing"
 // in the language the app shows.
 func EditorUnsaved() string { return In(i18n.Locale()).EditorUnsaved() }
 
-// EditorUnsaved says "Save your edits before closing?"
+// EditorUnsaved says "Save your edits before closing"
 // in the language of msgs.
 func (msgs Messages) EditorUnsaved() string {
 	return Catalog.Format(msgs.locale, "editorUnsaved", nil)
 }
 
-// EditorPath says "Open a regular file within this project."
+// EditorPath says "Open a regular file within this project"
 // in the language the app shows.
 func EditorPath() string { return In(i18n.Locale()).EditorPath() }
 
-// EditorPath says "Open a regular file within this project."
+// EditorPath says "Open a regular file within this project"
 // in the language of msgs.
 func (msgs Messages) EditorPath() string {
 	return Catalog.Format(msgs.locale, "editorPath", nil)
 }
 
-// EditorBinary says "This file is binary or uses an unsupported text encoding."
+// EditorBinary says "This file is binary or uses an unsupported text encoding"
 // in the language the app shows.
 func EditorBinary() string { return In(i18n.Locale()).EditorBinary() }
 
-// EditorBinary says "This file is binary or uses an unsupported text encoding."
+// EditorBinary says "This file is binary or uses an unsupported text encoding"
 // in the language of msgs.
 func (msgs Messages) EditorBinary() string {
 	return Catalog.Format(msgs.locale, "editorBinary", nil)
 }
 
-// EditorConflict says "File changed on disk. Your edits are still open."
+// EditorConflict says "File changed on disk; your edits are still open"
 // in the language the app shows.
 func EditorConflict() string { return In(i18n.Locale()).EditorConflict() }
 
-// EditorConflict says "File changed on disk. Your edits are still open."
+// EditorConflict says "File changed on disk; your edits are still open"
 // in the language of msgs.
 func (msgs Messages) EditorConflict() string {
 	return Catalog.Format(msgs.locale, "editorConflict", nil)
 }
 
-// EditorTooLarge says "This file exceeds the editor's 8 MiB limit. Open it in an external editor."
+// EditorTooLarge says "This file exceeds the editor's 8 MiB limit; open it in an external editor"
 // in the language the app shows.
 func EditorTooLarge() string { return In(i18n.Locale()).EditorTooLarge() }
 
-// EditorTooLarge says "This file exceeds the editor's 8 MiB limit. Open it in an external editor."
+// EditorTooLarge says "This file exceeds the editor's 8 MiB limit; open it in an external editor"
 // in the language of msgs.
 func (msgs Messages) EditorTooLarge() string {
 	return Catalog.Format(msgs.locale, "editorTooLarge", nil)
 }
 
-// EditorSearchLimit says "Content search includes text files up to 8 MiB each."
+// EditorSearchLimit says "Content search includes text files up to 8 MiB each"
 // in the language the app shows.
 func EditorSearchLimit() string { return In(i18n.Locale()).EditorSearchLimit() }
 
-// EditorSearchLimit says "Content search includes text files up to 8 MiB each."
+// EditorSearchLimit says "Content search includes text files up to 8 MiB each"
 // in the language of msgs.
 func (msgs Messages) EditorSearchLimit() string {
 	return Catalog.Format(msgs.locale, "editorSearchLimit", nil)
 }
 
-// EditorLinkError says "Open a project file, an HTTP(S) link or an email address."
+// EditorLinkError says "Open a project file, an HTTP(S) link or an email address"
 // in the language the app shows.
 func EditorLinkError() string { return In(i18n.Locale()).EditorLinkError() }
 
-// EditorLinkError says "Open a project file, an HTTP(S) link or an email address."
+// EditorLinkError says "Open a project file, an HTTP(S) link or an email address"
 // in the language of msgs.
 func (msgs Messages) EditorLinkError() string {
 	return Catalog.Format(msgs.locale, "editorLinkError", nil)
@@ -4370,21 +4370,21 @@ func (msgs Messages) DialogLabelD72e38d1b248cd9a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d72e38d1b248cd9a", nil)
 }
 
-// DialogLabel89d8e0f4706b3636 says "Sign out of this account?"
+// DialogLabel89d8e0f4706b3636 says "Sign out of this account"
 // in the language the app shows.
 func DialogLabel89d8e0f4706b3636() string { return In(i18n.Locale()).DialogLabel89d8e0f4706b3636() }
 
-// DialogLabel89d8e0f4706b3636 says "Sign out of this account?"
+// DialogLabel89d8e0f4706b3636 says "Sign out of this account"
 // in the language of msgs.
 func (msgs Messages) DialogLabel89d8e0f4706b3636() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_89d8e0f4706b3636", nil)
 }
 
-// DialogLabelA548a373051c9879 says "Keep repository assignments to reuse this account next time, or clear them to choose an account again."
+// DialogLabelA548a373051c9879 says "Keep repository assignments to reuse this account next time, or clear them to choose an account again"
 // in the language the app shows.
 func DialogLabelA548a373051c9879() string { return In(i18n.Locale()).DialogLabelA548a373051c9879() }
 
-// DialogLabelA548a373051c9879 says "Keep repository assignments to reuse this account next time, or clear them to choose an account again."
+// DialogLabelA548a373051c9879 says "Keep repository assignments to reuse this account next time, or clear them to choose an account again"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA548a373051c9879() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a548a373051c9879", nil)
@@ -4400,11 +4400,11 @@ func (msgs Messages) DialogLabel661b63d7b547a4b6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_661b63d7b547a4b6", nil)
 }
 
-// DialogLabel23660be05ec428fb says "Git is required to execute Git commands in your terminal. Install and configure Git, or open the terminal without it."
+// DialogLabel23660be05ec428fb says "Git is required to execute Git commands in your terminal; install and configure Git, or open the terminal without it"
 // in the language the app shows.
 func DialogLabel23660be05ec428fb() string { return In(i18n.Locale()).DialogLabel23660be05ec428fb() }
 
-// DialogLabel23660be05ec428fb says "Git is required to execute Git commands in your terminal. Install and configure Git, or open the terminal without it."
+// DialogLabel23660be05ec428fb says "Git is required to execute Git commands in your terminal; install and configure Git, or open the terminal without it"
 // in the language of msgs.
 func (msgs Messages) DialogLabel23660be05ec428fb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_23660be05ec428fb", nil)
@@ -4420,11 +4420,11 @@ func (msgs Messages) DialogLabel9a18776e213959fc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9a18776e213959fc", nil)
 }
 
-// DialogLabel340a82b0fa368251 says "Application information, updates, terms and open source notices."
+// DialogLabel340a82b0fa368251 says "Application information, updates, terms and open source notices"
 // in the language the app shows.
 func DialogLabel340a82b0fa368251() string { return In(i18n.Locale()).DialogLabel340a82b0fa368251() }
 
-// DialogLabel340a82b0fa368251 says "Application information, updates, terms and open source notices."
+// DialogLabel340a82b0fa368251 says "Application information, updates, terms and open source notices"
 // in the language of msgs.
 func (msgs Messages) DialogLabel340a82b0fa368251() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_340a82b0fa368251", nil)
@@ -4440,11 +4440,11 @@ func (msgs Messages) DialogLabel09bda6a3a48fb17f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_09bda6a3a48fb17f", nil)
 }
 
-// DialogLabelD30eb3bed1d720f3 says "GitHub Desktop is an open source project under the MIT License and also distributes the libraries listed below."
+// DialogLabelD30eb3bed1d720f3 says "GitHub Desktop is an open source project under the MIT License and also distributes the libraries listed below"
 // in the language the app shows.
 func DialogLabelD30eb3bed1d720f3() string { return In(i18n.Locale()).DialogLabelD30eb3bed1d720f3() }
 
-// DialogLabelD30eb3bed1d720f3 says "GitHub Desktop is an open source project under the MIT License and also distributes the libraries listed below."
+// DialogLabelD30eb3bed1d720f3 says "GitHub Desktop is an open source project under the MIT License and also distributes the libraries listed below"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD30eb3bed1d720f3() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d30eb3bed1d720f3", nil)
@@ -4460,11 +4460,11 @@ func (msgs Messages) DialogLabel10f582ca6a04aaff() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_10f582ca6a04aaff", nil)
 }
 
-// DialogLabelF796c9b14a21449f says "The server identity cannot be verified. This certificate is invalid or untrusted. Attackers may be trying to steal yo…"
+// DialogLabelF796c9b14a21449f says "The server identity cannot be verified; this certificate is invalid or untrusted; attackers may be trying to steal yo…"
 // in the language the app shows.
 func DialogLabelF796c9b14a21449f() string { return In(i18n.Locale()).DialogLabelF796c9b14a21449f() }
 
-// DialogLabelF796c9b14a21449f says "The server identity cannot be verified. This certificate is invalid or untrusted. Attackers may be trying to steal yo…"
+// DialogLabelF796c9b14a21449f says "The server identity cannot be verified; this certificate is invalid or untrusted; attackers may be trying to steal yo…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF796c9b14a21449f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f796c9b14a21449f", nil)
@@ -4480,11 +4480,11 @@ func (msgs Messages) DialogLabel6eea24bcc0ff119f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6eea24bcc0ff119f", nil)
 }
 
-// DialogLabel8c78859faad8453d says "Original legal terms are shown below."
+// DialogLabel8c78859faad8453d says "Original legal terms are shown below"
 // in the language the app shows.
 func DialogLabel8c78859faad8453d() string { return In(i18n.Locale()).DialogLabel8c78859faad8453d() }
 
-// DialogLabel8c78859faad8453d says "Original legal terms are shown below."
+// DialogLabel8c78859faad8453d says "Original legal terms are shown below"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8c78859faad8453d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8c78859faad8453d", nil)
@@ -4500,11 +4500,11 @@ func (msgs Messages) DialogLabel9676e05c0e9c28fd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9676e05c0e9c28fd", nil)
 }
 
-// DialogLabel7ac06a06f665ea7d says "The command line tool has been installed at the following location."
+// DialogLabel7ac06a06f665ea7d says "The command line tool has been installed at the following location"
 // in the language the app shows.
 func DialogLabel7ac06a06f665ea7d() string { return In(i18n.Locale()).DialogLabel7ac06a06f665ea7d() }
 
-// DialogLabel7ac06a06f665ea7d says "The command line tool has been installed at the following location."
+// DialogLabel7ac06a06f665ea7d says "The command line tool has been installed at the following location"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7ac06a06f665ea7d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7ac06a06f665ea7d", nil)
@@ -4520,11 +4520,11 @@ func (msgs Messages) DialogLabelA51e6132add44606() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a51e6132add44606", nil)
 }
 
-// DialogLabel203bd6c63c271325 says "The external editor could not be launched."
+// DialogLabel203bd6c63c271325 says "The external editor could not be launched"
 // in the language the app shows.
 func DialogLabel203bd6c63c271325() string { return In(i18n.Locale()).DialogLabel203bd6c63c271325() }
 
-// DialogLabel203bd6c63c271325 says "The external editor could not be launched."
+// DialogLabel203bd6c63c271325 says "The external editor could not be launched"
 // in the language of msgs.
 func (msgs Messages) DialogLabel203bd6c63c271325() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_203bd6c63c271325", nil)
@@ -4540,31 +4540,31 @@ func (msgs Messages) DialogLabel0fad03e5afbb4e91() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0fad03e5afbb4e91", nil)
 }
 
-// DialogLabel6a59aeb78c4e9839 says "Could not find the GitHub Copilot App. Download it or configure its location in Preferences."
+// DialogLabel6a59aeb78c4e9839 says "Could not find the GitHub Copilot App; download it or configure its location in Preferences"
 // in the language the app shows.
 func DialogLabel6a59aeb78c4e9839() string { return In(i18n.Locale()).DialogLabel6a59aeb78c4e9839() }
 
-// DialogLabel6a59aeb78c4e9839 says "Could not find the GitHub Copilot App. Download it or configure its location in Preferences."
+// DialogLabel6a59aeb78c4e9839 says "Could not find the GitHub Copilot App; download it or configure its location in Preferences"
 // in the language of msgs.
 func (msgs Messages) DialogLabel6a59aeb78c4e9839() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6a59aeb78c4e9839", nil)
 }
 
-// DialogLabel80c251fc0434bf59 says "Open with…"
+// DialogLabel80c251fc0434bf59 says "Open with"
 // in the language the app shows.
 func DialogLabel80c251fc0434bf59() string { return In(i18n.Locale()).DialogLabel80c251fc0434bf59() }
 
-// DialogLabel80c251fc0434bf59 says "Open with…"
+// DialogLabel80c251fc0434bf59 says "Open with"
 // in the language of msgs.
 func (msgs Messages) DialogLabel80c251fc0434bf59() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_80c251fc0434bf59", nil)
 }
 
-// DialogLabel2555bac7a9d3e5d6 says "Select an installed editor or configure a custom editor."
+// DialogLabel2555bac7a9d3e5d6 says "Select an installed editor or configure a custom editor"
 // in the language the app shows.
 func DialogLabel2555bac7a9d3e5d6() string { return In(i18n.Locale()).DialogLabel2555bac7a9d3e5d6() }
 
-// DialogLabel2555bac7a9d3e5d6 says "Select an installed editor or configure a custom editor."
+// DialogLabel2555bac7a9d3e5d6 says "Select an installed editor or configure a custom editor"
 // in the language of msgs.
 func (msgs Messages) DialogLabel2555bac7a9d3e5d6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2555bac7a9d3e5d6", nil)
@@ -4580,11 +4580,11 @@ func (msgs Messages) DialogLabel84c3f4ae2169521a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_84c3f4ae2169521a", nil)
 }
 
-// DialogLabel3b2da1453a5fac11 says "The configured shell could not be launched."
+// DialogLabel3b2da1453a5fac11 says "The configured shell could not be launched"
 // in the language the app shows.
 func DialogLabel3b2da1453a5fac11() string { return In(i18n.Locale()).DialogLabel3b2da1453a5fac11() }
 
-// DialogLabel3b2da1453a5fac11 says "The configured shell could not be launched."
+// DialogLabel3b2da1453a5fac11 says "The configured shell could not be launched"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3b2da1453a5fac11() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3b2da1453a5fac11", nil)
@@ -4600,31 +4600,31 @@ func (msgs Messages) DialogLabel3df6530e44e2cd51() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3df6530e44e2cd51", nil)
 }
 
-// DialogLabel45962d34c02728c7 says "These repositories use Git LFS. To contribute, Git LFS must first be initialized. Initialize it now?"
+// DialogLabel45962d34c02728c7 says "These repositories use Git LFS; to contribute, Git LFS must first be initialized; initialize it now"
 // in the language the app shows.
 func DialogLabel45962d34c02728c7() string { return In(i18n.Locale()).DialogLabel45962d34c02728c7() }
 
-// DialogLabel45962d34c02728c7 says "These repositories use Git LFS. To contribute, Git LFS must first be initialized. Initialize it now?"
+// DialogLabel45962d34c02728c7 says "These repositories use Git LFS; to contribute, Git LFS must first be initialized; initialize it now"
 // in the language of msgs.
 func (msgs Messages) DialogLabel45962d34c02728c7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_45962d34c02728c7", nil)
 }
 
-// DialogLabel804e23a270154ed5 says "Update existing Git LFS filters?"
+// DialogLabel804e23a270154ed5 says "Update existing Git LFS filters"
 // in the language the app shows.
 func DialogLabel804e23a270154ed5() string { return In(i18n.Locale()).DialogLabel804e23a270154ed5() }
 
-// DialogLabel804e23a270154ed5 says "Update existing Git LFS filters?"
+// DialogLabel804e23a270154ed5 says "Update existing Git LFS filters"
 // in the language of msgs.
 func (msgs Messages) DialogLabel804e23a270154ed5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_804e23a270154ed5", nil)
 }
 
-// DialogLabel2ef4b7b143652914 says "Git LFS filters in your global Git config do not match the expected values. Update them now?"
+// DialogLabel2ef4b7b143652914 says "Git LFS filters in your global Git config do not match the expected values; update them now"
 // in the language the app shows.
 func DialogLabel2ef4b7b143652914() string { return In(i18n.Locale()).DialogLabel2ef4b7b143652914() }
 
-// DialogLabel2ef4b7b143652914 says "Git LFS filters in your global Git config do not match the expected values. Update them now?"
+// DialogLabel2ef4b7b143652914 says "Git LFS filters in your global Git config do not match the expected values; update them now"
 // in the language of msgs.
 func (msgs Messages) DialogLabel2ef4b7b143652914() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2ef4b7b143652914", nil)
@@ -4640,11 +4640,11 @@ func (msgs Messages) DialogLabel43e405a5d3cafc7e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_43e405a5d3cafc7e", nil)
 }
 
-// DialogLabelC20af2089d671df6 says "Changes in this release."
+// DialogLabelC20af2089d671df6 says "Changes in this release"
 // in the language the app shows.
 func DialogLabelC20af2089d671df6() string { return In(i18n.Locale()).DialogLabelC20af2089d671df6() }
 
-// DialogLabelC20af2089d671df6 says "Changes in this release."
+// DialogLabelC20af2089d671df6 says "Changes in this release"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC20af2089d671df6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c20af2089d671df6", nil)
@@ -4660,11 +4660,11 @@ func (msgs Messages) DialogLabel176180c886b22f56() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_176180c886b22f56", nil)
 }
 
-// DialogLabelFf071837b9a378a6 says "This branch may have an open pull request. If it has been merged, you can also delete the remote branch on GitHub."
+// DialogLabelFf071837b9a378a6 says "This branch may have an open pull request; if it has been merged, you can also delete the remote branch on GitHub"
 // in the language the app shows.
 func DialogLabelFf071837b9a378a6() string { return In(i18n.Locale()).DialogLabelFf071837b9a378a6() }
 
-// DialogLabelFf071837b9a378a6 says "This branch may have an open pull request. If it has been merged, you can also delete the remote branch on GitHub."
+// DialogLabelFf071837b9a378a6 says "This branch may have an open pull request; if it has been merged, you can also delete the remote branch on GitHub"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFf071837b9a378a6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ff071837b9a378a6", nil)
@@ -4680,11 +4680,11 @@ func (msgs Messages) DialogLabel354989ca7d35ab20() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_354989ca7d35ab20", nil)
 }
 
-// DialogLabelC1e516afbe3ba11a says "The push changes a workflow file. Additional permissions are required. Continue in your browser to grant permission t…"
+// DialogLabelC1e516afbe3ba11a says "The push changes a workflow file; additional permissions are required; continue in your browser to grant permission t…"
 // in the language the app shows.
 func DialogLabelC1e516afbe3ba11a() string { return In(i18n.Locale()).DialogLabelC1e516afbe3ba11a() }
 
-// DialogLabelC1e516afbe3ba11a says "The push changes a workflow file. Additional permissions are required. Continue in your browser to grant permission t…"
+// DialogLabelC1e516afbe3ba11a says "The push changes a workflow file; additional permissions are required; continue in your browser to grant permission t…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC1e516afbe3ba11a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c1e516afbe3ba11a", nil)
@@ -4700,51 +4700,51 @@ func (msgs Messages) DialogLabel948bc0e475b2b806() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_948bc0e475b2b806", nil)
 }
 
-// DialogLabel3faf1c7a3cc111dc says "This organization enforces SAML SSO. Sign in again and grant permission to access its repositories?"
+// DialogLabel3faf1c7a3cc111dc says "This organization enforces SAML SSO; sign in again and grant permission to access its repositories"
 // in the language the app shows.
 func DialogLabel3faf1c7a3cc111dc() string { return In(i18n.Locale()).DialogLabel3faf1c7a3cc111dc() }
 
-// DialogLabel3faf1c7a3cc111dc says "This organization enforces SAML SSO. Sign in again and grant permission to access its repositories?"
+// DialogLabel3faf1c7a3cc111dc says "This organization enforces SAML SSO; sign in again and grant permission to access its repositories"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3faf1c7a3cc111dc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3faf1c7a3cc111dc", nil)
 }
 
-// DialogLabelE87781c69af917e8 says "Move to the Applications folder?"
+// DialogLabelE87781c69af917e8 says "Move to the Applications folder"
 // in the language the app shows.
 func DialogLabelE87781c69af917e8() string { return In(i18n.Locale()).DialogLabelE87781c69af917e8() }
 
-// DialogLabelE87781c69af917e8 says "Move to the Applications folder?"
+// DialogLabelE87781c69af917e8 says "Move to the Applications folder"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE87781c69af917e8() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e87781c69af917e8", nil)
 }
 
-// DialogLabelAb4433d7fa43f312 says "Running outside the Applications folder can cause problems, including signing in. Moving the application will restart…"
+// DialogLabelAb4433d7fa43f312 says "Running outside the Applications folder can cause problems, including signing in; moving the application will restart it"
 // in the language the app shows.
 func DialogLabelAb4433d7fa43f312() string { return In(i18n.Locale()).DialogLabelAb4433d7fa43f312() }
 
-// DialogLabelAb4433d7fa43f312 says "Running outside the Applications folder can cause problems, including signing in. Moving the application will restart…"
+// DialogLabelAb4433d7fa43f312 says "Running outside the Applications folder can cause problems, including signing in; moving the application will restart it"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAb4433d7fa43f312() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ab4433d7fa43f312", nil)
 }
 
-// DialogLabelB70d91ba92cfa61c says "Thank you!"
+// DialogLabelB70d91ba92cfa61c says "Thank you"
 // in the language the app shows.
 func DialogLabelB70d91ba92cfa61c() string { return In(i18n.Locale()).DialogLabelB70d91ba92cfa61c() }
 
-// DialogLabelB70d91ba92cfa61c says "Thank you!"
+// DialogLabelB70d91ba92cfa61c says "Thank you"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB70d91ba92cfa61c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b70d91ba92cfa61c", nil)
 }
 
-// DialogLabelC1852b5a660c4cae says "Thank you for your contributions and for making the application better for everyone."
+// DialogLabelC1852b5a660c4cae says "Thank you for your contributions and for making the application better for everyone"
 // in the language the app shows.
 func DialogLabelC1852b5a660c4cae() string { return In(i18n.Locale()).DialogLabelC1852b5a660c4cae() }
 
-// DialogLabelC1852b5a660c4cae says "Thank you for your contributions and for making the application better for everyone."
+// DialogLabelC1852b5a660c4cae says "Thank you for your contributions and for making the application better for everyone"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC1852b5a660c4cae() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c1852b5a660c4cae", nil)
@@ -4760,11 +4760,11 @@ func (msgs Messages) DialogLabel90ab57d348b905bd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_90ab57d348b905bd", nil)
 }
 
-// DialogLabel67751604be462b66 says "Your account token is no longer valid and you have been signed out. Sign in to this account again?"
+// DialogLabel67751604be462b66 says "Your account token is no longer valid and you have been signed out; sign in to this account again"
 // in the language the app shows.
 func DialogLabel67751604be462b66() string { return In(i18n.Locale()).DialogLabel67751604be462b66() }
 
-// DialogLabel67751604be462b66 says "Your account token is no longer valid and you have been signed out. Sign in to this account again?"
+// DialogLabel67751604be462b66 says "Your account token is no longer valid and you have been signed out; sign in to this account again"
 // in the language of msgs.
 func (msgs Messages) DialogLabel67751604be462b66() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_67751604be462b66", nil)
@@ -4780,11 +4780,11 @@ func (msgs Messages) DialogLabel74bfbfd5d2291c68() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_74bfbfd5d2291c68", nil)
 }
 
-// DialogLabelC254e78aa00024dc says "Review the failed checks and steps. Switch to the pull request to start fixing them."
+// DialogLabelC254e78aa00024dc says "Review the failed checks and steps; switch to the pull request to start fixing them"
 // in the language the app shows.
 func DialogLabelC254e78aa00024dc() string { return In(i18n.Locale()).DialogLabelC254e78aa00024dc() }
 
-// DialogLabelC254e78aa00024dc says "Review the failed checks and steps. Switch to the pull request to start fixing them."
+// DialogLabelC254e78aa00024dc says "Review the failed checks and steps; switch to the pull request to start fixing them"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC254e78aa00024dc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c254e78aa00024dc", nil)
@@ -4800,11 +4800,11 @@ func (msgs Messages) DialogLabelE2b9a80348aed7be() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e2b9a80348aed7be", nil)
 }
 
-// DialogLabel3520face4f8310ca says "New attempts include dependent jobs. Checks cannot be re-run if they are over a month old, unfinished, or not configu…"
+// DialogLabel3520face4f8310ca says "New attempts include dependent jobs; checks cannot be re-run if they are over a month old, unfinished, or not configu…"
 // in the language the app shows.
 func DialogLabel3520face4f8310ca() string { return In(i18n.Locale()).DialogLabel3520face4f8310ca() }
 
-// DialogLabel3520face4f8310ca says "New attempts include dependent jobs. Checks cannot be re-run if they are over a month old, unfinished, or not configu…"
+// DialogLabel3520face4f8310ca says "New attempts include dependent jobs; checks cannot be re-run if they are over a month old, unfinished, or not configu…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3520face4f8310ca() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3520face4f8310ca", nil)
@@ -4820,11 +4820,11 @@ func (msgs Messages) DialogLabelA5e02491a39ba313() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a5e02491a39ba313", nil)
 }
 
-// DialogLabel7d1fc196099200f7 says "Review activity on your pull request."
+// DialogLabel7d1fc196099200f7 says "Review activity on your pull request"
 // in the language the app shows.
 func DialogLabel7d1fc196099200f7() string { return In(i18n.Locale()).DialogLabel7d1fc196099200f7() }
 
-// DialogLabel7d1fc196099200f7 says "Review activity on your pull request."
+// DialogLabel7d1fc196099200f7 says "Review activity on your pull request"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7d1fc196099200f7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7d1fc196099200f7", nil)
@@ -4840,11 +4840,11 @@ func (msgs Messages) DialogLabel1f633efb470cdd1a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1f633efb470cdd1a", nil)
 }
 
-// DialogLabelBc9aef2f7520a7d9 says "Only commits in the ancestry path of the most recent selected commit contribute changes to this diff."
+// DialogLabelBc9aef2f7520a7d9 says "Only commits in the ancestry path of the most recent selected commit contribute changes to this diff"
 // in the language the app shows.
 func DialogLabelBc9aef2f7520a7d9() string { return In(i18n.Locale()).DialogLabelBc9aef2f7520a7d9() }
 
-// DialogLabelBc9aef2f7520a7d9 says "Only commits in the ancestry path of the most recent selected commit contribute changes to this diff."
+// DialogLabelBc9aef2f7520a7d9 says "Only commits in the ancestry path of the most recent selected commit contribute changes to this diff"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBc9aef2f7520a7d9() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bc9aef2f7520a7d9", nil)
@@ -4860,31 +4860,31 @@ func (msgs Messages) DialogLabelC6f7019b547dd42e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c6f7019b547dd42e", nil)
 }
 
-// DialogLabelC8648a13b9781453 says "Compare your branch with a base branch before continuing on GitHub."
+// DialogLabelC8648a13b9781453 says "Compare your branch with a base branch before continuing on GitHub"
 // in the language the app shows.
 func DialogLabelC8648a13b9781453() string { return In(i18n.Locale()).DialogLabelC8648a13b9781453() }
 
-// DialogLabelC8648a13b9781453 says "Compare your branch with a base branch before continuing on GitHub."
+// DialogLabelC8648a13b9781453 says "Compare your branch with a base branch before continuing on GitHub"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC8648a13b9781453() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c8648a13b9781453", nil)
 }
 
-// DialogLabel109d31c594e40a67 says "Installing update…"
+// DialogLabel109d31c594e40a67 says "Installing update"
 // in the language the app shows.
 func DialogLabel109d31c594e40a67() string { return In(i18n.Locale()).DialogLabel109d31c594e40a67() }
 
-// DialogLabel109d31c594e40a67 says "Installing update…"
+// DialogLabel109d31c594e40a67 says "Installing update"
 // in the language of msgs.
 func (msgs Messages) DialogLabel109d31c594e40a67() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_109d31c594e40a67", nil)
 }
 
-// DialogLabel00b97c13597175a8 says "Do not close the application while the update is in progress. Closing now may break your installation."
+// DialogLabel00b97c13597175a8 says "Do not close the application while the update is in progress; closing now may break your installation"
 // in the language the app shows.
 func DialogLabel00b97c13597175a8() string { return In(i18n.Locale()).DialogLabel00b97c13597175a8() }
 
-// DialogLabel00b97c13597175a8 says "Do not close the application while the update is in progress. Closing now may break your installation."
+// DialogLabel00b97c13597175a8 says "Do not close the application while the update is in progress; closing now may break your installation"
 // in the language of msgs.
 func (msgs Messages) DialogLabel00b97c13597175a8() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_00b97c13597175a8", nil)
@@ -4900,11 +4900,11 @@ func (msgs Messages) DialogLabel3466a8c590b19233() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3466a8c590b19233", nil)
 }
 
-// DialogLabelBe3a1befca391d2f says "Comment activity on your pull request."
+// DialogLabelBe3a1befca391d2f says "Comment activity on your pull request"
 // in the language the app shows.
 func DialogLabelBe3a1befca391d2f() string { return In(i18n.Locale()).DialogLabelBe3a1befca391d2f() }
 
-// DialogLabelBe3a1befca391d2f says "Comment activity on your pull request."
+// DialogLabelBe3a1befca391d2f says "Comment activity on your pull request"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBe3a1befca391d2f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_be3a1befca391d2f", nil)
@@ -4920,11 +4920,11 @@ func (msgs Messages) DialogLabelE897301be0782291() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e897301be0782291", nil)
 }
 
-// DialogLabel90067f9bdee215ee says "Secret Scanning found secrets in the commits you attempted to push. Exposing secrets allows others to identify them, …"
+// DialogLabel90067f9bdee215ee says "Secret Scanning found secrets in the commits you attempted to push; exposing secrets allows others to identify them, …"
 // in the language the app shows.
 func DialogLabel90067f9bdee215ee() string { return In(i18n.Locale()).DialogLabel90067f9bdee215ee() }
 
-// DialogLabel90067f9bdee215ee says "Secret Scanning found secrets in the commits you attempted to push. Exposing secrets allows others to identify them, …"
+// DialogLabel90067f9bdee215ee says "Secret Scanning found secrets in the commits you attempted to push; exposing secrets allows others to identify them, …"
 // in the language of msgs.
 func (msgs Messages) DialogLabel90067f9bdee215ee() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_90067f9bdee215ee", nil)
@@ -4940,11 +4940,11 @@ func (msgs Messages) DialogLabelF38ef412dfa23d3b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f38ef412dfa23d3b", nil)
 }
 
-// DialogLabel0ca38eb66ca113c1 says "Why are you bypassing this secret? Select an explicit reason. Allowing a real secret exposes it and may open a securi…"
+// DialogLabel0ca38eb66ca113c1 says "Why are you bypassing this secret; select an explicit reason; allowing a real secret exposes it and may open a securi…"
 // in the language the app shows.
 func DialogLabel0ca38eb66ca113c1() string { return In(i18n.Locale()).DialogLabel0ca38eb66ca113c1() }
 
-// DialogLabel0ca38eb66ca113c1 says "Why are you bypassing this secret? Select an explicit reason. Allowing a real secret exposes it and may open a securi…"
+// DialogLabel0ca38eb66ca113c1 says "Why are you bypassing this secret; select an explicit reason; allowing a real secret exposes it and may open a securi…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0ca38eb66ca113c1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0ca38eb66ca113c1", nil)
@@ -4960,11 +4960,11 @@ func (msgs Messages) DialogLabel155f622ffa3345d1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_155f622ffa3345d1", nil)
 }
 
-// DialogLabel5ae9473146382fb2 says "Live output from the current commit operation. Closing this view does not abort the operation."
+// DialogLabel5ae9473146382fb2 says "Live output from the current commit operation; closing this view does not abort the operation"
 // in the language the app shows.
 func DialogLabel5ae9473146382fb2() string { return In(i18n.Locale()).DialogLabel5ae9473146382fb2() }
 
-// DialogLabel5ae9473146382fb2 says "Live output from the current commit operation. Closing this view does not abort the operation."
+// DialogLabel5ae9473146382fb2 says "Live output from the current commit operation; closing this view does not abort the operation"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5ae9473146382fb2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5ae9473146382fb2", nil)
@@ -5280,11 +5280,11 @@ func (msgs Messages) DialogLabelD897ad2749fe6cc8() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d897ad2749fe6cc8", nil)
 }
 
-// DialogLabelE7ecb7305fe64c82 says "Loading…"
+// DialogLabelE7ecb7305fe64c82 says "Loading"
 // in the language the app shows.
 func DialogLabelE7ecb7305fe64c82() string { return In(i18n.Locale()).DialogLabelE7ecb7305fe64c82() }
 
-// DialogLabelE7ecb7305fe64c82 says "Loading…"
+// DialogLabelE7ecb7305fe64c82 says "Loading"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE7ecb7305fe64c82() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e7ecb7305fe64c82", nil)
@@ -5470,11 +5470,11 @@ func (msgs Messages) DialogLabel6b7cf85177a05f03() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6b7cf85177a05f03", nil)
 }
 
-// DialogLabelBd2f8b8866526f0c says "Configure custom editor…"
+// DialogLabelBd2f8b8866526f0c says "Configure custom editor"
 // in the language the app shows.
 func DialogLabelBd2f8b8866526f0c() string { return In(i18n.Locale()).DialogLabelBd2f8b8866526f0c() }
 
-// DialogLabelBd2f8b8866526f0c says "Configure custom editor…"
+// DialogLabelBd2f8b8866526f0c says "Configure custom editor"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBd2f8b8866526f0c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bd2f8b8866526f0c", nil)
@@ -6050,31 +6050,31 @@ func (msgs Messages) DialogLabel0f1b1a46c92ef80f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0f1b1a46c92ef80f", nil)
 }
 
-// DialogLabel9bbd1bda9207588d says "Could not find a default branch. Select a base branch above."
+// DialogLabel9bbd1bda9207588d says "Could not find a default branch; select a base branch above"
 // in the language the app shows.
 func DialogLabel9bbd1bda9207588d() string { return In(i18n.Locale()).DialogLabel9bbd1bda9207588d() }
 
-// DialogLabel9bbd1bda9207588d says "Could not find a default branch. Select a base branch above."
+// DialogLabel9bbd1bda9207588d says "Could not find a default branch; select a base branch above"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9bbd1bda9207588d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9bbd1bda9207588d", nil)
 }
 
-// DialogLabel200abdf402b81376 says "There are no changes: these branches have entirely different histories."
+// DialogLabel200abdf402b81376 says "There are no changes: these branches have entirely different histories"
 // in the language the app shows.
 func DialogLabel200abdf402b81376() string { return In(i18n.Locale()).DialogLabel200abdf402b81376() }
 
-// DialogLabel200abdf402b81376 says "There are no changes: these branches have entirely different histories."
+// DialogLabel200abdf402b81376 says "There are no changes: these branches have entirely different histories"
 // in the language of msgs.
 func (msgs Messages) DialogLabel200abdf402b81376() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_200abdf402b81376", nil)
 }
 
-// DialogLabel8ff27fdf28cca4bb says "There are no changes: the base branch is up to date with all commits."
+// DialogLabel8ff27fdf28cca4bb says "There are no changes: the base branch is up to date with all commits"
 // in the language the app shows.
 func DialogLabel8ff27fdf28cca4bb() string { return In(i18n.Locale()).DialogLabel8ff27fdf28cca4bb() }
 
-// DialogLabel8ff27fdf28cca4bb says "There are no changes: the base branch is up to date with all commits."
+// DialogLabel8ff27fdf28cca4bb says "There are no changes: the base branch is up to date with all commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8ff27fdf28cca4bb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8ff27fdf28cca4bb", nil)
@@ -6340,41 +6340,41 @@ func (msgs Messages) DialogLabel586968fd32e8d4db() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_586968fd32e8d4db", nil)
 }
 
-// DialogLabelE334ce2ac8d04109 says "Why are you bypassing this secret?"
+// DialogLabelE334ce2ac8d04109 says "Why are you bypassing this secret"
 // in the language the app shows.
 func DialogLabelE334ce2ac8d04109() string { return In(i18n.Locale()).DialogLabelE334ce2ac8d04109() }
 
-// DialogLabelE334ce2ac8d04109 says "Why are you bypassing this secret?"
+// DialogLabelE334ce2ac8d04109 says "Why are you bypassing this secret"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE334ce2ac8d04109() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e334ce2ac8d04109", nil)
 }
 
-// DialogLabel53af4c070eeac87e says "It”s used in tests — it poses no risk and cannot grant access to sensitive information."
+// DialogLabel53af4c070eeac87e says "It”s used in tests — it poses no risk and cannot grant access to sensitive information"
 // in the language the app shows.
 func DialogLabel53af4c070eeac87e() string { return In(i18n.Locale()).DialogLabel53af4c070eeac87e() }
 
-// DialogLabel53af4c070eeac87e says "It”s used in tests — it poses no risk and cannot grant access to sensitive information."
+// DialogLabel53af4c070eeac87e says "It”s used in tests — it poses no risk and cannot grant access to sensitive information"
 // in the language of msgs.
 func (msgs Messages) DialogLabel53af4c070eeac87e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_53af4c070eeac87e", nil)
 }
 
-// DialogLabelB482e3a0464eae55 says "It”s a false positive — the detected string is not a secret."
+// DialogLabelB482e3a0464eae55 says "It”s a false positive — the detected string is not a secret"
 // in the language the app shows.
 func DialogLabelB482e3a0464eae55() string { return In(i18n.Locale()).DialogLabelB482e3a0464eae55() }
 
-// DialogLabelB482e3a0464eae55 says "It”s a false positive — the detected string is not a secret."
+// DialogLabelB482e3a0464eae55 says "It”s a false positive — the detected string is not a secret"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB482e3a0464eae55() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b482e3a0464eae55", nil)
 }
 
-// DialogLabel9aad5238b75f818c says "I”ll fix it later — it is real; I understand the risk and must revoke it. An alert will notify repository admins."
+// DialogLabel9aad5238b75f818c says "I”ll fix it later — it is real; I understand the risk and must revoke it; an alert will notify repository admins"
 // in the language the app shows.
 func DialogLabel9aad5238b75f818c() string { return In(i18n.Locale()).DialogLabel9aad5238b75f818c() }
 
-// DialogLabel9aad5238b75f818c says "I”ll fix it later — it is real; I understand the risk and must revoke it. An alert will notify repository admins."
+// DialogLabel9aad5238b75f818c says "I”ll fix it later — it is real; I understand the risk and must revoke it; an alert will notify repository admins"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9aad5238b75f818c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9aad5238b75f818c", nil)
@@ -6410,161 +6410,161 @@ func (msgs Messages) DialogLabelA5b520728dbf8eaf() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a5b520728dbf8eaf", nil)
 }
 
-// DialogLabel825e601a16653fee says "Checking mergeability… You can still create the pull request."
+// DialogLabel825e601a16653fee says "Checking mergeability… You can still create the pull request"
 // in the language the app shows.
 func DialogLabel825e601a16653fee() string { return In(i18n.Locale()).DialogLabel825e601a16653fee() }
 
-// DialogLabel825e601a16653fee says "Checking mergeability… You can still create the pull request."
+// DialogLabel825e601a16653fee says "Checking mergeability… You can still create the pull request"
 // in the language of msgs.
 func (msgs Messages) DialogLabel825e601a16653fee() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_825e601a16653fee", nil)
 }
 
-// DialogLabel518d68bd68b1e3e3 says "Able to merge. These branches can be automatically merged."
+// DialogLabel518d68bd68b1e3e3 says "Able to merge; these branches can be automatically merged"
 // in the language the app shows.
 func DialogLabel518d68bd68b1e3e3() string { return In(i18n.Locale()).DialogLabel518d68bd68b1e3e3() }
 
-// DialogLabel518d68bd68b1e3e3 says "Able to merge. These branches can be automatically merged."
+// DialogLabel518d68bd68b1e3e3 says "Able to merge; these branches can be automatically merged"
 // in the language of msgs.
 func (msgs Messages) DialogLabel518d68bd68b1e3e3() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_518d68bd68b1e3e3", nil)
 }
 
-// DialogLabel7746fb67ba540674 says "Cannot automatically merge. You can still create the pull request."
+// DialogLabel7746fb67ba540674 says "Cannot automatically merge; you can still create the pull request"
 // in the language the app shows.
 func DialogLabel7746fb67ba540674() string { return In(i18n.Locale()).DialogLabel7746fb67ba540674() }
 
-// DialogLabel7746fb67ba540674 says "Cannot automatically merge. You can still create the pull request."
+// DialogLabel7746fb67ba540674 says "Cannot automatically merge; you can still create the pull request"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7746fb67ba540674() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7746fb67ba540674", nil)
 }
 
-// DialogLabel9f16c39dd6bd6160 says "Error checking merge status. Unable to merge unrelated histories."
+// DialogLabel9f16c39dd6bd6160 says "Error checking merge status; unable to merge unrelated histories"
 // in the language the app shows.
 func DialogLabel9f16c39dd6bd6160() string { return In(i18n.Locale()).DialogLabel9f16c39dd6bd6160() }
 
-// DialogLabel9f16c39dd6bd6160 says "Error checking merge status. Unable to merge unrelated histories."
+// DialogLabel9f16c39dd6bd6160 says "Error checking merge status; unable to merge unrelated histories"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9f16c39dd6bd6160() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9f16c39dd6bd6160", nil)
 }
 
-// DialogLabel959a4931958ddadb says "Checking for updates…"
+// DialogLabel959a4931958ddadb says "Checking for updates"
 // in the language the app shows.
 func DialogLabel959a4931958ddadb() string { return In(i18n.Locale()).DialogLabel959a4931958ddadb() }
 
-// DialogLabel959a4931958ddadb says "Checking for updates…"
+// DialogLabel959a4931958ddadb says "Checking for updates"
 // in the language of msgs.
 func (msgs Messages) DialogLabel959a4931958ddadb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_959a4931958ddadb", nil)
 }
 
-// DialogLabel1d95b807937a4cbd says "Downloading update…"
+// DialogLabel1d95b807937a4cbd says "Downloading update"
 // in the language the app shows.
 func DialogLabel1d95b807937a4cbd() string { return In(i18n.Locale()).DialogLabel1d95b807937a4cbd() }
 
-// DialogLabel1d95b807937a4cbd says "Downloading update…"
+// DialogLabel1d95b807937a4cbd says "Downloading update"
 // in the language of msgs.
 func (msgs Messages) DialogLabel1d95b807937a4cbd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1d95b807937a4cbd", nil)
 }
 
-// DialogLabelC0fa0d0996746222 says "You have the latest version."
+// DialogLabelC0fa0d0996746222 says "You have the latest version"
 // in the language the app shows.
 func DialogLabelC0fa0d0996746222() string { return In(i18n.Locale()).DialogLabelC0fa0d0996746222() }
 
-// DialogLabelC0fa0d0996746222 says "You have the latest version."
+// DialogLabelC0fa0d0996746222 says "You have the latest version"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC0fa0d0996746222() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c0fa0d0996746222", nil)
 }
 
-// DialogLabel2e2adf544a0d1d7c says "An update is ready to be installed."
+// DialogLabel2e2adf544a0d1d7c says "An update is ready to be installed"
 // in the language the app shows.
 func DialogLabel2e2adf544a0d1d7c() string { return In(i18n.Locale()).DialogLabel2e2adf544a0d1d7c() }
 
-// DialogLabel2e2adf544a0d1d7c says "An update is ready to be installed."
+// DialogLabel2e2adf544a0d1d7c says "An update is ready to be installed"
 // in the language of msgs.
 func (msgs Messages) DialogLabel2e2adf544a0d1d7c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2e2adf544a0d1d7c", nil)
 }
 
-// DialogLabel9ff378013f18e1fc says "Updates have not been checked yet."
+// DialogLabel9ff378013f18e1fc says "Updates have not been checked yet"
 // in the language the app shows.
 func DialogLabel9ff378013f18e1fc() string { return In(i18n.Locale()).DialogLabel9ff378013f18e1fc() }
 
-// DialogLabel9ff378013f18e1fc says "Updates have not been checked yet."
+// DialogLabel9ff378013f18e1fc says "Updates have not been checked yet"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9ff378013f18e1fc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9ff378013f18e1fc", nil)
 }
 
-// DialogLabel783cf49becaecfdf says "Running in development; updates are disabled."
+// DialogLabel783cf49becaecfdf says "Running in development; updates are disabled"
 // in the language the app shows.
 func DialogLabel783cf49becaecfdf() string { return In(i18n.Locale()).DialogLabel783cf49becaecfdf() }
 
-// DialogLabel783cf49becaecfdf says "Running in development; updates are disabled."
+// DialogLabel783cf49becaecfdf says "Running in development; updates are disabled"
 // in the language of msgs.
 func (msgs Messages) DialogLabel783cf49becaecfdf() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_783cf49becaecfdf", nil)
 }
 
-// DialogLabel7057b2a631eb2511 says "This operating system is no longer supported. Updates are disabled."
+// DialogLabel7057b2a631eb2511 says "This operating system is no longer supported; updates are disabled"
 // in the language the app shows.
 func DialogLabel7057b2a631eb2511() string { return In(i18n.Locale()).DialogLabel7057b2a631eb2511() }
 
-// DialogLabel7057b2a631eb2511 says "This operating system is no longer supported. Updates are disabled."
+// DialogLabel7057b2a631eb2511 says "This operating system is no longer supported; updates are disabled"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7057b2a631eb2511() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7057b2a631eb2511", nil)
 }
 
-// DialogLabel4ed76780854a0d14 says "Could not determine when an update was last checked. Try a manual check or contact GitHub Support."
+// DialogLabel4ed76780854a0d14 says "Could not determine when an update was last checked; try a manual check or contact GitHub Support"
 // in the language the app shows.
 func DialogLabel4ed76780854a0d14() string { return In(i18n.Locale()).DialogLabel4ed76780854a0d14() }
 
-// DialogLabel4ed76780854a0d14 says "Could not determine when an update was last checked. Try a manual check or contact GitHub Support."
+// DialogLabel4ed76780854a0d14 says "Could not determine when an update was last checked; try a manual check or contact GitHub Support"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4ed76780854a0d14() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4ed76780854a0d14", nil)
 }
 
-// DialogLabelB2882cf7d7a6163f says "Publish branch?"
+// DialogLabelB2882cf7d7a6163f says "Publish branch"
 // in the language the app shows.
 func DialogLabelB2882cf7d7a6163f() string { return In(i18n.Locale()).DialogLabelB2882cf7d7a6163f() }
 
-// DialogLabelB2882cf7d7a6163f says "Publish branch?"
+// DialogLabelB2882cf7d7a6163f says "Publish branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB2882cf7d7a6163f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b2882cf7d7a6163f", nil)
 }
 
-// DialogLabelB7e079f3307efdba says "This branch must be published before opening a pull request. Publish it now and continue in your browser?"
+// DialogLabelB7e079f3307efdba says "This branch must be published before opening a pull request; publish it now and continue in your browser"
 // in the language the app shows.
 func DialogLabelB7e079f3307efdba() string { return In(i18n.Locale()).DialogLabelB7e079f3307efdba() }
 
-// DialogLabelB7e079f3307efdba says "This branch must be published before opening a pull request. Publish it now and continue in your browser?"
+// DialogLabelB7e079f3307efdba says "This branch must be published before opening a pull request; publish it now and continue in your browser"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB7e079f3307efdba() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b7e079f3307efdba", nil)
 }
 
-// DialogLabel98d506dc396e6289 says "Push local changes?"
+// DialogLabel98d506dc396e6289 says "Push local changes"
 // in the language the app shows.
 func DialogLabel98d506dc396e6289() string { return In(i18n.Locale()).DialogLabel98d506dc396e6289() }
 
-// DialogLabel98d506dc396e6289 says "Push local changes?"
+// DialogLabel98d506dc396e6289 says "Push local changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel98d506dc396e6289() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_98d506dc396e6289", nil)
 }
 
-// DialogLabel7ae5dac013201a32 says "This branch has commits that have not been pushed. Push them before creating a pull request, or explicitly create wit…"
+// DialogLabel7ae5dac013201a32 says "This branch has commits that have not been pushed; push them before creating a pull request, or explicitly create wit…"
 // in the language the app shows.
 func DialogLabel7ae5dac013201a32() string { return In(i18n.Locale()).DialogLabel7ae5dac013201a32() }
 
-// DialogLabel7ae5dac013201a32 says "This branch has commits that have not been pushed. Push them before creating a pull request, or explicitly create wit…"
+// DialogLabel7ae5dac013201a32 says "This branch has commits that have not been pushed; push them before creating a pull request, or explicitly create wit…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7ae5dac013201a32() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7ae5dac013201a32", nil)
@@ -6620,11 +6620,11 @@ func (msgs Messages) DialogLabel91aa346c2cbed446() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_91aa346c2cbed446", nil)
 }
 
-// DialogLabel76bc23c9957f8f73 says "This creates a local repository and pushes it to the account below. It will be private and visible only to you."
+// DialogLabel76bc23c9957f8f73 says "This creates a local repository and pushes it to the account below; it will be private and visible only to you"
 // in the language the app shows.
 func DialogLabel76bc23c9957f8f73() string { return In(i18n.Locale()).DialogLabel76bc23c9957f8f73() }
 
-// DialogLabel76bc23c9957f8f73 says "This creates a local repository and pushes it to the account below. It will be private and visible only to you."
+// DialogLabel76bc23c9957f8f73 says "This creates a local repository and pushes it to the account below; it will be private and visible only to you"
 // in the language of msgs.
 func (msgs Messages) DialogLabel76bc23c9957f8f73() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_76bc23c9957f8f73", nil)
@@ -6640,11 +6640,11 @@ func (msgs Messages) DialogLabel591e4691d0dbcf7d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_591e4691d0dbcf7d", nil)
 }
 
-// DialogLabel70d5811976769061 says "Leave the tutorial and return to the home screen? You can resume it later."
+// DialogLabel70d5811976769061 says "Leave the tutorial and return to the home screen; you can resume it later"
 // in the language the app shows.
 func DialogLabel70d5811976769061() string { return In(i18n.Locale()).DialogLabel70d5811976769061() }
 
-// DialogLabel70d5811976769061 says "Leave the tutorial and return to the home screen? You can resume it later."
+// DialogLabel70d5811976769061 says "Leave the tutorial and return to the home screen; you can resume it later"
 // in the language of msgs.
 func (msgs Messages) DialogLabel70d5811976769061() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_70d5811976769061", nil)
@@ -6700,11 +6700,11 @@ func (msgs Messages) DialogLabelF334ad12e27122db() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f334ad12e27122db", nil)
 }
 
-// DialogLabelDf178791dc1d3f1d says "These tools require the original test-menu capability. Release builds disable debug tools by default."
+// DialogLabelDf178791dc1d3f1d says "These tools require the original test-menu capability; release builds disable debug tools by default"
 // in the language the app shows.
 func DialogLabelDf178791dc1d3f1d() string { return In(i18n.Locale()).DialogLabelDf178791dc1d3f1d() }
 
-// DialogLabelDf178791dc1d3f1d says "These tools require the original test-menu capability. Release builds disable debug tools by default."
+// DialogLabelDf178791dc1d3f1d says "These tools require the original test-menu capability; release builds disable debug tools by default"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDf178791dc1d3f1d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_df178791dc1d3f1d", nil)
@@ -6720,11 +6720,11 @@ func (msgs Messages) DialogLabel23cd03758075549b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_23cd03758075549b", nil)
 }
 
-// DialogLabel1c9c4c7d000ef02e says "All size variants from the original, locked Octicons library."
+// DialogLabel1c9c4c7d000ef02e says "All size variants from the original, locked Octicons library"
 // in the language the app shows.
 func DialogLabel1c9c4c7d000ef02e() string { return In(i18n.Locale()).DialogLabel1c9c4c7d000ef02e() }
 
-// DialogLabel1c9c4c7d000ef02e says "All size variants from the original, locked Octicons library."
+// DialogLabel1c9c4c7d000ef02e says "All size variants from the original, locked Octicons library"
 // in the language of msgs.
 func (msgs Messages) DialogLabel1c9c4c7d000ef02e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1c9c4c7d000ef02e", nil)
@@ -6750,11 +6750,11 @@ func (msgs Messages) DialogLabel519436e4f37a0b38() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_519436e4f37a0b38", nil)
 }
 
-// DialogLabel7fd26dfb57707c74 says "Simulated update timing only. Installing from this test view just closes it; it does not install an update."
+// DialogLabel7fd26dfb57707c74 says "Simulated update timing only; installing from this test view just closes it; it does not install an update"
 // in the language the app shows.
 func DialogLabel7fd26dfb57707c74() string { return In(i18n.Locale()).DialogLabel7fd26dfb57707c74() }
 
-// DialogLabel7fd26dfb57707c74 says "Simulated update timing only. Installing from this test view just closes it; it does not install an update."
+// DialogLabel7fd26dfb57707c74 says "Simulated update timing only; installing from this test view just closes it; it does not install an update"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7fd26dfb57707c74() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7fd26dfb57707c74", nil)
@@ -6770,11 +6770,11 @@ func (msgs Messages) DialogLabel3ac234526adda01f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3ac234526adda01f", nil)
 }
 
-// DialogLabel75ebbe860a3ae657 says "Development tool for the real CLI entry. Dispatching can open or clone a repository; results are not simulated."
+// DialogLabel75ebbe860a3ae657 says "Development tool for the real CLI entry; dispatching can open or clone a repository; results are not simulated"
 // in the language the app shows.
 func DialogLabel75ebbe860a3ae657() string { return In(i18n.Locale()).DialogLabel75ebbe860a3ae657() }
 
-// DialogLabel75ebbe860a3ae657 says "Development tool for the real CLI entry. Dispatching can open or clone a repository; results are not simulated."
+// DialogLabel75ebbe860a3ae657 says "Development tool for the real CLI entry; dispatching can open or clone a repository; results are not simulated"
 // in the language of msgs.
 func (msgs Messages) DialogLabel75ebbe860a3ae657() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_75ebbe860a3ae657", nil)
@@ -6870,11 +6870,11 @@ func (msgs Messages) DialogLabel34044fb5343e0491() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_34044fb5343e0491", nil)
 }
 
-// DialogLabelE76d259a0c108a10 says "Override local expiration only, not the token”s actual lifetime. Overrides reset on renewal or restart. Ordinary req…"
+// DialogLabelE76d259a0c108a10 says "Override local expiration only, not the token”s actual lifetime; overrides reset on renewal or restart; ordinary req…"
 // in the language the app shows.
 func DialogLabelE76d259a0c108a10() string { return In(i18n.Locale()).DialogLabelE76d259a0c108a10() }
 
-// DialogLabelE76d259a0c108a10 says "Override local expiration only, not the token”s actual lifetime. Overrides reset on renewal or restart. Ordinary req…"
+// DialogLabelE76d259a0c108a10 says "Override local expiration only, not the token”s actual lifetime; overrides reset on renewal or restart; ordinary req…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE76d259a0c108a10() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e76d259a0c108a10", nil)
@@ -6930,11 +6930,11 @@ func (msgs Messages) DialogLabel77ee1a48f25ee2d0() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_77ee1a48f25ee2d0", nil)
 }
 
-// DialogLabelFf16ec241e07cc83 says "Sign in with short-lived tokens to test expiration; this account has no refreshable token."
+// DialogLabelFf16ec241e07cc83 says "Sign in with short-lived tokens to test expiration; this account has no refreshable token"
 // in the language the app shows.
 func DialogLabelFf16ec241e07cc83() string { return In(i18n.Locale()).DialogLabelFf16ec241e07cc83() }
 
-// DialogLabelFf16ec241e07cc83 says "Sign in with short-lived tokens to test expiration; this account has no refreshable token."
+// DialogLabelFf16ec241e07cc83 says "Sign in with short-lived tokens to test expiration; this account has no refreshable token"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFf16ec241e07cc83() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ff16ec241e07cc83", nil)
@@ -7030,31 +7030,31 @@ func (msgs Messages) DialogLabelA548b5b78ef7fbbf() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a548b5b78ef7fbbf", nil)
 }
 
-// DialogLabelD4667f55b36e8955 says "Original expiration restored."
+// DialogLabelD4667f55b36e8955 says "Original expiration restored"
 // in the language the app shows.
 func DialogLabelD4667f55b36e8955() string { return In(i18n.Locale()).DialogLabelD4667f55b36e8955() }
 
-// DialogLabelD4667f55b36e8955 says "Original expiration restored."
+// DialogLabelD4667f55b36e8955 says "Original expiration restored"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD4667f55b36e8955() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d4667f55b36e8955", nil)
 }
 
-// DialogLabelE914874f06e8edda says "Expiration override applied."
+// DialogLabelE914874f06e8edda says "Expiration override applied"
 // in the language the app shows.
 func DialogLabelE914874f06e8edda() string { return In(i18n.Locale()).DialogLabelE914874f06e8edda() }
 
-// DialogLabelE914874f06e8edda says "Expiration override applied."
+// DialogLabelE914874f06e8edda says "Expiration override applied"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE914874f06e8edda() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e914874f06e8edda", nil)
 }
 
-// DialogLabel4864a4dc484b0fef says "Could not read or change token expiration. Confirm the account is signed in and refreshable, then reload details."
+// DialogLabel4864a4dc484b0fef says "Could not read or change token expiration; confirm the account is signed in and refreshable, then reload details"
 // in the language the app shows.
 func DialogLabel4864a4dc484b0fef() string { return In(i18n.Locale()).DialogLabel4864a4dc484b0fef() }
 
-// DialogLabel4864a4dc484b0fef says "Could not read or change token expiration. Confirm the account is signed in and refreshable, then reload details."
+// DialogLabel4864a4dc484b0fef says "Could not read or change token expiration; confirm the account is signed in and refreshable, then reload details"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4864a4dc484b0fef() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4864a4dc484b0fef", nil)
@@ -7070,41 +7070,41 @@ func (msgs Messages) DialogLabel9aa2a7f852005eb4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9aa2a7f852005eb4", nil)
 }
 
-// DialogLabel69aa04b963d104e7 says "Select real pull request data through the original debug store, then simulate its notification."
+// DialogLabel69aa04b963d104e7 says "Select real pull request data through the original debug store, then simulate its notification"
 // in the language the app shows.
 func DialogLabel69aa04b963d104e7() string { return In(i18n.Locale()).DialogLabel69aa04b963d104e7() }
 
-// DialogLabel69aa04b963d104e7 says "Select real pull request data through the original debug store, then simulate its notification."
+// DialogLabel69aa04b963d104e7 says "Select real pull request data through the original debug store, then simulate its notification"
 // in the language of msgs.
 func (msgs Messages) DialogLabel69aa04b963d104e7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_69aa04b963d104e7", nil)
 }
 
-// DialogLabel0e17358b10ff2301 says "Check that system notifications are enabled for Gitowl."
+// DialogLabel0e17358b10ff2301 says "Check that system notifications are enabled for Gitowl"
 // in the language the app shows.
 func DialogLabel0e17358b10ff2301() string { return In(i18n.Locale()).DialogLabel0e17358b10ff2301() }
 
-// DialogLabel0e17358b10ff2301 says "Check that system notifications are enabled for Gitowl."
+// DialogLabel0e17358b10ff2301 says "Check that system notifications are enabled for Gitowl"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0e17358b10ff2301() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0e17358b10ff2301", nil)
 }
 
-// DialogLabel99cff631f6583612 says "System notification permission is granted. Check notification settings if banners are not visible."
+// DialogLabel99cff631f6583612 says "System notification permission is granted; check notification settings if banners are not visible"
 // in the language the app shows.
 func DialogLabel99cff631f6583612() string { return In(i18n.Locale()).DialogLabel99cff631f6583612() }
 
-// DialogLabel99cff631f6583612 says "System notification permission is granted. Check notification settings if banners are not visible."
+// DialogLabel99cff631f6583612 says "System notification permission is granted; check notification settings if banners are not visible"
 // in the language of msgs.
 func (msgs Messages) DialogLabel99cff631f6583612() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_99cff631f6583612", nil)
 }
 
-// DialogLabel183af60715d02bf3 says "Notification permission is denied. Enable it in system notification settings."
+// DialogLabel183af60715d02bf3 says "Notification permission is denied; enable it in system notification settings"
 // in the language the app shows.
 func DialogLabel183af60715d02bf3() string { return In(i18n.Locale()).DialogLabel183af60715d02bf3() }
 
-// DialogLabel183af60715d02bf3 says "Notification permission is denied. Enable it in system notification settings."
+// DialogLabel183af60715d02bf3 says "Notification permission is denied; enable it in system notification settings"
 // in the language of msgs.
 func (msgs Messages) DialogLabel183af60715d02bf3() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_183af60715d02bf3", nil)
@@ -7220,11 +7220,11 @@ func (msgs Messages) DialogLabel11045689ff4f0f42() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_11045689ff4f0f42", nil)
 }
 
-// DialogLabelB1ae54f44dfa98ab says "Could not load notification test data. Go back, check the account and connection, then select again."
+// DialogLabelB1ae54f44dfa98ab says "Could not load notification test data; Go back, check the account and connection, then select again"
 // in the language the app shows.
 func DialogLabelB1ae54f44dfa98ab() string { return In(i18n.Locale()).DialogLabelB1ae54f44dfa98ab() }
 
-// DialogLabelB1ae54f44dfa98ab says "Could not load notification test data. Go back, check the account and connection, then select again."
+// DialogLabelB1ae54f44dfa98ab says "Could not load notification test data; Go back, check the account and connection, then select again"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB1ae54f44dfa98ab() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b1ae54f44dfa98ab", nil)
@@ -7240,11 +7240,11 @@ func (msgs Messages) DialogLabel4ad5ce006926be22() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4ad5ce006926be22", nil)
 }
 
-// DialogLabel3c7bbb4b166eeedf says "Preview fake account and quota data using the original snapshot calculations. These controls never change real accoun…"
+// DialogLabel3c7bbb4b166eeedf says "Preview fake account and quota data using the original snapshot calculations; these controls never change real accoun…"
 // in the language the app shows.
 func DialogLabel3c7bbb4b166eeedf() string { return In(i18n.Locale()).DialogLabel3c7bbb4b166eeedf() }
 
-// DialogLabel3c7bbb4b166eeedf says "Preview fake account and quota data using the original snapshot calculations. These controls never change real accoun…"
+// DialogLabel3c7bbb4b166eeedf says "Preview fake account and quota data using the original snapshot calculations; these controls never change real accoun…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3c7bbb4b166eeedf() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3c7bbb4b166eeedf", nil)
@@ -7660,11 +7660,11 @@ func (msgs Messages) DialogLabelD10ead5c68d72952() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d10ead5c68d72952", nil)
 }
 
-// DialogLabel0a0b3d65c269a7c5 says "This opt-in applies only to assisted commits. Generating a message never commits or pushes."
+// DialogLabel0a0b3d65c269a7c5 says "This opt-in applies only to assisted commits; generating a message never commits or pushes"
 // in the language the app shows.
 func DialogLabel0a0b3d65c269a7c5() string { return In(i18n.Locale()).DialogLabel0a0b3d65c269a7c5() }
 
-// DialogLabel0a0b3d65c269a7c5 says "This opt-in applies only to assisted commits. Generating a message never commits or pushes."
+// DialogLabel0a0b3d65c269a7c5 says "This opt-in applies only to assisted commits; generating a message never commits or pushes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0a0b3d65c269a7c5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0a0b3d65c269a7c5", nil)
@@ -7720,11 +7720,11 @@ func (msgs Messages) DialogLabelCe73f5d9e7653b72() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ce73f5d9e7653b72", nil)
 }
 
-// DialogLabelD8121378e1060061 says "Searching co-authors…"
+// DialogLabelD8121378e1060061 says "Searching co-authors"
 // in the language the app shows.
 func DialogLabelD8121378e1060061() string { return In(i18n.Locale()).DialogLabelD8121378e1060061() }
 
-// DialogLabelD8121378e1060061 says "Searching co-authors…"
+// DialogLabelD8121378e1060061 says "Searching co-authors"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD8121378e1060061() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d8121378e1060061", nil)
@@ -7740,41 +7740,41 @@ func (msgs Messages) DialogLabel00a45b9f5e9e2a94() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_00a45b9f5e9e2a94", nil)
 }
 
-// DialogLabelB36dd54b38865953 says "Checking repository rules…"
+// DialogLabelB36dd54b38865953 says "Checking repository rules"
 // in the language the app shows.
 func DialogLabelB36dd54b38865953() string { return In(i18n.Locale()).DialogLabelB36dd54b38865953() }
 
-// DialogLabelB36dd54b38865953 says "Checking repository rules…"
+// DialogLabelB36dd54b38865953 says "Checking repository rules"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB36dd54b38865953() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b36dd54b38865953", nil)
 }
 
-// DialogLabel6c4ff5ddedfddc2e says "The message or author does not meet repository rules. Review the commit options and identity."
+// DialogLabel6c4ff5ddedfddc2e says "The message or author does not meet repository rules; review the commit options and identity"
 // in the language the app shows.
 func DialogLabel6c4ff5ddedfddc2e() string { return In(i18n.Locale()).DialogLabel6c4ff5ddedfddc2e() }
 
-// DialogLabel6c4ff5ddedfddc2e says "The message or author does not meet repository rules. Review the commit options and identity."
+// DialogLabel6c4ff5ddedfddc2e says "The message or author does not meet repository rules; review the commit options and identity"
 // in the language of msgs.
 func (msgs Messages) DialogLabel6c4ff5ddedfddc2e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6c4ff5ddedfddc2e", nil)
 }
 
-// DialogLabel3ef796124893708c says "Keep details in the description."
+// DialogLabel3ef796124893708c says "Keep details in the description"
 // in the language the app shows.
 func DialogLabel3ef796124893708c() string { return In(i18n.Locale()).DialogLabel3ef796124893708c() }
 
-// DialogLabel3ef796124893708c says "Keep details in the description."
+// DialogLabel3ef796124893708c says "Keep details in the description"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3ef796124893708c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3ef796124893708c", nil)
 }
 
-// DialogLabelDab93253a22783ac says "Copilot groups the selected changes into local commits. Review the selected files and options before saving."
+// DialogLabelDab93253a22783ac says "Copilot groups the selected changes into local commits; review the selected files and options before saving"
 // in the language the app shows.
 func DialogLabelDab93253a22783ac() string { return In(i18n.Locale()).DialogLabelDab93253a22783ac() }
 
-// DialogLabelDab93253a22783ac says "Copilot groups the selected changes into local commits. Review the selected files and options before saving."
+// DialogLabelDab93253a22783ac says "Copilot groups the selected changes into local commits; review the selected files and options before saving"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDab93253a22783ac() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dab93253a22783ac", nil)
@@ -7980,31 +7980,31 @@ func (msgs Messages) DialogLabelA3e4d8d2d28d3554() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a3e4d8d2d28d3554", nil)
 }
 
-// DialogLabelD5a0883cb10cb398 says "Downloading Copilot component…"
+// DialogLabelD5a0883cb10cb398 says "Downloading Copilot component"
 // in the language the app shows.
 func DialogLabelD5a0883cb10cb398() string { return In(i18n.Locale()).DialogLabelD5a0883cb10cb398() }
 
-// DialogLabelD5a0883cb10cb398 says "Downloading Copilot component…"
+// DialogLabelD5a0883cb10cb398 says "Downloading Copilot component"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD5a0883cb10cb398() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d5a0883cb10cb398", nil)
 }
 
-// DialogLabel60f5e2f96ff35fdb says "Verifying Copilot component…"
+// DialogLabel60f5e2f96ff35fdb says "Verifying Copilot component"
 // in the language the app shows.
 func DialogLabel60f5e2f96ff35fdb() string { return In(i18n.Locale()).DialogLabel60f5e2f96ff35fdb() }
 
-// DialogLabel60f5e2f96ff35fdb says "Verifying Copilot component…"
+// DialogLabel60f5e2f96ff35fdb says "Verifying Copilot component"
 // in the language of msgs.
 func (msgs Messages) DialogLabel60f5e2f96ff35fdb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_60f5e2f96ff35fdb", nil)
 }
 
-// DialogLabel22c8c8af8a6a14de says "Preparing Copilot component…"
+// DialogLabel22c8c8af8a6a14de says "Preparing Copilot component"
 // in the language the app shows.
 func DialogLabel22c8c8af8a6a14de() string { return In(i18n.Locale()).DialogLabel22c8c8af8a6a14de() }
 
-// DialogLabel22c8c8af8a6a14de says "Preparing Copilot component…"
+// DialogLabel22c8c8af8a6a14de says "Preparing Copilot component"
 // in the language of msgs.
 func (msgs Messages) DialogLabel22c8c8af8a6a14de() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_22c8c8af8a6a14de", nil)
@@ -8020,11 +8020,11 @@ func (msgs Messages) DialogLabelDa38c88470233a09() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_da38c88470233a09", nil)
 }
 
-// DialogLabel13da320a8094cbf4 says "Check your connection, then repeat the Copilot action to retry."
+// DialogLabel13da320a8094cbf4 says "Check your connection, then repeat the Copilot action to retry"
 // in the language the app shows.
 func DialogLabel13da320a8094cbf4() string { return In(i18n.Locale()).DialogLabel13da320a8094cbf4() }
 
-// DialogLabel13da320a8094cbf4 says "Check your connection, then repeat the Copilot action to retry."
+// DialogLabel13da320a8094cbf4 says "Check your connection, then repeat the Copilot action to retry"
 // in the language of msgs.
 func (msgs Messages) DialogLabel13da320a8094cbf4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_13da320a8094cbf4", nil)
@@ -8090,41 +8090,41 @@ func (msgs Messages) DialogLabelA36b721841ca281b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a36b721841ca281b", nil)
 }
 
-// DialogLabel5cbc39b751e0bdd4 says "Sign in and assign an account to the current repository on the Accounts page."
+// DialogLabel5cbc39b751e0bdd4 says "Sign in and assign an account to the current repository on the Accounts page"
 // in the language the app shows.
 func DialogLabel5cbc39b751e0bdd4() string { return In(i18n.Locale()).DialogLabel5cbc39b751e0bdd4() }
 
-// DialogLabel5cbc39b751e0bdd4 says "Sign in and assign an account to the current repository on the Accounts page."
+// DialogLabel5cbc39b751e0bdd4 says "Sign in and assign an account to the current repository on the Accounts page"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5cbc39b751e0bdd4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5cbc39b751e0bdd4", nil)
 }
 
-// DialogLabelBb54ef8c7ba1b189 says "Automatic change detection is unavailable. Refresh to check the repository; periodic checks continue."
+// DialogLabelBb54ef8c7ba1b189 says "Automatic change detection is unavailable; refresh to check the repository; periodic checks continue"
 // in the language the app shows.
 func DialogLabelBb54ef8c7ba1b189() string { return In(i18n.Locale()).DialogLabelBb54ef8c7ba1b189() }
 
-// DialogLabelBb54ef8c7ba1b189 says "Automatic change detection is unavailable. Refresh to check the repository; periodic checks continue."
+// DialogLabelBb54ef8c7ba1b189 says "Automatic change detection is unavailable; refresh to check the repository; periodic checks continue"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBb54ef8c7ba1b189() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bb54ef8c7ba1b189", nil)
 }
 
-// DialogLabel751488064ecf2102 says "Recover an interrupted commit…"
+// DialogLabel751488064ecf2102 says "Recover an interrupted commit"
 // in the language the app shows.
 func DialogLabel751488064ecf2102() string { return In(i18n.Locale()).DialogLabel751488064ecf2102() }
 
-// DialogLabel751488064ecf2102 says "Recover an interrupted commit…"
+// DialogLabel751488064ecf2102 says "Recover an interrupted commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabel751488064ecf2102() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_751488064ecf2102", nil)
 }
 
-// DialogLabel02cd051484dbdc77 says "A previous commit needs review. Open recovery before committing again."
+// DialogLabel02cd051484dbdc77 says "A previous commit needs review; open recovery before committing again"
 // in the language the app shows.
 func DialogLabel02cd051484dbdc77() string { return In(i18n.Locale()).DialogLabel02cd051484dbdc77() }
 
-// DialogLabel02cd051484dbdc77 says "A previous commit needs review. Open recovery before committing again."
+// DialogLabel02cd051484dbdc77 says "A previous commit needs review; open recovery before committing again"
 // in the language of msgs.
 func (msgs Messages) DialogLabel02cd051484dbdc77() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_02cd051484dbdc77", nil)
@@ -8150,11 +8150,11 @@ func (msgs Messages) DialogLabel2fda8ae55a9cc6a6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2fda8ae55a9cc6a6", nil)
 }
 
-// DialogLabelAc631d702b4f0c7f says "Send selected changes to this service to generate a draft. A successful result replaces the current draft. Review it …"
+// DialogLabelAc631d702b4f0c7f says "Send selected changes to this service to generate a draft; a successful result replaces the current draft; review it …"
 // in the language the app shows.
 func DialogLabelAc631d702b4f0c7f() string { return In(i18n.Locale()).DialogLabelAc631d702b4f0c7f() }
 
-// DialogLabelAc631d702b4f0c7f says "Send selected changes to this service to generate a draft. A successful result replaces the current draft. Review it …"
+// DialogLabelAc631d702b4f0c7f says "Send selected changes to this service to generate a draft; a successful result replaces the current draft; review it …"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAc631d702b4f0c7f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ac631d702b4f0c7f", nil)
@@ -8170,11 +8170,11 @@ func (msgs Messages) DialogLabelF948a8337d4abb20() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f948a8337d4abb20", nil)
 }
 
-// DialogLabelAb64b44909c1ad6e says "Finish staging only when Git”s commit and the original staging area still match. Inspect the retained files if stagi…"
+// DialogLabelAb64b44909c1ad6e says "Finish staging only when Git”s commit and the original staging area still match; inspect the retained files if stagi…"
 // in the language the app shows.
 func DialogLabelAb64b44909c1ad6e() string { return In(i18n.Locale()).DialogLabelAb64b44909c1ad6e() }
 
-// DialogLabelAb64b44909c1ad6e says "Finish staging only when Git”s commit and the original staging area still match. Inspect the retained files if stagi…"
+// DialogLabelAb64b44909c1ad6e says "Finish staging only when Git”s commit and the original staging area still match; inspect the retained files if stagi…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAb64b44909c1ad6e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ab64b44909c1ad6e", nil)
@@ -8220,11 +8220,11 @@ func (msgs Messages) DialogLabel6317b8ec02c69467() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6317b8ec02c69467", nil)
 }
 
-// DialogLabel8a7888ddde988619 says "Delete merged branch…"
+// DialogLabel8a7888ddde988619 says "Delete merged branch"
 // in the language the app shows.
 func DialogLabel8a7888ddde988619() string { return In(i18n.Locale()).DialogLabel8a7888ddde988619() }
 
-// DialogLabel8a7888ddde988619 says "Delete merged branch…"
+// DialogLabel8a7888ddde988619 says "Delete merged branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8a7888ddde988619() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8a7888ddde988619", nil)
@@ -8280,11 +8280,11 @@ func (msgs Messages) DialogLabelFab592090aeeb028() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fab592090aeeb028", nil)
 }
 
-// DialogLabel85350d42255de536 says "Edit the conflicted file and save it. Select it here to stage the resolution, then continue the Git operation."
+// DialogLabel85350d42255de536 says "Edit the conflicted file and save it; select it here to stage the resolution, then continue the Git operation"
 // in the language the app shows.
 func DialogLabel85350d42255de536() string { return In(i18n.Locale()).DialogLabel85350d42255de536() }
 
-// DialogLabel85350d42255de536 says "Edit the conflicted file and save it. Select it here to stage the resolution, then continue the Git operation."
+// DialogLabel85350d42255de536 says "Edit the conflicted file and save it; select it here to stage the resolution, then continue the Git operation"
 // in the language of msgs.
 func (msgs Messages) DialogLabel85350d42255de536() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_85350d42255de536", nil)
@@ -8420,21 +8420,21 @@ func (msgs Messages) DialogLabelE28808bb49eca981() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e28808bb49eca981", nil)
 }
 
-// DialogLabelBa64467b3dfa2226 says "Loading image…"
+// DialogLabelBa64467b3dfa2226 says "Loading image"
 // in the language the app shows.
 func DialogLabelBa64467b3dfa2226() string { return In(i18n.Locale()).DialogLabelBa64467b3dfa2226() }
 
-// DialogLabelBa64467b3dfa2226 says "Loading image…"
+// DialogLabelBa64467b3dfa2226 says "Loading image"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBa64467b3dfa2226() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ba64467b3dfa2226", nil)
 }
 
-// DialogLabel70cb034ca100b312 says "Computing difference…"
+// DialogLabel70cb034ca100b312 says "Computing difference"
 // in the language the app shows.
 func DialogLabel70cb034ca100b312() string { return In(i18n.Locale()).DialogLabel70cb034ca100b312() }
 
-// DialogLabel70cb034ca100b312 says "Computing difference…"
+// DialogLabel70cb034ca100b312 says "Computing difference"
 // in the language of msgs.
 func (msgs Messages) DialogLabel70cb034ca100b312() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_70cb034ca100b312", nil)
@@ -8550,21 +8550,21 @@ func (msgs Messages) DialogLabel3c12a0a4a6c55212() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3c12a0a4a6c55212", nil)
 }
 
-// DialogLabelDcbb185c9d517c85 says "Settings…"
+// DialogLabelDcbb185c9d517c85 says "Settings"
 // in the language the app shows.
 func DialogLabelDcbb185c9d517c85() string { return In(i18n.Locale()).DialogLabelDcbb185c9d517c85() }
 
-// DialogLabelDcbb185c9d517c85 says "Settings…"
+// DialogLabelDcbb185c9d517c85 says "Settings"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDcbb185c9d517c85() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dcbb185c9d517c85", nil)
 }
 
-// DialogLabelA5425e66de1e96d1 says "Install Command Line Tool…"
+// DialogLabelA5425e66de1e96d1 says "Install Command Line Tool"
 // in the language the app shows.
 func DialogLabelA5425e66de1e96d1() string { return In(i18n.Locale()).DialogLabelA5425e66de1e96d1() }
 
-// DialogLabelA5425e66de1e96d1 says "Install Command Line Tool…"
+// DialogLabelA5425e66de1e96d1 says "Install Command Line Tool"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA5425e66de1e96d1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a5425e66de1e96d1", nil)
@@ -8620,31 +8620,31 @@ func (msgs Messages) DialogLabel20971225bd4d68a9() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_20971225bd4d68a9", nil)
 }
 
-// DialogLabel5262c9bb7d78f79c says "New Repository…"
+// DialogLabel5262c9bb7d78f79c says "New Repository"
 // in the language the app shows.
 func DialogLabel5262c9bb7d78f79c() string { return In(i18n.Locale()).DialogLabel5262c9bb7d78f79c() }
 
-// DialogLabel5262c9bb7d78f79c says "New Repository…"
+// DialogLabel5262c9bb7d78f79c says "New Repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5262c9bb7d78f79c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5262c9bb7d78f79c", nil)
 }
 
-// DialogLabel9e95b1dd27c66b1d says "Add Local Repository…"
+// DialogLabel9e95b1dd27c66b1d says "Add Local Repository"
 // in the language the app shows.
 func DialogLabel9e95b1dd27c66b1d() string { return In(i18n.Locale()).DialogLabel9e95b1dd27c66b1d() }
 
-// DialogLabel9e95b1dd27c66b1d says "Add Local Repository…"
+// DialogLabel9e95b1dd27c66b1d says "Add Local Repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9e95b1dd27c66b1d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9e95b1dd27c66b1d", nil)
 }
 
-// DialogLabel473ec006ce12d8c5 says "Clone Repository…"
+// DialogLabel473ec006ce12d8c5 says "Clone Repository"
 // in the language the app shows.
 func DialogLabel473ec006ce12d8c5() string { return In(i18n.Locale()).DialogLabel473ec006ce12d8c5() }
 
-// DialogLabel473ec006ce12d8c5 says "Clone Repository…"
+// DialogLabel473ec006ce12d8c5 says "Clone Repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabel473ec006ce12d8c5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_473ec006ce12d8c5", nil)
@@ -8920,11 +8920,11 @@ func (msgs Messages) DialogLabel4c393cbc16494686() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4c393cbc16494686", nil)
 }
 
-// DialogLabel3d9173797239c37a says "Force Push…"
+// DialogLabel3d9173797239c37a says "Force Push"
 // in the language the app shows.
 func DialogLabel3d9173797239c37a() string { return In(i18n.Locale()).DialogLabel3d9173797239c37a() }
 
-// DialogLabel3d9173797239c37a says "Force Push…"
+// DialogLabel3d9173797239c37a says "Force Push"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3d9173797239c37a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3d9173797239c37a", nil)
@@ -8960,11 +8960,11 @@ func (msgs Messages) DialogLabel64a449a6c93d6797() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_64a449a6c93d6797", nil)
 }
 
-// DialogLabelC9c955940566cc95 says "Remove…"
+// DialogLabelC9c955940566cc95 says "Remove"
 // in the language the app shows.
 func DialogLabelC9c955940566cc95() string { return In(i18n.Locale()).DialogLabelC9c955940566cc95() }
 
-// DialogLabelC9c955940566cc95 says "Remove…"
+// DialogLabelC9c955940566cc95 says "Remove"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC9c955940566cc95() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c9c955940566cc95", nil)
@@ -9050,11 +9050,11 @@ func (msgs Messages) DialogLabel68d2a037a7d8d1c2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_68d2a037a7d8d1c2", nil)
 }
 
-// DialogLabelA230c3e43aab9e73 says "Open With…"
+// DialogLabelA230c3e43aab9e73 says "Open With"
 // in the language the app shows.
 func DialogLabelA230c3e43aab9e73() string { return In(i18n.Locale()).DialogLabelA230c3e43aab9e73() }
 
-// DialogLabelA230c3e43aab9e73 says "Open With…"
+// DialogLabelA230c3e43aab9e73 says "Open With"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA230c3e43aab9e73() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a230c3e43aab9e73", nil)
@@ -9070,61 +9070,61 @@ func (msgs Messages) DialogLabel312bc7ef12574d7a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_312bc7ef12574d7a", nil)
 }
 
-// DialogLabel05eaba13b103d610 says "New Worktree…"
+// DialogLabel05eaba13b103d610 says "New Worktree"
 // in the language the app shows.
 func DialogLabel05eaba13b103d610() string { return In(i18n.Locale()).DialogLabel05eaba13b103d610() }
 
-// DialogLabel05eaba13b103d610 says "New Worktree…"
+// DialogLabel05eaba13b103d610 says "New Worktree"
 // in the language of msgs.
 func (msgs Messages) DialogLabel05eaba13b103d610() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_05eaba13b103d610", nil)
 }
 
-// DialogLabel73969326f81d7074 says "Repository Settings…"
+// DialogLabel73969326f81d7074 says "Repository Settings"
 // in the language the app shows.
 func DialogLabel73969326f81d7074() string { return In(i18n.Locale()).DialogLabel73969326f81d7074() }
 
-// DialogLabel73969326f81d7074 says "Repository Settings…"
+// DialogLabel73969326f81d7074 says "Repository Settings"
 // in the language of msgs.
 func (msgs Messages) DialogLabel73969326f81d7074() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_73969326f81d7074", nil)
 }
 
-// DialogLabel6ba03ab1758d93a1 says "New Branch…"
+// DialogLabel6ba03ab1758d93a1 says "New Branch"
 // in the language the app shows.
 func DialogLabel6ba03ab1758d93a1() string { return In(i18n.Locale()).DialogLabel6ba03ab1758d93a1() }
 
-// DialogLabel6ba03ab1758d93a1 says "New Branch…"
+// DialogLabel6ba03ab1758d93a1 says "New Branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabel6ba03ab1758d93a1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6ba03ab1758d93a1", nil)
 }
 
-// DialogLabelA0cd5ba2ffbd44de says "Rename…"
+// DialogLabelA0cd5ba2ffbd44de says "Rename"
 // in the language the app shows.
 func DialogLabelA0cd5ba2ffbd44de() string { return In(i18n.Locale()).DialogLabelA0cd5ba2ffbd44de() }
 
-// DialogLabelA0cd5ba2ffbd44de says "Rename…"
+// DialogLabelA0cd5ba2ffbd44de says "Rename"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA0cd5ba2ffbd44de() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a0cd5ba2ffbd44de", nil)
 }
 
-// DialogLabelAb056b137c6e9387 says "Delete…"
+// DialogLabelAb056b137c6e9387 says "Delete"
 // in the language the app shows.
 func DialogLabelAb056b137c6e9387() string { return In(i18n.Locale()).DialogLabelAb056b137c6e9387() }
 
-// DialogLabelAb056b137c6e9387 says "Delete…"
+// DialogLabelAb056b137c6e9387 says "Delete"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAb056b137c6e9387() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ab056b137c6e9387", nil)
 }
 
-// DialogLabel2f475778fbe79970 says "Discard All Changes…"
+// DialogLabel2f475778fbe79970 says "Discard All Changes"
 // in the language the app shows.
 func DialogLabel2f475778fbe79970() string { return In(i18n.Locale()).DialogLabel2f475778fbe79970() }
 
-// DialogLabel2f475778fbe79970 says "Discard All Changes…"
+// DialogLabel2f475778fbe79970 says "Discard All Changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel2f475778fbe79970() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2f475778fbe79970", nil)
@@ -9140,11 +9140,11 @@ func (msgs Messages) DialogLabel68a31c5399ade897() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_68a31c5399ade897", nil)
 }
 
-// DialogLabel8d60f451267f794f says "Stash All Changes…"
+// DialogLabel8d60f451267f794f says "Stash All Changes"
 // in the language the app shows.
 func DialogLabel8d60f451267f794f() string { return In(i18n.Locale()).DialogLabel8d60f451267f794f() }
 
-// DialogLabel8d60f451267f794f says "Stash All Changes…"
+// DialogLabel8d60f451267f794f says "Stash All Changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8d60f451267f794f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8d60f451267f794f", nil)
@@ -9180,31 +9180,31 @@ func (msgs Messages) DialogLabel9234d76c124b7e66() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9234d76c124b7e66", nil)
 }
 
-// DialogLabel32253e95cd518ecf says "Merge into Current Branch…"
+// DialogLabel32253e95cd518ecf says "Merge into Current Branch"
 // in the language the app shows.
 func DialogLabel32253e95cd518ecf() string { return In(i18n.Locale()).DialogLabel32253e95cd518ecf() }
 
-// DialogLabel32253e95cd518ecf says "Merge into Current Branch…"
+// DialogLabel32253e95cd518ecf says "Merge into Current Branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabel32253e95cd518ecf() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_32253e95cd518ecf", nil)
 }
 
-// DialogLabelB1acff4db340cce8 says "Squash and Merge into Current Branch…"
+// DialogLabelB1acff4db340cce8 says "Squash and Merge into Current Branch"
 // in the language the app shows.
 func DialogLabelB1acff4db340cce8() string { return In(i18n.Locale()).DialogLabelB1acff4db340cce8() }
 
-// DialogLabelB1acff4db340cce8 says "Squash and Merge into Current Branch…"
+// DialogLabelB1acff4db340cce8 says "Squash and Merge into Current Branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB1acff4db340cce8() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b1acff4db340cce8", nil)
 }
 
-// DialogLabelF4288eb37e9545a1 says "Rebase Current Branch…"
+// DialogLabelF4288eb37e9545a1 says "Rebase Current Branch"
 // in the language the app shows.
 func DialogLabelF4288eb37e9545a1() string { return In(i18n.Locale()).DialogLabelF4288eb37e9545a1() }
 
-// DialogLabelF4288eb37e9545a1 says "Rebase Current Branch…"
+// DialogLabelF4288eb37e9545a1 says "Rebase Current Branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF4288eb37e9545a1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f4288eb37e9545a1", nil)
@@ -9300,21 +9300,21 @@ func (msgs Messages) DialogLabelDddc639aa64c0754() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dddc639aa64c0754", nil)
 }
 
-// DialogLabel82cba332e0d2f785 says "Report Issue…"
+// DialogLabel82cba332e0d2f785 says "Report Issue"
 // in the language the app shows.
 func DialogLabel82cba332e0d2f785() string { return In(i18n.Locale()).DialogLabel82cba332e0d2f785() }
 
-// DialogLabel82cba332e0d2f785 says "Report Issue…"
+// DialogLabel82cba332e0d2f785 says "Report Issue"
 // in the language of msgs.
 func (msgs Messages) DialogLabel82cba332e0d2f785() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_82cba332e0d2f785", nil)
 }
 
-// DialogLabel84385722f76d264c says "Contact GitHub Support…"
+// DialogLabel84385722f76d264c says "Contact GitHub Support"
 // in the language the app shows.
 func DialogLabel84385722f76d264c() string { return In(i18n.Locale()).DialogLabel84385722f76d264c() }
 
-// DialogLabel84385722f76d264c says "Contact GitHub Support…"
+// DialogLabel84385722f76d264c says "Contact GitHub Support"
 // in the language of msgs.
 func (msgs Messages) DialogLabel84385722f76d264c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_84385722f76d264c", nil)
@@ -9400,21 +9400,21 @@ func (msgs Messages) DialogLabel101c2d6771b68892() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_101c2d6771b68892", nil)
 }
 
-// DialogLabel5f7cb4164814c774 says "Crash main process…"
+// DialogLabel5f7cb4164814c774 says "Crash main process"
 // in the language the app shows.
 func DialogLabel5f7cb4164814c774() string { return In(i18n.Locale()).DialogLabel5f7cb4164814c774() }
 
-// DialogLabel5f7cb4164814c774 says "Crash main process…"
+// DialogLabel5f7cb4164814c774 says "Crash main process"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5f7cb4164814c774() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5f7cb4164814c774", nil)
 }
 
-// DialogLabel7beea1f020f770b4 says "Crash renderer process…"
+// DialogLabel7beea1f020f770b4 says "Crash renderer process"
 // in the language the app shows.
 func DialogLabel7beea1f020f770b4() string { return In(i18n.Locale()).DialogLabel7beea1f020f770b4() }
 
-// DialogLabel7beea1f020f770b4 says "Crash renderer process…"
+// DialogLabel7beea1f020f770b4 says "Crash renderer process"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7beea1f020f770b4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7beea1f020f770b4", nil)
@@ -9680,11 +9680,11 @@ func (msgs Messages) DialogLabelEa31075a16402137() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ea31075a16402137", nil)
 }
 
-// DialogLabelAb5688e34f9ca3cd says "Do you want to fork this repository?"
+// DialogLabelAb5688e34f9ca3cd says "Do you want to fork this repository"
 // in the language the app shows.
 func DialogLabelAb5688e34f9ca3cd() string { return In(i18n.Locale()).DialogLabelAb5688e34f9ca3cd() }
 
-// DialogLabelAb5688e34f9ca3cd says "Do you want to fork this repository?"
+// DialogLabelAb5688e34f9ca3cd says "Do you want to fork this repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAb5688e34f9ca3cd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ab5688e34f9ca3cd", nil)
@@ -9800,11 +9800,11 @@ func (msgs Messages) DialogLabelF2552dc3b81a5642() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f2552dc3b81a5642", nil)
 }
 
-// DialogLabelCefdf50c3dc94989 says "Update Existing Git LFS Filters?"
+// DialogLabelCefdf50c3dc94989 says "Update Existing Git LFS Filters"
 // in the language the app shows.
 func DialogLabelCefdf50c3dc94989() string { return In(i18n.Locale()).DialogLabelCefdf50c3dc94989() }
 
-// DialogLabelCefdf50c3dc94989 says "Update Existing Git LFS Filters?"
+// DialogLabelCefdf50c3dc94989 says "Update Existing Git LFS Filters"
 // in the language of msgs.
 func (msgs Messages) DialogLabelCefdf50c3dc94989() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_cefdf50c3dc94989", nil)
@@ -9820,21 +9820,21 @@ func (msgs Messages) DialogLabel0ed76d36a1236b7b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0ed76d36a1236b7b", nil)
 }
 
-// DialogLabel6761f34989e4caee says "This repository cannot be found at its last location."
+// DialogLabel6761f34989e4caee says "This repository cannot be found at its last location"
 // in the language the app shows.
 func DialogLabel6761f34989e4caee() string { return In(i18n.Locale()).DialogLabel6761f34989e4caee() }
 
-// DialogLabel6761f34989e4caee says "This repository cannot be found at its last location."
+// DialogLabel6761f34989e4caee says "This repository cannot be found at its last location"
 // in the language of msgs.
 func (msgs Messages) DialogLabel6761f34989e4caee() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6761f34989e4caee", nil)
 }
 
-// DialogLabel48778ce1d4b07bfc says "This repository may be unsafe."
+// DialogLabel48778ce1d4b07bfc says "This repository may be unsafe"
 // in the language the app shows.
 func DialogLabel48778ce1d4b07bfc() string { return In(i18n.Locale()).DialogLabel48778ce1d4b07bfc() }
 
-// DialogLabel48778ce1d4b07bfc says "This repository may be unsafe."
+// DialogLabel48778ce1d4b07bfc says "This repository may be unsafe"
 // in the language of msgs.
 func (msgs Messages) DialogLabel48778ce1d4b07bfc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_48778ce1d4b07bfc", nil)
@@ -9850,31 +9850,31 @@ func (msgs Messages) DialogLabel578a231210fd7936() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_578a231210fd7936", nil)
 }
 
-// DialogLabel4e01d3dd8a9c01db says "Git detected that this directory belongs to another user. Untrusted repositories can execute files. Trust only if you…"
+// DialogLabel4e01d3dd8a9c01db says "Git detected that this directory belongs to another user; untrusted repositories can execute files; trust only if you…"
 // in the language the app shows.
 func DialogLabel4e01d3dd8a9c01db() string { return In(i18n.Locale()).DialogLabel4e01d3dd8a9c01db() }
 
-// DialogLabel4e01d3dd8a9c01db says "Git detected that this directory belongs to another user. Untrusted repositories can execute files. Trust only if you…"
+// DialogLabel4e01d3dd8a9c01db says "Git detected that this directory belongs to another user; untrusted repositories can execute files; trust only if you…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4e01d3dd8a9c01db() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4e01d3dd8a9c01db", nil)
 }
 
-// DialogLabelB5211fbf8c1d2846 says "Checking the repository location…"
+// DialogLabelB5211fbf8c1d2846 says "Checking the repository location"
 // in the language the app shows.
 func DialogLabelB5211fbf8c1d2846() string { return In(i18n.Locale()).DialogLabelB5211fbf8c1d2846() }
 
-// DialogLabelB5211fbf8c1d2846 says "Checking the repository location…"
+// DialogLabelB5211fbf8c1d2846 says "Checking the repository location"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB5211fbf8c1d2846() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b5211fbf8c1d2846", nil)
 }
 
-// DialogLabel46c7c236cf71de37 says "Locate…"
+// DialogLabel46c7c236cf71de37 says "Locate"
 // in the language the app shows.
 func DialogLabel46c7c236cf71de37() string { return In(i18n.Locale()).DialogLabel46c7c236cf71de37() }
 
-// DialogLabel46c7c236cf71de37 says "Locate…"
+// DialogLabel46c7c236cf71de37 says "Locate"
 // in the language of msgs.
 func (msgs Messages) DialogLabel46c7c236cf71de37() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_46c7c236cf71de37", nil)
@@ -9970,21 +9970,21 @@ func (msgs Messages) DialogLabel6305428c5b7ee9ae() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6305428c5b7ee9ae", nil)
 }
 
-// DialogLabelE434884ff1c64d99 says "The repository for this dialog is no longer available. Cancel this dialog and reopen the operation from its repository."
+// DialogLabelE434884ff1c64d99 says "The repository for this dialog is no longer available; cancel this dialog and reopen the operation from its repository"
 // in the language the app shows.
 func DialogLabelE434884ff1c64d99() string { return In(i18n.Locale()).DialogLabelE434884ff1c64d99() }
 
-// DialogLabelE434884ff1c64d99 says "The repository for this dialog is no longer available. Cancel this dialog and reopen the operation from its repository."
+// DialogLabelE434884ff1c64d99 says "The repository for this dialog is no longer available; cancel this dialog and reopen the operation from its repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE434884ff1c64d99() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e434884ff1c64d99", nil)
 }
 
-// DialogLabelEd95c32ec86413f5 says "Looking up co-author…"
+// DialogLabelEd95c32ec86413f5 says "Looking up co-author"
 // in the language the app shows.
 func DialogLabelEd95c32ec86413f5() string { return In(i18n.Locale()).DialogLabelEd95c32ec86413f5() }
 
-// DialogLabelEd95c32ec86413f5 says "Looking up co-author…"
+// DialogLabelEd95c32ec86413f5 says "Looking up co-author"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEd95c32ec86413f5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ed95c32ec86413f5", nil)
@@ -10050,21 +10050,21 @@ func (msgs Messages) DialogLabelBc00ee002f4d5197() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bc00ee002f4d5197", nil)
 }
 
-// DialogLabelF7571dffd78ddba9 says "Checking repository rules…"
+// DialogLabelF7571dffd78ddba9 says "Checking repository rules"
 // in the language the app shows.
 func DialogLabelF7571dffd78ddba9() string { return In(i18n.Locale()).DialogLabelF7571dffd78ddba9() }
 
-// DialogLabelF7571dffd78ddba9 says "Checking repository rules…"
+// DialogLabelF7571dffd78ddba9 says "Checking repository rules"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF7571dffd78ddba9() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f7571dffd78ddba9", nil)
 }
 
-// DialogLabel20ede9f0fb4c7952 says "Repository rules prevent this commit. Review the message, author and branch rules."
+// DialogLabel20ede9f0fb4c7952 says "Repository rules prevent this commit; review the message, author and branch rules"
 // in the language the app shows.
 func DialogLabel20ede9f0fb4c7952() string { return In(i18n.Locale()).DialogLabel20ede9f0fb4c7952() }
 
-// DialogLabel20ede9f0fb4c7952 says "Repository rules prevent this commit. Review the message, author and branch rules."
+// DialogLabel20ede9f0fb4c7952 says "Repository rules prevent this commit; review the message, author and branch rules"
 // in the language of msgs.
 func (msgs Messages) DialogLabel20ede9f0fb4c7952() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_20ede9f0fb4c7952", nil)
@@ -10080,21 +10080,21 @@ func (msgs Messages) DialogLabel2d221af3ccbeb21d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2d221af3ccbeb21d", nil)
 }
 
-// DialogLabel42a2bd36b7ad15dd says "A summary of 50 characters or fewer is recommended."
+// DialogLabel42a2bd36b7ad15dd says "A summary of 50 characters or fewer is recommended"
 // in the language the app shows.
 func DialogLabel42a2bd36b7ad15dd() string { return In(i18n.Locale()).DialogLabel42a2bd36b7ad15dd() }
 
-// DialogLabel42a2bd36b7ad15dd says "A summary of 50 characters or fewer is recommended."
+// DialogLabel42a2bd36b7ad15dd says "A summary of 50 characters or fewer is recommended"
 // in the language of msgs.
 func (msgs Messages) DialogLabel42a2bd36b7ad15dd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_42a2bd36b7ad15dd", nil)
 }
 
-// DialogLabel0638a5b0e8cd350d says "Enter a commit summary."
+// DialogLabel0638a5b0e8cd350d says "Enter a commit summary"
 // in the language the app shows.
 func DialogLabel0638a5b0e8cd350d() string { return In(i18n.Locale()).DialogLabel0638a5b0e8cd350d() }
 
-// DialogLabel0638a5b0e8cd350d says "Enter a commit summary."
+// DialogLabel0638a5b0e8cd350d says "Enter a commit summary"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0638a5b0e8cd350d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0638a5b0e8cd350d", nil)
@@ -10150,31 +10150,31 @@ func (msgs Messages) DialogLabelFcef25446133fa5a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fcef25446133fa5a", nil)
 }
 
-// DialogLabel4ae147b335f3a06b says "Overwrite stash?"
+// DialogLabel4ae147b335f3a06b says "Overwrite stash"
 // in the language the app shows.
 func DialogLabel4ae147b335f3a06b() string { return In(i18n.Locale()).DialogLabel4ae147b335f3a06b() }
 
-// DialogLabel4ae147b335f3a06b says "Overwrite stash?"
+// DialogLabel4ae147b335f3a06b says "Overwrite stash"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4ae147b335f3a06b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4ae147b335f3a06b", nil)
 }
 
-// DialogLabel5219f3389b9331fd says "Discard stash?"
+// DialogLabel5219f3389b9331fd says "Discard stash"
 // in the language the app shows.
 func DialogLabel5219f3389b9331fd() string { return In(i18n.Locale()).DialogLabel5219f3389b9331fd() }
 
-// DialogLabel5219f3389b9331fd says "Discard stash?"
+// DialogLabel5219f3389b9331fd says "Discard stash"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5219f3389b9331fd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5219f3389b9331fd", nil)
 }
 
-// DialogLabel05f3c3337f4c5ba6 says "Checkout commit?"
+// DialogLabel05f3c3337f4c5ba6 says "Checkout commit"
 // in the language the app shows.
 func DialogLabel05f3c3337f4c5ba6() string { return In(i18n.Locale()).DialogLabel05f3c3337f4c5ba6() }
 
-// DialogLabel05f3c3337f4c5ba6 says "Checkout commit?"
+// DialogLabel05f3c3337f4c5ba6 says "Checkout commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabel05f3c3337f4c5ba6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_05f3c3337f4c5ba6", nil)
@@ -10240,11 +10240,11 @@ func (msgs Messages) DialogLabel89204821c4f4ccb7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_89204821c4f4ccb7", nil)
 }
 
-// DialogLabel8cb3fe01e4d6f8e4 says "Commit filtered changes?"
+// DialogLabel8cb3fe01e4d6f8e4 says "Commit filtered changes"
 // in the language the app shows.
 func DialogLabel8cb3fe01e4d6f8e4() string { return In(i18n.Locale()).DialogLabel8cb3fe01e4d6f8e4() }
 
-// DialogLabel8cb3fe01e4d6f8e4 says "Commit filtered changes?"
+// DialogLabel8cb3fe01e4d6f8e4 says "Commit filtered changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8cb3fe01e4d6f8e4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8cb3fe01e4d6f8e4", nil)
@@ -10290,11 +10290,11 @@ func (msgs Messages) DialogLabelCc6faea573d280c0() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_cc6faea573d280c0", nil)
 }
 
-// DialogLabel88303a3d062041f4 says "Always use Copilot for conflict resolution?"
+// DialogLabel88303a3d062041f4 says "Always use Copilot for conflict resolution"
 // in the language the app shows.
 func DialogLabel88303a3d062041f4() string { return In(i18n.Locale()).DialogLabel88303a3d062041f4() }
 
-// DialogLabel88303a3d062041f4 says "Always use Copilot for conflict resolution?"
+// DialogLabel88303a3d062041f4 says "Always use Copilot for conflict resolution"
 // in the language of msgs.
 func (msgs Messages) DialogLabel88303a3d062041f4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_88303a3d062041f4", nil)
@@ -10900,291 +10900,291 @@ func (msgs Messages) DialogLabel90d5911f7c2b1782() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_90d5911f7c2b1782", nil)
 }
 
-// DialogLabelA7e25d5d7a34534a says "Discard all changes to the listed files? Changes can be restored from the system trash."
+// DialogLabelA7e25d5d7a34534a says "Discard all changes to the listed files; changes can be restored from the system trash"
 // in the language the app shows.
 func DialogLabelA7e25d5d7a34534a() string { return In(i18n.Locale()).DialogLabelA7e25d5d7a34534a() }
 
-// DialogLabelA7e25d5d7a34534a says "Discard all changes to the listed files? Changes can be restored from the system trash."
+// DialogLabelA7e25d5d7a34534a says "Discard all changes to the listed files; changes can be restored from the system trash"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA7e25d5d7a34534a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a7e25d5d7a34534a", nil)
 }
 
-// DialogLabel4e33a30faad5d4e1 says "Discard only the originally selected changes in this file?"
+// DialogLabel4e33a30faad5d4e1 says "Discard only the originally selected changes in this file"
 // in the language the app shows.
 func DialogLabel4e33a30faad5d4e1() string { return In(i18n.Locale()).DialogLabel4e33a30faad5d4e1() }
 
-// DialogLabel4e33a30faad5d4e1 says "Discard only the originally selected changes in this file?"
+// DialogLabel4e33a30faad5d4e1 says "Discard only the originally selected changes in this file"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4e33a30faad5d4e1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4e33a30faad5d4e1", nil)
 }
 
-// DialogLabel15b6238f00844626 says "These files exceed 100 MB. Committing them prevents pushing this repository to GitHub.com. Avoid committing them or u…"
+// DialogLabel15b6238f00844626 says "These files exceed 100 MB; committing them prevents pushing this repository to GitHub.com; avoid committing them or u…"
 // in the language the app shows.
 func DialogLabel15b6238f00844626() string { return In(i18n.Locale()).DialogLabel15b6238f00844626() }
 
-// DialogLabel15b6238f00844626 says "These files exceed 100 MB. Committing them prevents pushing this repository to GitHub.com. Avoid committing them or u…"
+// DialogLabel15b6238f00844626 says "These files exceed 100 MB; committing them prevents pushing this repository to GitHub.com; avoid committing them or u…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel15b6238f00844626() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_15b6238f00844626", nil)
 }
 
-// DialogLabelEa49c7195720baa4 says "The listed conflicted files will be committed. Do you want to continue?"
+// DialogLabelEa49c7195720baa4 says "The listed conflicted files will be committed; do you want to continue"
 // in the language the app shows.
 func DialogLabelEa49c7195720baa4() string { return In(i18n.Locale()).DialogLabelEa49c7195720baa4() }
 
-// DialogLabelEa49c7195720baa4 says "The listed conflicted files will be committed. Do you want to continue?"
+// DialogLabelEa49c7195720baa4 says "The listed conflicted files will be committed; do you want to continue"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEa49c7195720baa4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ea49c7195720baa4", nil)
 }
 
-// DialogLabel54bb47bc5dfbf1b4 says "Leave changes on the current branch to stash them for later, or bring them to the target branch. An existing stash ne…"
+// DialogLabel54bb47bc5dfbf1b4 says "Leave changes on the current branch to stash them for later, or bring them to the target branch; an existing stash ne…"
 // in the language the app shows.
 func DialogLabel54bb47bc5dfbf1b4() string { return In(i18n.Locale()).DialogLabel54bb47bc5dfbf1b4() }
 
-// DialogLabel54bb47bc5dfbf1b4 says "Leave changes on the current branch to stash them for later, or bring them to the target branch. An existing stash ne…"
+// DialogLabel54bb47bc5dfbf1b4 says "Leave changes on the current branch to stash them for later, or bring them to the target branch; an existing stash ne…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel54bb47bc5dfbf1b4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_54bb47bc5dfbf1b4", nil)
 }
 
-// DialogLabel9426090c66c4acf1 says "This will overwrite your existing stash with your current changes. Continue?"
+// DialogLabel9426090c66c4acf1 says "This will overwrite your existing stash with your current changes; continue"
 // in the language the app shows.
 func DialogLabel9426090c66c4acf1() string { return In(i18n.Locale()).DialogLabel9426090c66c4acf1() }
 
-// DialogLabel9426090c66c4acf1 says "This will overwrite your existing stash with your current changes. Continue?"
+// DialogLabel9426090c66c4acf1 says "This will overwrite your existing stash with your current changes; continue"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9426090c66c4acf1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9426090c66c4acf1", nil)
 }
 
-// DialogLabelFc64a7d34edbde36 says "Discard these stashed changes?"
+// DialogLabelFc64a7d34edbde36 says "Discard these stashed changes"
 // in the language the app shows.
 func DialogLabelFc64a7d34edbde36() string { return In(i18n.Locale()).DialogLabelFc64a7d34edbde36() }
 
-// DialogLabelFc64a7d34edbde36 says "Discard these stashed changes?"
+// DialogLabelFc64a7d34edbde36 says "Discard these stashed changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFc64a7d34edbde36() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fc64a7d34edbde36", nil)
 }
 
-// DialogLabel49b37ac9e4d90940 says "Checking out this commit creates a detached HEAD. You will no longer be on a branch. Continue?"
+// DialogLabel49b37ac9e4d90940 says "Checking out this commit creates a detached HEAD; you will no longer be on a branch; continue"
 // in the language the app shows.
 func DialogLabel49b37ac9e4d90940() string { return In(i18n.Locale()).DialogLabel49b37ac9e4d90940() }
 
-// DialogLabel49b37ac9e4d90940 says "Checking out this commit creates a detached HEAD. You will no longer be on a branch. Continue?"
+// DialogLabel49b37ac9e4d90940 says "Checking out this commit creates a detached HEAD; you will no longer be on a branch; continue"
 // in the language of msgs.
 func (msgs Messages) DialogLabel49b37ac9e4d90940() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_49b37ac9e4d90940", nil)
 }
 
-// DialogLabelB7bb774894135a6a says "This operation cannot continue while your local changes would be overwritten. If there is no existing stash, you may …"
+// DialogLabelB7bb774894135a6a says "This operation cannot continue while your local changes would be overwritten; if there is no existing stash, you may …"
 // in the language the app shows.
 func DialogLabelB7bb774894135a6a() string { return In(i18n.Locale()).DialogLabelB7bb774894135a6a() }
 
-// DialogLabelB7bb774894135a6a says "This operation cannot continue while your local changes would be overwritten. If there is no existing stash, you may …"
+// DialogLabelB7bb774894135a6a says "This operation cannot continue while your local changes would be overwritten; if there is no existing stash, you may …"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB7bb774894135a6a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b7bb774894135a6a", nil)
 }
 
-// DialogLabel822e2b2bd635996a says "You have changes in progress. Undoing the commit might lose some changes. Continue anyway?"
+// DialogLabel822e2b2bd635996a says "You have changes in progress; undoing the commit might lose some changes; continue anyway"
 // in the language the app shows.
 func DialogLabel822e2b2bd635996a() string { return In(i18n.Locale()).DialogLabel822e2b2bd635996a() }
 
-// DialogLabel822e2b2bd635996a says "You have changes in progress. Undoing the commit might lose some changes. Continue anyway?"
+// DialogLabel822e2b2bd635996a says "You have changes in progress; undoing the commit might lose some changes; continue anyway"
 // in the language of msgs.
 func (msgs Messages) DialogLabel822e2b2bd635996a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_822e2b2bd635996a", nil)
 }
 
-// DialogLabelA0590d471ee03841 says "Undoing a merge applies its changes to your working directory. Committing again creates a new commit, losing the merg…"
+// DialogLabelA0590d471ee03841 says "Undoing a merge applies its changes to your working directory; committing again creates a new commit, losing the merg…"
 // in the language the app shows.
 func DialogLabelA0590d471ee03841() string { return In(i18n.Locale()).DialogLabelA0590d471ee03841() }
 
-// DialogLabelA0590d471ee03841 says "Undoing a merge applies its changes to your working directory. Committing again creates a new commit, losing the merg…"
+// DialogLabelA0590d471ee03841 says "Undoing a merge applies its changes to your working directory; committing again creates a new commit, losing the merg…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA0590d471ee03841() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a0590d471ee03841", nil)
 }
 
-// DialogLabel78add7ba61a253c8 says "Undoing this merge may lose your in-progress changes. It applies the merge changes to the working directory, loses th…"
+// DialogLabel78add7ba61a253c8 says "Undoing this merge may lose your in-progress changes; it applies the merge changes to the working directory, loses th…"
 // in the language the app shows.
 func DialogLabel78add7ba61a253c8() string { return In(i18n.Locale()).DialogLabel78add7ba61a253c8() }
 
-// DialogLabel78add7ba61a253c8 says "Undoing this merge may lose your in-progress changes. It applies the merge changes to the working directory, loses th…"
+// DialogLabel78add7ba61a253c8 says "Undoing this merge may lose your in-progress changes; it applies the merge changes to the working directory, loses th…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel78add7ba61a253c8() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_78add7ba61a253c8", nil)
 }
 
-// DialogLabel0b6995da1a125a87 says "You have changes in progress. Resetting to a previous commit might lose some changes. Continue anyway?"
+// DialogLabel0b6995da1a125a87 says "You have changes in progress; resetting to a previous commit might lose some changes; continue anyway"
 // in the language the app shows.
 func DialogLabel0b6995da1a125a87() string { return In(i18n.Locale()).DialogLabel0b6995da1a125a87() }
 
-// DialogLabel0b6995da1a125a87 says "You have changes in progress. Resetting to a previous commit might lose some changes. Continue anyway?"
+// DialogLabel0b6995da1a125a87 says "You have changes in progress; resetting to a previous commit might lose some changes; continue anyway"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0b6995da1a125a87() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0b6995da1a125a87", nil)
 }
 
-// DialogLabel6b3016e06192303e says "After this operation, updating the upstream branch will require force push. Force pushing alters remote history and c…"
+// DialogLabel6b3016e06192303e says "After this operation, updating the upstream branch will require force push; force pushing alters remote history and c…"
 // in the language the app shows.
 func DialogLabel6b3016e06192303e() string { return In(i18n.Locale()).DialogLabel6b3016e06192303e() }
 
-// DialogLabel6b3016e06192303e says "After this operation, updating the upstream branch will require force push. Force pushing alters remote history and c…"
+// DialogLabel6b3016e06192303e says "After this operation, updating the upstream branch will require force push; force pushing alters remote history and c…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel6b3016e06192303e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_6b3016e06192303e", nil)
 }
 
-// DialogLabel01e85ed7a15b33bc says "Moving changes to the system trash failed, possibly due to immediate deletion settings or restricted access. Permanen…"
+// DialogLabel01e85ed7a15b33bc says "Moving changes to the system trash failed, possibly due to immediate deletion settings or restricted access; permanen…"
 // in the language the app shows.
 func DialogLabel01e85ed7a15b33bc() string { return In(i18n.Locale()).DialogLabel01e85ed7a15b33bc() }
 
-// DialogLabel01e85ed7a15b33bc says "Moving changes to the system trash failed, possibly due to immediate deletion settings or restricted access. Permanen…"
+// DialogLabel01e85ed7a15b33bc says "Moving changes to the system trash failed, possibly due to immediate deletion settings or restricted access; permanen…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel01e85ed7a15b33bc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_01e85ed7a15b33bc", nil)
 }
 
-// DialogLabelEd546afe2083269d says "These users were not found and will not be added as co-authors. Commit anyway?"
+// DialogLabelEd546afe2083269d says "These users were not found and will not be added as co-authors; commit anyway"
 // in the language the app shows.
 func DialogLabelEd546afe2083269d() string { return In(i18n.Locale()).DialogLabelEd546afe2083269d() }
 
-// DialogLabelEd546afe2083269d says "These users were not found and will not be added as co-authors. Commit anyway?"
+// DialogLabelEd546afe2083269d says "These users were not found and will not be added as co-authors; commit anyway"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEd546afe2083269d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ed546afe2083269d", nil)
 }
 
-// DialogLabelF52eedb0bd605332 says "A filter is hiding selected changes that will be committed. Show the hidden changes or commit anyway."
+// DialogLabelF52eedb0bd605332 says "A filter is hiding selected changes that will be committed; show the hidden changes or commit anyway"
 // in the language the app shows.
 func DialogLabelF52eedb0bd605332() string { return In(i18n.Locale()).DialogLabelF52eedb0bd605332() }
 
-// DialogLabelF52eedb0bd605332 says "A filter is hiding selected changes that will be committed. Show the hidden changes or commit anyway."
+// DialogLabelF52eedb0bd605332 says "A filter is hiding selected changes that will be committed; show the hidden changes or commit anyway"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF52eedb0bd605332() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f52eedb0bd605332", nil)
 }
 
-// DialogLabelEe5e7d15fc5a4c07 says "Review the message for the original operation. Existing co-authors and commit trailers are retained. Failed submissio…"
+// DialogLabelEe5e7d15fc5a4c07 says "Review the message for the original operation; existing co-authors and commit trailers are retained; failed submissio…"
 // in the language the app shows.
 func DialogLabelEe5e7d15fc5a4c07() string { return In(i18n.Locale()).DialogLabelEe5e7d15fc5a4c07() }
 
-// DialogLabelEe5e7d15fc5a4c07 says "Review the message for the original operation. Existing co-authors and commit trailers are retained. Failed submissio…"
+// DialogLabelEe5e7d15fc5a4c07 says "Review the message for the original operation; existing co-authors and commit trailers are retained; failed submissio…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEe5e7d15fc5a4c07() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ee5e7d15fc5a4c07", nil)
 }
 
-// DialogLabelB49bb1993de5b9d6 says "Choose a branch and an operation, then select Begin operation. Gitowl checks the changes before starting."
+// DialogLabelB49bb1993de5b9d6 says "Choose a branch and an operation, then select Begin operation; Gitowl checks the changes before starting"
 // in the language the app shows.
 func DialogLabelB49bb1993de5b9d6() string { return In(i18n.Locale()).DialogLabelB49bb1993de5b9d6() }
 
-// DialogLabelB49bb1993de5b9d6 says "Choose a branch and an operation, then select Begin operation. Gitowl checks the changes before starting."
+// DialogLabelB49bb1993de5b9d6 says "Choose a branch and an operation, then select Begin operation; Gitowl checks the changes before starting"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB49bb1993de5b9d6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b49bb1993de5b9d6", nil)
 }
 
-// DialogLabelDfc75f9f0f5ccc3c says "Abort this operation? Conflict resolutions made during it will be lost. You can return to the previous conflict step …"
+// DialogLabelDfc75f9f0f5ccc3c says "Abort this operation; conflict resolutions made during it will be lost; you can return to the previous conflict step …"
 // in the language the app shows.
 func DialogLabelDfc75f9f0f5ccc3c() string { return In(i18n.Locale()).DialogLabelDfc75f9f0f5ccc3c() }
 
-// DialogLabelDfc75f9f0f5ccc3c says "Abort this operation? Conflict resolutions made during it will be lost. You can return to the previous conflict step …"
+// DialogLabelDfc75f9f0f5ccc3c says "Abort this operation; conflict resolutions made during it will be lost; you can return to the previous conflict step …"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDfc75f9f0f5ccc3c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dfc75f9f0f5ccc3c", nil)
 }
 
-// DialogLabelE31f9190af75b0e2 says "Conflicts are hidden while you review changes in the workbench. Reopen them to continue."
+// DialogLabelE31f9190af75b0e2 says "Conflicts are hidden while you review changes in the workbench; reopen them to continue"
 // in the language the app shows.
 func DialogLabelE31f9190af75b0e2() string { return In(i18n.Locale()).DialogLabelE31f9190af75b0e2() }
 
-// DialogLabelE31f9190af75b0e2 says "Conflicts are hidden while you review changes in the workbench. Reopen them to continue."
+// DialogLabelE31f9190af75b0e2 says "Conflicts are hidden while you review changes in the workbench; reopen them to continue"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE31f9190af75b0e2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e31f9190af75b0e2", nil)
 }
 
-// DialogLabel60707cd021498e48 says "Copilot is resolving conflicts. Stop cancels Copilot and returns to manual resolution; hiding this dialog allows reso…"
+// DialogLabel60707cd021498e48 says "Copilot is resolving conflicts; stop cancels Copilot and returns to manual resolution; hiding this dialog allows reso…"
 // in the language the app shows.
 func DialogLabel60707cd021498e48() string { return In(i18n.Locale()).DialogLabel60707cd021498e48() }
 
-// DialogLabel60707cd021498e48 says "Copilot is resolving conflicts. Stop cancels Copilot and returns to manual resolution; hiding this dialog allows reso…"
+// DialogLabel60707cd021498e48 says "Copilot is resolving conflicts; stop cancels Copilot and returns to manual resolution; hiding this dialog allows reso…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel60707cd021498e48() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_60707cd021498e48", nil)
 }
 
-// DialogLabel2290b438dd309398 says "Resolve conflicts before continuing. Choose at most one side per file. Skipped Copilot files require a manual choice …"
+// DialogLabel2290b438dd309398 says "Resolve conflicts before continuing; choose at most one side per file; skipped Copilot files require a manual choice …"
 // in the language the app shows.
 func DialogLabel2290b438dd309398() string { return In(i18n.Locale()).DialogLabel2290b438dd309398() }
 
-// DialogLabel2290b438dd309398 says "Resolve conflicts before continuing. Choose at most one side per file. Skipped Copilot files require a manual choice …"
+// DialogLabel2290b438dd309398 says "Resolve conflicts before continuing; choose at most one side per file; skipped Copilot files require a manual choice …"
 // in the language of msgs.
 func (msgs Messages) DialogLabel2290b438dd309398() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_2290b438dd309398", nil)
 }
 
-// DialogLabelBc7ab149f3afc80d says "Copilot is powered by AI, so mistakes are possible. It plans selected changes and creates one or more local commits w…"
+// DialogLabelBc7ab149f3afc80d says "Copilot is powered by AI, so mistakes are possible; it plans selected changes and creates one or more local commits w…"
 // in the language the app shows.
 func DialogLabelBc7ab149f3afc80d() string { return In(i18n.Locale()).DialogLabelBc7ab149f3afc80d() }
 
-// DialogLabelBc7ab149f3afc80d says "Copilot is powered by AI, so mistakes are possible. It plans selected changes and creates one or more local commits w…"
+// DialogLabelBc7ab149f3afc80d says "Copilot is powered by AI, so mistakes are possible; it plans selected changes and creates one or more local commits w…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBc7ab149f3afc80d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bc7ab149f3afc80d", nil)
 }
 
-// DialogLabelBae35255a8dfa05f says "Copilot is powered by AI, so mistakes are possible. Carefully review suggested resolutions before applying them to yo…"
+// DialogLabelBae35255a8dfa05f says "Copilot is powered by AI, so mistakes are possible; carefully review suggested resolutions before applying them to yo…"
 // in the language the app shows.
 func DialogLabelBae35255a8dfa05f() string { return In(i18n.Locale()).DialogLabelBae35255a8dfa05f() }
 
-// DialogLabelBae35255a8dfa05f says "Copilot is powered by AI, so mistakes are possible. Carefully review suggested resolutions before applying them to yo…"
+// DialogLabelBae35255a8dfa05f says "Copilot is powered by AI, so mistakes are possible; carefully review suggested resolutions before applying them to yo…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBae35255a8dfa05f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bae35255a8dfa05f", nil)
 }
 
-// DialogLabel0ebb7c7999e48cf0 says "Automatically start with Copilot whenever conflicts are detected? You can change this in Copilot settings. Yes and No…"
+// DialogLabel0ebb7c7999e48cf0 says "Automatically start with Copilot whenever conflicts are detected; you can change this in Copilot settings; Yes and No…"
 // in the language the app shows.
 func DialogLabel0ebb7c7999e48cf0() string { return In(i18n.Locale()).DialogLabel0ebb7c7999e48cf0() }
 
-// DialogLabel0ebb7c7999e48cf0 says "Automatically start with Copilot whenever conflicts are detected? You can change this in Copilot settings. Yes and No…"
+// DialogLabel0ebb7c7999e48cf0 says "Automatically start with Copilot whenever conflicts are detected; you can change this in Copilot settings; Yes and No…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0ebb7c7999e48cf0() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0ebb7c7999e48cf0", nil)
 }
 
-// DialogLabel7b27de73ae0b1989 says "Download an existing remote repository to this computer."
+// DialogLabel7b27de73ae0b1989 says "Download an existing remote repository to this computer"
 // in the language the app shows.
 func DialogLabel7b27de73ae0b1989() string { return In(i18n.Locale()).DialogLabel7b27de73ae0b1989() }
 
-// DialogLabel7b27de73ae0b1989 says "Download an existing remote repository to this computer."
+// DialogLabel7b27de73ae0b1989 says "Download an existing remote repository to this computer"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7b27de73ae0b1989() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7b27de73ae0b1989", nil)
 }
 
-// DialogLabel17ffef7d9f500df6 says "Initialize a local Git repository. Publish it when you are ready."
+// DialogLabel17ffef7d9f500df6 says "Initialize a local Git repository; publish it when you are ready"
 // in the language the app shows.
 func DialogLabel17ffef7d9f500df6() string { return In(i18n.Locale()).DialogLabel17ffef7d9f500df6() }
 
-// DialogLabel17ffef7d9f500df6 says "Initialize a local Git repository. Publish it when you are ready."
+// DialogLabel17ffef7d9f500df6 says "Initialize a local Git repository; publish it when you are ready"
 // in the language of msgs.
 func (msgs Messages) DialogLabel17ffef7d9f500df6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_17ffef7d9f500df6", nil)
 }
 
-// DialogLabel9af19d41dcdbcd22 says "Open a Git repository already on this computer, with or without a remote."
+// DialogLabel9af19d41dcdbcd22 says "Open a Git repository already on this computer, with or without a remote"
 // in the language the app shows.
 func DialogLabel9af19d41dcdbcd22() string { return In(i18n.Locale()).DialogLabel9af19d41dcdbcd22() }
 
-// DialogLabel9af19d41dcdbcd22 says "Open a Git repository already on this computer, with or without a remote."
+// DialogLabel9af19d41dcdbcd22 says "Open a Git repository already on this computer, with or without a remote"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9af19d41dcdbcd22() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9af19d41dcdbcd22", nil)
@@ -11350,21 +11350,21 @@ func (msgs Messages) DialogLabelEfa84a5641f97d10() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_efa84a5641f97d10", nil)
 }
 
-// DialogLabel9f42e5eb872e9589 says "How are you planning to use this fork?"
+// DialogLabel9f42e5eb872e9589 says "How are you planning to use this fork"
 // in the language the app shows.
 func DialogLabel9f42e5eb872e9589() string { return In(i18n.Locale()).DialogLabel9f42e5eb872e9589() }
 
-// DialogLabel9f42e5eb872e9589 says "How are you planning to use this fork?"
+// DialogLabel9f42e5eb872e9589 says "How are you planning to use this fork"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9f42e5eb872e9589() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9f42e5eb872e9589", nil)
 }
 
-// DialogLabelF964494a0342da43 says "Do you want to fork this repository?"
+// DialogLabelF964494a0342da43 says "Do you want to fork this repository"
 // in the language the app shows.
 func DialogLabelF964494a0342da43() string { return In(i18n.Locale()).DialogLabelF964494a0342da43() }
 
-// DialogLabelF964494a0342da43 says "Do you want to fork this repository?"
+// DialogLabelF964494a0342da43 says "Do you want to fork this repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF964494a0342da43() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f964494a0342da43", nil)
@@ -11380,91 +11380,91 @@ func (msgs Messages) DialogLabel90b9018bdc51102c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_90b9018bdc51102c", nil)
 }
 
-// DialogLabel3260a407ac856967 says "Delete this branch? This action cannot be undone."
+// DialogLabel3260a407ac856967 says "Delete this branch; this action cannot be undone"
 // in the language the app shows.
 func DialogLabel3260a407ac856967() string { return In(i18n.Locale()).DialogLabel3260a407ac856967() }
 
-// DialogLabel3260a407ac856967 says "Delete this branch? This action cannot be undone."
+// DialogLabel3260a407ac856967 says "Delete this branch; this action cannot be undone"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3260a407ac856967() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3260a407ac856967", nil)
 }
 
-// DialogLabelB0aa406e34316b5c says "This branch does not exist locally. Deleting it cannot be undone and may impact others collaborating on this branch."
+// DialogLabelB0aa406e34316b5c says "This branch does not exist locally; deleting it cannot be undone and may impact others collaborating on this branch"
 // in the language the app shows.
 func DialogLabelB0aa406e34316b5c() string { return In(i18n.Locale()).DialogLabelB0aa406e34316b5c() }
 
-// DialogLabelB0aa406e34316b5c says "This branch does not exist locally. Deleting it cannot be undone and may impact others collaborating on this branch."
+// DialogLabelB0aa406e34316b5c says "This branch does not exist locally; deleting it cannot be undone and may impact others collaborating on this branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB0aa406e34316b5c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b0aa406e34316b5c", nil)
 }
 
-// DialogLabelA057ff1c235b3980 says "Are you sure you want to delete this tag?"
+// DialogLabelA057ff1c235b3980 says "Are you sure you want to delete this tag"
 // in the language the app shows.
 func DialogLabelA057ff1c235b3980() string { return In(i18n.Locale()).DialogLabelA057ff1c235b3980() }
 
-// DialogLabelA057ff1c235b3980 says "Are you sure you want to delete this tag?"
+// DialogLabelA057ff1c235b3980 says "Are you sure you want to delete this tag"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA057ff1c235b3980() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a057ff1c235b3980", nil)
 }
 
-// DialogLabelD3a1d2918ce31328 says "Remove this repository from Gitowl? Files remain on disk unless you choose to move them to the trash."
+// DialogLabelD3a1d2918ce31328 says "Remove this repository from Gitowl; files remain on disk unless you choose to move them to the trash"
 // in the language the app shows.
 func DialogLabelD3a1d2918ce31328() string { return In(i18n.Locale()).DialogLabelD3a1d2918ce31328() }
 
-// DialogLabelD3a1d2918ce31328 says "Remove this repository from Gitowl? Files remain on disk unless you choose to move them to the trash."
+// DialogLabelD3a1d2918ce31328 says "Remove this repository from Gitowl; files remain on disk unless you choose to move them to the trash"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD3a1d2918ce31328() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d3a1d2918ce31328", nil)
 }
 
-// DialogLabel8ae4bcff3fab4576 says "Delete this worktree? If its folder is missing, only its repository registration will be removed."
+// DialogLabel8ae4bcff3fab4576 says "Delete this worktree; if its folder is missing, only its repository registration will be removed"
 // in the language the app shows.
 func DialogLabel8ae4bcff3fab4576() string { return In(i18n.Locale()).DialogLabel8ae4bcff3fab4576() }
 
-// DialogLabel8ae4bcff3fab4576 says "Delete this worktree? If its folder is missing, only its repository registration will be removed."
+// DialogLabel8ae4bcff3fab4576 says "Delete this worktree; if its folder is missing, only its repository registration will be removed"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8ae4bcff3fab4576() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8ae4bcff3fab4576", nil)
 }
 
-// DialogLabelD76d85c2cee5a3ac says "Deletion failed. Forcefully delete this worktree? Cancelling restores the original worktree selection."
+// DialogLabelD76d85c2cee5a3ac says "Deletion failed; forcefully delete this worktree; cancelling restores the original worktree selection"
 // in the language the app shows.
 func DialogLabelD76d85c2cee5a3ac() string { return In(i18n.Locale()).DialogLabelD76d85c2cee5a3ac() }
 
-// DialogLabelD76d85c2cee5a3ac says "Deletion failed. Forcefully delete this worktree? Cancelling restores the original worktree selection."
+// DialogLabelD76d85c2cee5a3ac says "Deletion failed; forcefully delete this worktree; cancelling restores the original worktree selection"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD76d85c2cee5a3ac() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d76d85c2cee5a3ac", nil)
 }
 
-// DialogLabel3807dd578d970223 says "This fork”s upstream remote points elsewhere. Update it to the expected parent URL, or ignore this warning?"
+// DialogLabel3807dd578d970223 says "This fork”s upstream remote points elsewhere; update it to the expected parent URL, or ignore this warning"
 // in the language the app shows.
 func DialogLabel3807dd578d970223() string { return In(i18n.Locale()).DialogLabel3807dd578d970223() }
 
-// DialogLabel3807dd578d970223 says "This fork”s upstream remote points elsewhere. Update it to the expected parent URL, or ignore this warning?"
+// DialogLabel3807dd578d970223 says "This fork”s upstream remote points elsewhere; update it to the expected parent URL, or ignore this warning"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3807dd578d970223() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3807dd578d970223", nil)
 }
 
-// DialogLabelB1254540cbf4d46e says "You do not have write access to this repository. Check with an administrator, or create a fork to continue."
+// DialogLabelB1254540cbf4d46e says "You do not have write access to this repository; check with an administrator, or create a fork to continue"
 // in the language the app shows.
 func DialogLabelB1254540cbf4d46e() string { return In(i18n.Locale()).DialogLabelB1254540cbf4d46e() }
 
-// DialogLabelB1254540cbf4d46e says "You do not have write access to this repository. Check with an administrator, or create a fork to continue."
+// DialogLabelB1254540cbf4d46e says "You do not have write access to this repository; check with an administrator, or create a fork to continue"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB1254540cbf4d46e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b1254540cbf4d46e", nil)
 }
 
-// DialogLabelCd5d6b99cede3a25 says "Choose the parent project to contribute upstream, or your own fork for your own purposes. This determines the default…"
+// DialogLabelCd5d6b99cede3a25 says "Choose the parent project to contribute upstream, or your own fork for your own purposes; this determines the default…"
 // in the language the app shows.
 func DialogLabelCd5d6b99cede3a25() string { return In(i18n.Locale()).DialogLabelCd5d6b99cede3a25() }
 
-// DialogLabelCd5d6b99cede3a25 says "Choose the parent project to contribute upstream, or your own fork for your own purposes. This determines the default…"
+// DialogLabelCd5d6b99cede3a25 says "Choose the parent project to contribute upstream, or your own fork for your own purposes; this determines the default…"
 // in the language of msgs.
 func (msgs Messages) DialogLabelCd5d6b99cede3a25() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_cd5d6b99cede3a25", nil)
@@ -11550,11 +11550,11 @@ func (msgs Messages) DialogLabel0f24ab47bc5bc19a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0f24ab47bc5bc19a", nil)
 }
 
-// DialogLabel86f1279361e9371c says "Create branch based on…"
+// DialogLabel86f1279361e9371c says "Create branch based on"
 // in the language the app shows.
 func DialogLabel86f1279361e9371c() string { return In(i18n.Locale()).DialogLabel86f1279361e9371c() }
 
-// DialogLabel86f1279361e9371c says "Create branch based on…"
+// DialogLabel86f1279361e9371c says "Create branch based on"
 // in the language of msgs.
 func (msgs Messages) DialogLabel86f1279361e9371c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_86f1279361e9371c", nil)
@@ -11980,11 +11980,11 @@ func (msgs Messages) DialogLabel8db93d7c6ac66c0d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8db93d7c6ac66c0d", nil)
 }
 
-// DialogLabel26a99d7a1dfd2a44 says "Sign in to choose a repository, or use the URL tab to clone by address."
+// DialogLabel26a99d7a1dfd2a44 says "Sign in to choose a repository, or use the URL tab to clone by address"
 // in the language the app shows.
 func DialogLabel26a99d7a1dfd2a44() string { return In(i18n.Locale()).DialogLabel26a99d7a1dfd2a44() }
 
-// DialogLabel26a99d7a1dfd2a44 says "Sign in to choose a repository, or use the URL tab to clone by address."
+// DialogLabel26a99d7a1dfd2a44 says "Sign in to choose a repository, or use the URL tab to clone by address"
 // in the language of msgs.
 func (msgs Messages) DialogLabel26a99d7a1dfd2a44() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_26a99d7a1dfd2a44", nil)
@@ -12100,31 +12100,31 @@ func (msgs Messages) DialogLabel845d00f9b13180f6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_845d00f9b13180f6", nil)
 }
 
-// DialogLabel7c60a7e4153f716b says "Renaming this branch will not change its name on the remote."
+// DialogLabel7c60a7e4153f716b says "Renaming this branch will not change its name on the remote"
 // in the language the app shows.
 func DialogLabel7c60a7e4153f716b() string { return In(i18n.Locale()).DialogLabel7c60a7e4153f716b() }
 
-// DialogLabel7c60a7e4153f716b says "Renaming this branch will not change its name on the remote."
+// DialogLabel7c60a7e4153f716b says "Renaming this branch will not change its name on the remote"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7c60a7e4153f716b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7c60a7e4153f716b", nil)
 }
 
-// DialogLabelA40695d132b11129 says "A branch with this name already exists on the remote."
+// DialogLabelA40695d132b11129 says "A branch with this name already exists on the remote"
 // in the language the app shows.
 func DialogLabelA40695d132b11129() string { return In(i18n.Locale()).DialogLabelA40695d132b11129() }
 
-// DialogLabelA40695d132b11129 says "A branch with this name already exists on the remote."
+// DialogLabelA40695d132b11129 says "A branch with this name already exists on the remote"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA40695d132b11129() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a40695d132b11129", nil)
 }
 
-// DialogLabel12624c652cb929eb says "This will not affect the original repository name on GitHub."
+// DialogLabel12624c652cb929eb says "This will not affect the original repository name on GitHub"
 // in the language the app shows.
 func DialogLabel12624c652cb929eb() string { return In(i18n.Locale()).DialogLabel12624c652cb929eb() }
 
-// DialogLabel12624c652cb929eb says "This will not affect the original repository name on GitHub."
+// DialogLabel12624c652cb929eb says "This will not affect the original repository name on GitHub"
 // in the language of msgs.
 func (msgs Messages) DialogLabel12624c652cb929eb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_12624c652cb929eb", nil)
@@ -12140,41 +12140,41 @@ func (msgs Messages) DialogLabel7abf7a30876652d5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7abf7a30876652d5", nil)
 }
 
-// DialogLabel88171cd4e00667c1 says "Choose the default branch to start independent work, or the current branch to build on its work. Fork behavior settin…"
+// DialogLabel88171cd4e00667c1 says "Choose the default branch to start independent work, or the current branch to build on its work; fork behavior settin…"
 // in the language the app shows.
 func DialogLabel88171cd4e00667c1() string { return In(i18n.Locale()).DialogLabel88171cd4e00667c1() }
 
-// DialogLabel88171cd4e00667c1 says "Choose the default branch to start independent work, or the current branch to build on its work. Fork behavior settin…"
+// DialogLabel88171cd4e00667c1 says "Choose the default branch to start independent work, or the current branch to build on its work; fork behavior settin…"
 // in the language of msgs.
 func (msgs Messages) DialogLabel88171cd4e00667c1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_88171cd4e00667c1", nil)
 }
 
-// DialogLabel0e88f90c0d821b6d says "Your new branch will be based on the selected commit."
+// DialogLabel0e88f90c0d821b6d says "Your new branch will be based on the selected commit"
 // in the language the app shows.
 func DialogLabel0e88f90c0d821b6d() string { return In(i18n.Locale()).DialogLabel0e88f90c0d821b6d() }
 
-// DialogLabel0e88f90c0d821b6d says "Your new branch will be based on the selected commit."
+// DialogLabel0e88f90c0d821b6d says "Your new branch will be based on the selected commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0e88f90c0d821b6d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0e88f90c0d821b6d", nil)
 }
 
-// DialogLabelF9277c2b7e497a9f says "Your current branch has no commits. Creating a new branch will rename the current branch."
+// DialogLabelF9277c2b7e497a9f says "Your current branch has no commits; creating a new branch will rename the current branch"
 // in the language the app shows.
 func DialogLabelF9277c2b7e497a9f() string { return In(i18n.Locale()).DialogLabelF9277c2b7e497a9f() }
 
-// DialogLabelF9277c2b7e497a9f says "Your current branch has no commits. Creating a new branch will rename the current branch."
+// DialogLabelF9277c2b7e497a9f says "Your current branch has no commits; creating a new branch will rename the current branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF9277c2b7e497a9f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f9277c2b7e497a9f", nil)
 }
 
-// DialogLabelF950ad2704354e1e says "HEAD is detached. Your new branch will be based on the currently checked out commit."
+// DialogLabelF950ad2704354e1e says "HEAD is detached; your new branch will be based on the currently checked out commit"
 // in the language the app shows.
 func DialogLabelF950ad2704354e1e() string { return In(i18n.Locale()).DialogLabelF950ad2704354e1e() }
 
-// DialogLabelF950ad2704354e1e says "HEAD is detached. Your new branch will be based on the currently checked out commit."
+// DialogLabelF950ad2704354e1e says "HEAD is detached; your new branch will be based on the currently checked out commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF950ad2704354e1e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f950ad2704354e1e", nil)
@@ -12190,31 +12190,31 @@ func (msgs Messages) DialogLabelEd780da29821df4c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ed780da29821df4c", nil)
 }
 
-// DialogLabel855cb04e13d55bdb says "A README.md already exists here. Initializing with a README will overwrite it."
+// DialogLabel855cb04e13d55bdb says "A README.md already exists here; initializing with a README will overwrite it"
 // in the language the app shows.
 func DialogLabel855cb04e13d55bdb() string { return In(i18n.Locale()).DialogLabel855cb04e13d55bdb() }
 
-// DialogLabel855cb04e13d55bdb says "A README.md already exists here. Initializing with a README will overwrite it."
+// DialogLabel855cb04e13d55bdb says "A README.md already exists here; initializing with a README will overwrite it"
 // in the language of msgs.
 func (msgs Messages) DialogLabel855cb04e13d55bdb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_855cb04e13d55bdb", nil)
 }
 
-// DialogLabel02df9f9c5d553a12 says "This directory is a subfolder of another Git repository. Consider using a submodule."
+// DialogLabel02df9f9c5d553a12 says "This directory is a subfolder of another Git repository; consider using a submodule"
 // in the language the app shows.
 func DialogLabel02df9f9c5d553a12() string { return In(i18n.Locale()).DialogLabel02df9f9c5d553a12() }
 
-// DialogLabel02df9f9c5d553a12 says "This directory is a subfolder of another Git repository. Consider using a submodule."
+// DialogLabel02df9f9c5d553a12 says "This directory is a subfolder of another Git repository; consider using a submodule"
 // in the language of msgs.
 func (msgs Messages) DialogLabel02df9f9c5d553a12() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_02df9f9c5d553a12", nil)
 }
 
-// DialogLabelD2a28f8017a99d4f says "Choose…"
+// DialogLabelD2a28f8017a99d4f says "Choose"
 // in the language the app shows.
 func DialogLabelD2a28f8017a99d4f() string { return In(i18n.Locale()).DialogLabelD2a28f8017a99d4f() }
 
-// DialogLabelD2a28f8017a99d4f says "Choose…"
+// DialogLabelD2a28f8017a99d4f says "Choose"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD2a28f8017a99d4f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d2a28f8017a99d4f", nil)
@@ -12240,281 +12240,281 @@ func (msgs Messages) DialogLabel463b0625b0dd18b1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_463b0625b0dd18b1", nil)
 }
 
-// DialogLabel279d2a7d54176650 says "A branch with this name already exists."
+// DialogLabel279d2a7d54176650 says "A branch with this name already exists"
 // in the language the app shows.
 func DialogLabel279d2a7d54176650() string { return In(i18n.Locale()).DialogLabel279d2a7d54176650() }
 
-// DialogLabel279d2a7d54176650 says "A branch with this name already exists."
+// DialogLabel279d2a7d54176650 says "A branch with this name already exists"
 // in the language of msgs.
 func (msgs Messages) DialogLabel279d2a7d54176650() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_279d2a7d54176650", nil)
 }
 
-// DialogLabelE9b14a4ee609e451 says "Enter a name."
+// DialogLabelE9b14a4ee609e451 says "Enter a name"
 // in the language the app shows.
 func DialogLabelE9b14a4ee609e451() string { return In(i18n.Locale()).DialogLabelE9b14a4ee609e451() }
 
-// DialogLabelE9b14a4ee609e451 says "Enter a name."
+// DialogLabelE9b14a4ee609e451 says "Enter a name"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE9b14a4ee609e451() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e9b14a4ee609e451", nil)
 }
 
-// DialogLabel0bd839b162041fc1 says "Enter a local path."
+// DialogLabel0bd839b162041fc1 says "Enter a local path"
 // in the language the app shows.
 func DialogLabel0bd839b162041fc1() string { return In(i18n.Locale()).DialogLabel0bd839b162041fc1() }
 
-// DialogLabel0bd839b162041fc1 says "Enter a local path."
+// DialogLabel0bd839b162041fc1 says "Enter a local path"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0bd839b162041fc1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0bd839b162041fc1", nil)
 }
 
-// DialogLabel94b880ff1502e4ab says "This repository does not need a safe-directory exception."
+// DialogLabel94b880ff1502e4ab says "This repository does not need a safe-directory exception"
 // in the language the app shows.
 func DialogLabel94b880ff1502e4ab() string { return In(i18n.Locale()).DialogLabel94b880ff1502e4ab() }
 
-// DialogLabel94b880ff1502e4ab says "This repository does not need a safe-directory exception."
+// DialogLabel94b880ff1502e4ab says "This repository does not need a safe-directory exception"
 // in the language of msgs.
 func (msgs Messages) DialogLabel94b880ff1502e4ab() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_94b880ff1502e4ab", nil)
 }
 
-// DialogLabel877ded5ff0f90e8e says "This directory does not appear to be a Git repository."
+// DialogLabel877ded5ff0f90e8e says "This directory does not appear to be a Git repository"
 // in the language the app shows.
 func DialogLabel877ded5ff0f90e8e() string { return In(i18n.Locale()).DialogLabel877ded5ff0f90e8e() }
 
-// DialogLabel877ded5ff0f90e8e says "This directory does not appear to be a Git repository."
+// DialogLabel877ded5ff0f90e8e says "This directory does not appear to be a Git repository"
 // in the language of msgs.
 func (msgs Messages) DialogLabel877ded5ff0f90e8e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_877ded5ff0f90e8e", nil)
 }
 
-// DialogLabel20029f7c96b6ae3b says "Bare repositories are not currently supported."
+// DialogLabel20029f7c96b6ae3b says "Bare repositories are not currently supported"
 // in the language the app shows.
 func DialogLabel20029f7c96b6ae3b() string { return In(i18n.Locale()).DialogLabel20029f7c96b6ae3b() }
 
-// DialogLabel20029f7c96b6ae3b says "Bare repositories are not currently supported."
+// DialogLabel20029f7c96b6ae3b says "Bare repositories are not currently supported"
 // in the language of msgs.
 func (msgs Messages) DialogLabel20029f7c96b6ae3b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_20029f7c96b6ae3b", nil)
 }
 
-// DialogLabel5c50f1cc32ff8da3 says "Another user owns this repository. Explicitly trust its owner before adding an exception."
+// DialogLabel5c50f1cc32ff8da3 says "Another user owns this repository; explicitly trust its owner before adding an exception"
 // in the language the app shows.
 func DialogLabel5c50f1cc32ff8da3() string { return In(i18n.Locale()).DialogLabel5c50f1cc32ff8da3() }
 
-// DialogLabel5c50f1cc32ff8da3 says "Another user owns this repository. Explicitly trust its owner before adding an exception."
+// DialogLabel5c50f1cc32ff8da3 says "Another user owns this repository; explicitly trust its owner before adding an exception"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5c50f1cc32ff8da3() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5c50f1cc32ff8da3", nil)
 }
 
-// DialogLabelE87c8068e3004ede says "Enter a repository name and local path."
+// DialogLabelE87c8068e3004ede says "Enter a repository name and local path"
 // in the language the app shows.
 func DialogLabelE87c8068e3004ede() string { return In(i18n.Locale()).DialogLabelE87c8068e3004ede() }
 
-// DialogLabelE87c8068e3004ede says "Enter a repository name and local path."
+// DialogLabelE87c8068e3004ede says "Enter a repository name and local path"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE87c8068e3004ede() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e87c8068e3004ede", nil)
 }
 
-// DialogLabelDea18a8d68be5184 says "This gitignore option is unavailable. Reload the options and select again."
+// DialogLabelDea18a8d68be5184 says "This gitignore option is unavailable; reload the options and select again"
 // in the language the app shows.
 func DialogLabelDea18a8d68be5184() string { return In(i18n.Locale()).DialogLabelDea18a8d68be5184() }
 
-// DialogLabelDea18a8d68be5184 says "This gitignore option is unavailable. Reload the options and select again."
+// DialogLabelDea18a8d68be5184 says "This gitignore option is unavailable; reload the options and select again"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDea18a8d68be5184() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dea18a8d68be5184", nil)
 }
 
-// DialogLabel5b39e58de029bab6 says "This license option is unavailable. Reload the options and select again."
+// DialogLabel5b39e58de029bab6 says "This license option is unavailable; reload the options and select again"
 // in the language the app shows.
 func DialogLabel5b39e58de029bab6() string { return In(i18n.Locale()).DialogLabel5b39e58de029bab6() }
 
-// DialogLabel5b39e58de029bab6 says "This license option is unavailable. Reload the options and select again."
+// DialogLabel5b39e58de029bab6 says "This license option is unavailable; reload the options and select again"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5b39e58de029bab6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5b39e58de029bab6", nil)
 }
 
-// DialogLabelAadc6a52147aa159 says "Finish or cancel the assisted commit run before using this directory."
+// DialogLabelAadc6a52147aa159 says "Finish or cancel the assisted commit run before using this directory"
 // in the language the app shows.
 func DialogLabelAadc6a52147aa159() string { return In(i18n.Locale()).DialogLabelAadc6a52147aa159() }
 
-// DialogLabelAadc6a52147aa159 says "Finish or cancel the assisted commit run before using this directory."
+// DialogLabelAadc6a52147aa159 says "Finish or cancel the assisted commit run before using this directory"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAadc6a52147aa159() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_aadc6a52147aa159", nil)
 }
 
-// DialogLabelE854e7e9bac7b23d says "This directory already contains a Git repository. Add it instead."
+// DialogLabelE854e7e9bac7b23d says "This directory already contains a Git repository; add it instead"
 // in the language the app shows.
 func DialogLabelE854e7e9bac7b23d() string { return In(i18n.Locale()).DialogLabelE854e7e9bac7b23d() }
 
-// DialogLabelE854e7e9bac7b23d says "This directory already contains a Git repository. Add it instead."
+// DialogLabelE854e7e9bac7b23d says "This directory already contains a Git repository; add it instead"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE854e7e9bac7b23d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e854e7e9bac7b23d", nil)
 }
 
-// DialogLabel73036b8339e799ff says "The directory could not be created. Check its path and permissions."
+// DialogLabel73036b8339e799ff says "The directory could not be created; check its path and permissions"
 // in the language the app shows.
 func DialogLabel73036b8339e799ff() string { return In(i18n.Locale()).DialogLabel73036b8339e799ff() }
 
-// DialogLabel73036b8339e799ff says "The directory could not be created. Check its path and permissions."
+// DialogLabel73036b8339e799ff says "The directory could not be created; check its path and permissions"
 // in the language of msgs.
 func (msgs Messages) DialogLabel73036b8339e799ff() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_73036b8339e799ff", nil)
 }
 
-// DialogLabelEcff288ac785bf5b says "Select a signed-in account."
+// DialogLabelEcff288ac785bf5b says "Select a signed-in account"
 // in the language the app shows.
 func DialogLabelEcff288ac785bf5b() string { return In(i18n.Locale()).DialogLabelEcff288ac785bf5b() }
 
-// DialogLabelEcff288ac785bf5b says "Select a signed-in account."
+// DialogLabelEcff288ac785bf5b says "Select a signed-in account"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEcff288ac785bf5b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ecff288ac785bf5b", nil)
 }
 
-// DialogLabel516358a6082f9015 says "Select a repository for the current signed-in account."
+// DialogLabel516358a6082f9015 says "Select a repository for the current signed-in account"
 // in the language the app shows.
 func DialogLabel516358a6082f9015() string { return In(i18n.Locale()).DialogLabel516358a6082f9015() }
 
-// DialogLabel516358a6082f9015 says "Select a repository for the current signed-in account."
+// DialogLabel516358a6082f9015 says "Select a repository for the current signed-in account"
 // in the language of msgs.
 func (msgs Messages) DialogLabel516358a6082f9015() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_516358a6082f9015", nil)
 }
 
-// DialogLabelF131d8aa13699d5d says "Enter a repository URL and local path."
+// DialogLabelF131d8aa13699d5d says "Enter a repository URL and local path"
 // in the language the app shows.
 func DialogLabelF131d8aa13699d5d() string { return In(i18n.Locale()).DialogLabelF131d8aa13699d5d() }
 
-// DialogLabelF131d8aa13699d5d says "Enter a repository URL and local path."
+// DialogLabelF131d8aa13699d5d says "Enter a repository URL and local path"
 // in the language of msgs.
 func (msgs Messages) DialogLabelF131d8aa13699d5d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_f131d8aa13699d5d", nil)
 }
 
-// DialogLabel202908727340f757 says "Repository not found. Check your account, connection and URL."
+// DialogLabel202908727340f757 says "Repository not found; check your account, connection and URL"
 // in the language the app shows.
 func DialogLabel202908727340f757() string { return In(i18n.Locale()).DialogLabel202908727340f757() }
 
-// DialogLabel202908727340f757 says "Repository not found. Check your account, connection and URL."
+// DialogLabel202908727340f757 says "Repository not found; check your account, connection and URL"
 // in the language of msgs.
 func (msgs Messages) DialogLabel202908727340f757() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_202908727340f757", nil)
 }
 
-// DialogLabel319346de86874dfa says "The organization is no longer available for this account. Reload and select again."
+// DialogLabel319346de86874dfa says "The organization is no longer available for this account; reload and select again"
 // in the language the app shows.
 func DialogLabel319346de86874dfa() string { return In(i18n.Locale()).DialogLabel319346de86874dfa() }
 
-// DialogLabel319346de86874dfa says "The organization is no longer available for this account. Reload and select again."
+// DialogLabel319346de86874dfa says "The organization is no longer available for this account; reload and select again"
 // in the language of msgs.
 func (msgs Messages) DialogLabel319346de86874dfa() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_319346de86874dfa", nil)
 }
 
-// DialogLabel381c8dd2442e112a says "Tag names cannot exceed 245 characters."
+// DialogLabel381c8dd2442e112a says "Tag names cannot exceed 245 characters"
 // in the language the app shows.
 func DialogLabel381c8dd2442e112a() string { return In(i18n.Locale()).DialogLabel381c8dd2442e112a() }
 
-// DialogLabel381c8dd2442e112a says "Tag names cannot exceed 245 characters."
+// DialogLabel381c8dd2442e112a says "Tag names cannot exceed 245 characters"
 // in the language of msgs.
 func (msgs Messages) DialogLabel381c8dd2442e112a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_381c8dd2442e112a", nil)
 }
 
-// DialogLabel8011b71900d6b481 says "A tag with this name already exists."
+// DialogLabel8011b71900d6b481 says "A tag with this name already exists"
 // in the language the app shows.
 func DialogLabel8011b71900d6b481() string { return In(i18n.Locale()).DialogLabel8011b71900d6b481() }
 
-// DialogLabel8011b71900d6b481 says "A tag with this name already exists."
+// DialogLabel8011b71900d6b481 says "A tag with this name already exists"
 // in the language of msgs.
 func (msgs Messages) DialogLabel8011b71900d6b481() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_8011b71900d6b481", nil)
 }
 
-// DialogLabel1469ee34b4c12b5c says "Enter an alias."
+// DialogLabel1469ee34b4c12b5c says "Enter an alias"
 // in the language the app shows.
 func DialogLabel1469ee34b4c12b5c() string { return In(i18n.Locale()).DialogLabel1469ee34b4c12b5c() }
 
-// DialogLabel1469ee34b4c12b5c says "Enter an alias."
+// DialogLabel1469ee34b4c12b5c says "Enter an alias"
 // in the language of msgs.
 func (msgs Messages) DialogLabel1469ee34b4c12b5c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1469ee34b4c12b5c", nil)
 }
 
-// DialogLabelAd908ec1d5565f73 says "Enter a worktree name, path and branch."
+// DialogLabelAd908ec1d5565f73 says "Enter a worktree name, path and branch"
 // in the language the app shows.
 func DialogLabelAd908ec1d5565f73() string { return In(i18n.Locale()).DialogLabelAd908ec1d5565f73() }
 
-// DialogLabelAd908ec1d5565f73 says "Enter a worktree name, path and branch."
+// DialogLabelAd908ec1d5565f73 says "Enter a worktree name, path and branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAd908ec1d5565f73() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ad908ec1d5565f73", nil)
 }
 
-// DialogLabel92244dfe7fc707d3 says "Choose a different worktree name."
+// DialogLabel92244dfe7fc707d3 says "Choose a different worktree name"
 // in the language the app shows.
 func DialogLabel92244dfe7fc707d3() string { return In(i18n.Locale()).DialogLabel92244dfe7fc707d3() }
 
-// DialogLabel92244dfe7fc707d3 says "Choose a different worktree name."
+// DialogLabel92244dfe7fc707d3 says "Choose a different worktree name"
 // in the language of msgs.
 func (msgs Messages) DialogLabel92244dfe7fc707d3() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_92244dfe7fc707d3", nil)
 }
 
-// DialogLabel9fc8dd99b7b4f64d says "The selected clone repository is no longer available. Refresh and select again."
+// DialogLabel9fc8dd99b7b4f64d says "The selected clone repository is no longer available; refresh and select again"
 // in the language the app shows.
 func DialogLabel9fc8dd99b7b4f64d() string { return In(i18n.Locale()).DialogLabel9fc8dd99b7b4f64d() }
 
-// DialogLabel9fc8dd99b7b4f64d says "The selected clone repository is no longer available. Refresh and select again."
+// DialogLabel9fc8dd99b7b4f64d says "The selected clone repository is no longer available; refresh and select again"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9fc8dd99b7b4f64d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9fc8dd99b7b4f64d", nil)
 }
 
-// DialogLabelAa8ae0271f0b7b0a says "Unable to read the path on disk. Check the path and try again."
+// DialogLabelAa8ae0271f0b7b0a says "Unable to read the path on disk; check the path and try again"
 // in the language the app shows.
 func DialogLabelAa8ae0271f0b7b0a() string { return In(i18n.Locale()).DialogLabelAa8ae0271f0b7b0a() }
 
-// DialogLabelAa8ae0271f0b7b0a says "Unable to read the path on disk. Check the path and try again."
+// DialogLabelAa8ae0271f0b7b0a says "Unable to read the path on disk; check the path and try again"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAa8ae0271f0b7b0a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_aa8ae0271f0b7b0a", nil)
 }
 
-// DialogLabel7d20c94a947472f6 says "The local path cannot end in .app on macOS. Choose a different folder name."
+// DialogLabel7d20c94a947472f6 says "The local path cannot end in .app on macOS; choose a different folder name"
 // in the language the app shows.
 func DialogLabel7d20c94a947472f6() string { return In(i18n.Locale()).DialogLabel7d20c94a947472f6() }
 
-// DialogLabel7d20c94a947472f6 says "The local path cannot end in .app on macOS. Choose a different folder name."
+// DialogLabel7d20c94a947472f6 says "The local path cannot end in .app on macOS; choose a different folder name"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7d20c94a947472f6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7d20c94a947472f6", nil)
 }
 
-// DialogLabel9432de0c3c5eefe6 says "This folder contains files. Git can only clone into an empty folder."
+// DialogLabel9432de0c3c5eefe6 says "This folder contains files; Git can only clone into an empty folder"
 // in the language the app shows.
 func DialogLabel9432de0c3c5eefe6() string { return In(i18n.Locale()).DialogLabel9432de0c3c5eefe6() }
 
-// DialogLabel9432de0c3c5eefe6 says "This folder contains files. Git can only clone into an empty folder."
+// DialogLabel9432de0c3c5eefe6 says "This folder contains files; Git can only clone into an empty folder"
 // in the language of msgs.
 func (msgs Messages) DialogLabel9432de0c3c5eefe6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_9432de0c3c5eefe6", nil)
 }
 
-// DialogLabelC2c7515a90120be5 says "A file with this name already exists. Git can only clone into a folder."
+// DialogLabelC2c7515a90120be5 says "A file with this name already exists; Git can only clone into a folder"
 // in the language the app shows.
 func DialogLabelC2c7515a90120be5() string { return In(i18n.Locale()).DialogLabelC2c7515a90120be5() }
 
-// DialogLabelC2c7515a90120be5 says "A file with this name already exists. Git can only clone into a folder."
+// DialogLabelC2c7515a90120be5 says "A file with this name already exists; Git can only clone into a folder"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC2c7515a90120be5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c2c7515a90120be5", nil)
@@ -12620,21 +12620,21 @@ func (msgs Messages) DialogLabelEf0a158691a0f87e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ef0a158691a0f87e", nil)
 }
 
-// DialogLabelDf67110e5b3da1a7 says "System notification permission is denied. Enable it in Notification Settings."
+// DialogLabelDf67110e5b3da1a7 says "System notification permission is denied; enable it in Notification Settings"
 // in the language the app shows.
 func DialogLabelDf67110e5b3da1a7() string { return In(i18n.Locale()).DialogLabelDf67110e5b3da1a7() }
 
-// DialogLabelDf67110e5b3da1a7 says "System notification permission is denied. Enable it in Notification Settings."
+// DialogLabelDf67110e5b3da1a7 says "System notification permission is denied; enable it in Notification Settings"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDf67110e5b3da1a7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_df67110e5b3da1a7", nil)
 }
 
-// DialogLabel0579717e8fd1055b says "Check that system notifications are enabled for Gitowl."
+// DialogLabel0579717e8fd1055b says "Check that system notifications are enabled for Gitowl"
 // in the language the app shows.
 func DialogLabel0579717e8fd1055b() string { return In(i18n.Locale()).DialogLabel0579717e8fd1055b() }
 
-// DialogLabel0579717e8fd1055b says "Check that system notifications are enabled for Gitowl."
+// DialogLabel0579717e8fd1055b says "Check that system notifications are enabled for Gitowl"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0579717e8fd1055b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0579717e8fd1055b", nil)
@@ -12730,11 +12730,11 @@ func (msgs Messages) DialogLabelDe962a8fdc8cf282() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_de962a8fdc8cf282", nil)
 }
 
-// DialogLabelB8973a0ad5d20b03 says "Delete custom provider?"
+// DialogLabelB8973a0ad5d20b03 says "Delete custom provider"
 // in the language the app shows.
 func DialogLabelB8973a0ad5d20b03() string { return In(i18n.Locale()).DialogLabelB8973a0ad5d20b03() }
 
-// DialogLabelB8973a0ad5d20b03 says "Delete custom provider?"
+// DialogLabelB8973a0ad5d20b03 says "Delete custom provider"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB8973a0ad5d20b03() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b8973a0ad5d20b03", nil)
@@ -13520,11 +13520,11 @@ func (msgs Messages) DialogLabelE92516f7013365e5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e92516f7013365e5", nil)
 }
 
-// DialogLabelD180e1f3a89681e7 says "Saving or loading…"
+// DialogLabelD180e1f3a89681e7 says "Saving or loading"
 // in the language the app shows.
 func DialogLabelD180e1f3a89681e7() string { return In(i18n.Locale()).DialogLabelD180e1f3a89681e7() }
 
-// DialogLabelD180e1f3a89681e7 says "Saving or loading…"
+// DialogLabelD180e1f3a89681e7 says "Saving or loading"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD180e1f3a89681e7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d180e1f3a89681e7", nil)
@@ -13790,11 +13790,11 @@ func (msgs Messages) DialogLabel5a912a1afd46448c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5a912a1afd46448c", nil)
 }
 
-// DialogLabelD245f309469d07eb says "Delete provider…"
+// DialogLabelD245f309469d07eb says "Delete provider"
 // in the language the app shows.
 func DialogLabelD245f309469d07eb() string { return In(i18n.Locale()).DialogLabelD245f309469d07eb() }
 
-// DialogLabelD245f309469d07eb says "Delete provider…"
+// DialogLabelD245f309469d07eb says "Delete provider"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD245f309469d07eb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d245f309469d07eb", nil)
@@ -14220,231 +14220,231 @@ func (msgs Messages) DialogLabelB42a809226787040() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b42a809226787040", nil)
 }
 
-// DialogLabelDbfb8c2e7dcee5b7 says "The Git author name contains invalid characters."
+// DialogLabelDbfb8c2e7dcee5b7 says "The Git author name contains invalid characters"
 // in the language the app shows.
 func DialogLabelDbfb8c2e7dcee5b7() string { return In(i18n.Locale()).DialogLabelDbfb8c2e7dcee5b7() }
 
-// DialogLabelDbfb8c2e7dcee5b7 says "The Git author name contains invalid characters."
+// DialogLabelDbfb8c2e7dcee5b7 says "The Git author name contains invalid characters"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDbfb8c2e7dcee5b7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dbfb8c2e7dcee5b7", nil)
 }
 
-// DialogLabel1cf87e2b915cf415 says "Choose the Copilot application or executable."
+// DialogLabel1cf87e2b915cf415 says "Choose the Copilot application or executable"
 // in the language the app shows.
 func DialogLabel1cf87e2b915cf415() string { return In(i18n.Locale()).DialogLabel1cf87e2b915cf415() }
 
-// DialogLabel1cf87e2b915cf415 says "Choose the Copilot application or executable."
+// DialogLabel1cf87e2b915cf415 says "Choose the Copilot application or executable"
 // in the language of msgs.
 func (msgs Messages) DialogLabel1cf87e2b915cf415() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1cf87e2b915cf415", nil)
 }
 
-// DialogLabelBd9192b69805f4c0 says "Some repository settings could not be saved. Review the fields and retry."
+// DialogLabelBd9192b69805f4c0 says "Some repository settings could not be saved; review the fields and retry"
 // in the language the app shows.
 func DialogLabelBd9192b69805f4c0() string { return In(i18n.Locale()).DialogLabelBd9192b69805f4c0() }
 
-// DialogLabelBd9192b69805f4c0 says "Some repository settings could not be saved. Review the fields and retry."
+// DialogLabelBd9192b69805f4c0 says "Some repository settings could not be saved; review the fields and retry"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBd9192b69805f4c0() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bd9192b69805f4c0", nil)
 }
 
-// DialogLabel13f18a5cd2e515f5 says "The settings operation failed. Review the fields and retry."
+// DialogLabel13f18a5cd2e515f5 says "The settings operation failed; review the fields and retry"
 // in the language the app shows.
 func DialogLabel13f18a5cd2e515f5() string { return In(i18n.Locale()).DialogLabel13f18a5cd2e515f5() }
 
-// DialogLabel13f18a5cd2e515f5 says "The settings operation failed. Review the fields and retry."
+// DialogLabel13f18a5cd2e515f5 says "The settings operation failed; review the fields and retry"
 // in the language of msgs.
 func (msgs Messages) DialogLabel13f18a5cd2e515f5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_13f18a5cd2e515f5", nil)
 }
 
-// DialogLabel705b875bcf1784c7 says "The provider configuration is invalid."
+// DialogLabel705b875bcf1784c7 says "The provider configuration is invalid"
 // in the language the app shows.
 func DialogLabel705b875bcf1784c7() string { return In(i18n.Locale()).DialogLabel705b875bcf1784c7() }
 
-// DialogLabel705b875bcf1784c7 says "The provider configuration is invalid."
+// DialogLabel705b875bcf1784c7 says "The provider configuration is invalid"
 // in the language of msgs.
 func (msgs Messages) DialogLabel705b875bcf1784c7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_705b875bcf1784c7", nil)
 }
 
-// DialogLabelAfd1dde4dac2b86b says "This protocol does not support this authentication mode."
+// DialogLabelAfd1dde4dac2b86b says "This protocol does not support this authentication mode"
 // in the language the app shows.
 func DialogLabelAfd1dde4dac2b86b() string { return In(i18n.Locale()).DialogLabelAfd1dde4dac2b86b() }
 
-// DialogLabelAfd1dde4dac2b86b says "This protocol does not support this authentication mode."
+// DialogLabelAfd1dde4dac2b86b says "This protocol does not support this authentication mode"
 // in the language of msgs.
 func (msgs Messages) DialogLabelAfd1dde4dac2b86b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_afd1dde4dac2b86b", nil)
 }
 
-// DialogLabel274a58e84ffab9c0 says "Enter a credential for this provider, authentication mode and origin."
+// DialogLabel274a58e84ffab9c0 says "Enter a credential for this provider, authentication mode and origin"
 // in the language the app shows.
 func DialogLabel274a58e84ffab9c0() string { return In(i18n.Locale()).DialogLabel274a58e84ffab9c0() }
 
-// DialogLabel274a58e84ffab9c0 says "Enter a credential for this provider, authentication mode and origin."
+// DialogLabel274a58e84ffab9c0 says "Enter a credential for this provider, authentication mode and origin"
 // in the language of msgs.
 func (msgs Messages) DialogLabel274a58e84ffab9c0() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_274a58e84ffab9c0", nil)
 }
 
-// DialogLabel26275a54760bec43 says "The provider no longer exists."
+// DialogLabel26275a54760bec43 says "The provider no longer exists"
 // in the language the app shows.
 func DialogLabel26275a54760bec43() string { return In(i18n.Locale()).DialogLabel26275a54760bec43() }
 
-// DialogLabel26275a54760bec43 says "The provider no longer exists."
+// DialogLabel26275a54760bec43 says "The provider no longer exists"
 // in the language of msgs.
 func (msgs Messages) DialogLabel26275a54760bec43() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_26275a54760bec43", nil)
 }
 
-// DialogLabel13f87e7abce4a3a6 says "The model no longer exists."
+// DialogLabel13f87e7abce4a3a6 says "The model no longer exists"
 // in the language the app shows.
 func DialogLabel13f87e7abce4a3a6() string { return In(i18n.Locale()).DialogLabel13f87e7abce4a3a6() }
 
-// DialogLabel13f87e7abce4a3a6 says "The model no longer exists."
+// DialogLabel13f87e7abce4a3a6 says "The model no longer exists"
 // in the language of msgs.
 func (msgs Messages) DialogLabel13f87e7abce4a3a6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_13f87e7abce4a3a6", nil)
 }
 
-// DialogLabel920061232197d258 says "Select an explicitly enabled, available model."
+// DialogLabel920061232197d258 says "Select an explicitly enabled, available model"
 // in the language the app shows.
 func DialogLabel920061232197d258() string { return In(i18n.Locale()).DialogLabel920061232197d258() }
 
-// DialogLabel920061232197d258 says "Select an explicitly enabled, available model."
+// DialogLabel920061232197d258 says "Select an explicitly enabled, available model"
 // in the language of msgs.
 func (msgs Messages) DialogLabel920061232197d258() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_920061232197d258", nil)
 }
 
-// DialogLabel08b2ab9b1b1140fe says "The saved provider configuration is damaged or unsupported."
+// DialogLabel08b2ab9b1b1140fe says "The saved provider configuration is damaged or unsupported"
 // in the language the app shows.
 func DialogLabel08b2ab9b1b1140fe() string { return In(i18n.Locale()).DialogLabel08b2ab9b1b1140fe() }
 
-// DialogLabel08b2ab9b1b1140fe says "The saved provider configuration is damaged or unsupported."
+// DialogLabel08b2ab9b1b1140fe says "The saved provider configuration is damaged or unsupported"
 // in the language of msgs.
 func (msgs Messages) DialogLabel08b2ab9b1b1140fe() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_08b2ab9b1b1140fe", nil)
 }
 
-// DialogLabel982d4f65c71e47a1 says "Provider storage is unavailable. No configuration was saved."
+// DialogLabel982d4f65c71e47a1 says "Provider storage is unavailable; no configuration was saved"
 // in the language the app shows.
 func DialogLabel982d4f65c71e47a1() string { return In(i18n.Locale()).DialogLabel982d4f65c71e47a1() }
 
-// DialogLabel982d4f65c71e47a1 says "Provider storage is unavailable. No configuration was saved."
+// DialogLabel982d4f65c71e47a1 says "Provider storage is unavailable; no configuration was saved"
 // in the language of msgs.
 func (msgs Messages) DialogLabel982d4f65c71e47a1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_982d4f65c71e47a1", nil)
 }
 
-// DialogLabel223fb156392034e6 says "The OS credential store could not complete the operation."
+// DialogLabel223fb156392034e6 says "The OS credential store could not complete the operation"
 // in the language the app shows.
 func DialogLabel223fb156392034e6() string { return In(i18n.Locale()).DialogLabel223fb156392034e6() }
 
-// DialogLabel223fb156392034e6 says "The OS credential store could not complete the operation."
+// DialogLabel223fb156392034e6 says "The OS credential store could not complete the operation"
 // in the language of msgs.
 func (msgs Messages) DialogLabel223fb156392034e6() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_223fb156392034e6", nil)
 }
 
-// DialogLabelE863c7a9798a7815 says "Enter Azure deployment identifiers explicitly; inference catalogs are not deployment discovery."
+// DialogLabelE863c7a9798a7815 says "Enter Azure deployment identifiers explicitly; inference catalogs are not deployment discovery"
 // in the language the app shows.
 func DialogLabelE863c7a9798a7815() string { return In(i18n.Locale()).DialogLabelE863c7a9798a7815() }
 
-// DialogLabelE863c7a9798a7815 says "Enter Azure deployment identifiers explicitly; inference catalogs are not deployment discovery."
+// DialogLabelE863c7a9798a7815 says "Enter Azure deployment identifiers explicitly; inference catalogs are not deployment discovery"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE863c7a9798a7815() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e863c7a9798a7815", nil)
 }
 
-// DialogLabel37c87407a881265d says "The provider request failed."
+// DialogLabel37c87407a881265d says "The provider request failed"
 // in the language the app shows.
 func DialogLabel37c87407a881265d() string { return In(i18n.Locale()).DialogLabel37c87407a881265d() }
 
-// DialogLabel37c87407a881265d says "The provider request failed."
+// DialogLabel37c87407a881265d says "The provider request failed"
 // in the language of msgs.
 func (msgs Messages) DialogLabel37c87407a881265d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_37c87407a881265d", nil)
 }
 
-// DialogLabelA8621cf5ec7e3cad says "The provider request was cancelled."
+// DialogLabelA8621cf5ec7e3cad says "The provider request was cancelled"
 // in the language the app shows.
 func DialogLabelA8621cf5ec7e3cad() string { return In(i18n.Locale()).DialogLabelA8621cf5ec7e3cad() }
 
-// DialogLabelA8621cf5ec7e3cad says "The provider request was cancelled."
+// DialogLabelA8621cf5ec7e3cad says "The provider request was cancelled"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA8621cf5ec7e3cad() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a8621cf5ec7e3cad", nil)
 }
 
-// DialogLabel48e9a4f492200d12 says "The provider request timed out."
+// DialogLabel48e9a4f492200d12 says "The provider request timed out"
 // in the language the app shows.
 func DialogLabel48e9a4f492200d12() string { return In(i18n.Locale()).DialogLabel48e9a4f492200d12() }
 
-// DialogLabel48e9a4f492200d12 says "The provider request timed out."
+// DialogLabel48e9a4f492200d12 says "The provider request timed out"
 // in the language of msgs.
 func (msgs Messages) DialogLabel48e9a4f492200d12() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_48e9a4f492200d12", nil)
 }
 
-// DialogLabel5acd0a95fca5249a says "The provider did not return a complete text response."
+// DialogLabel5acd0a95fca5249a says "The provider did not return a complete text response"
 // in the language the app shows.
 func DialogLabel5acd0a95fca5249a() string { return In(i18n.Locale()).DialogLabel5acd0a95fca5249a() }
 
-// DialogLabel5acd0a95fca5249a says "The provider did not return a complete text response."
+// DialogLabel5acd0a95fca5249a says "The provider did not return a complete text response"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5acd0a95fca5249a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5acd0a95fca5249a", nil)
 }
 
-// DialogLabel51b54a9f9971f416 says "The provider stopped before completing the response."
+// DialogLabel51b54a9f9971f416 says "The provider stopped before completing the response"
 // in the language the app shows.
 func DialogLabel51b54a9f9971f416() string { return In(i18n.Locale()).DialogLabel51b54a9f9971f416() }
 
-// DialogLabel51b54a9f9971f416 says "The provider stopped before completing the response."
+// DialogLabel51b54a9f9971f416 says "The provider stopped before completing the response"
 // in the language of msgs.
 func (msgs Messages) DialogLabel51b54a9f9971f416() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_51b54a9f9971f416", nil)
 }
 
-// DialogLabel532296a6ce2c9305 says "The provider refused the request."
+// DialogLabel532296a6ce2c9305 says "The provider refused the request"
 // in the language the app shows.
 func DialogLabel532296a6ce2c9305() string { return In(i18n.Locale()).DialogLabel532296a6ce2c9305() }
 
-// DialogLabel532296a6ce2c9305 says "The provider refused the request."
+// DialogLabel532296a6ce2c9305 says "The provider refused the request"
 // in the language of msgs.
 func (msgs Messages) DialogLabel532296a6ce2c9305() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_532296a6ce2c9305", nil)
 }
 
-// DialogLabel1e6aeb736ee753f9 says "The provider returned a tool call instead of text."
+// DialogLabel1e6aeb736ee753f9 says "The provider returned a tool call instead of text"
 // in the language the app shows.
 func DialogLabel1e6aeb736ee753f9() string { return In(i18n.Locale()).DialogLabel1e6aeb736ee753f9() }
 
-// DialogLabel1e6aeb736ee753f9 says "The provider returned a tool call instead of text."
+// DialogLabel1e6aeb736ee753f9 says "The provider returned a tool call instead of text"
 // in the language of msgs.
 func (msgs Messages) DialogLabel1e6aeb736ee753f9() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1e6aeb736ee753f9", nil)
 }
 
-// DialogLabelCbcc02803954a753 says "The generation settings or draft changed. Review and generate again."
+// DialogLabelCbcc02803954a753 says "The generation settings or draft changed; review and generate again"
 // in the language the app shows.
 func DialogLabelCbcc02803954a753() string { return In(i18n.Locale()).DialogLabelCbcc02803954a753() }
 
-// DialogLabelCbcc02803954a753 says "The generation settings or draft changed. Review and generate again."
+// DialogLabelCbcc02803954a753 says "The generation settings or draft changed; review and generate again"
 // in the language of msgs.
 func (msgs Messages) DialogLabelCbcc02803954a753() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_cbcc02803954a753", nil)
 }
 
-// DialogLabelEefcbbfe5eeff276 says "The SDK request targeted an unexpected origin."
+// DialogLabelEefcbbfe5eeff276 says "The SDK request targeted an unexpected origin"
 // in the language the app shows.
 func DialogLabelEefcbbfe5eeff276() string { return In(i18n.Locale()).DialogLabelEefcbbfe5eeff276() }
 
-// DialogLabelEefcbbfe5eeff276 says "The SDK request targeted an unexpected origin."
+// DialogLabelEefcbbfe5eeff276 says "The SDK request targeted an unexpected origin"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEefcbbfe5eeff276() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_eefcbbfe5eeff276", nil)
@@ -14620,11 +14620,11 @@ func (msgs Messages) DialogLabelA691f6a17e9e28b9() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a691f6a17e9e28b9", nil)
 }
 
-// DialogLabelCfeeaa4de639956f says "Remove project…"
+// DialogLabelCfeeaa4de639956f says "Remove project"
 // in the language the app shows.
 func DialogLabelCfeeaa4de639956f() string { return In(i18n.Locale()).DialogLabelCfeeaa4de639956f() }
 
-// DialogLabelCfeeaa4de639956f says "Remove project…"
+// DialogLabelCfeeaa4de639956f says "Remove project"
 // in the language of msgs.
 func (msgs Messages) DialogLabelCfeeaa4de639956f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_cfeeaa4de639956f", nil)
@@ -14710,11 +14710,11 @@ func (msgs Messages) DialogLabelD81a58633abff3bc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d81a58633abff3bc", nil)
 }
 
-// DialogLabel64134122338b7f3c says "Project settings…"
+// DialogLabel64134122338b7f3c says "Project settings"
 // in the language the app shows.
 func DialogLabel64134122338b7f3c() string { return In(i18n.Locale()).DialogLabel64134122338b7f3c() }
 
-// DialogLabel64134122338b7f3c says "Project settings…"
+// DialogLabel64134122338b7f3c says "Project settings"
 // in the language of msgs.
 func (msgs Messages) DialogLabel64134122338b7f3c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_64134122338b7f3c", nil)
@@ -14820,11 +14820,11 @@ func (msgs Messages) DialogLabel34a2f9b084e139b2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_34a2f9b084e139b2", nil)
 }
 
-// DialogLabel46be22478b92b7ef says "Abort operation…"
+// DialogLabel46be22478b92b7ef says "Abort operation"
 // in the language the app shows.
 func DialogLabel46be22478b92b7ef() string { return In(i18n.Locale()).DialogLabel46be22478b92b7ef() }
 
-// DialogLabel46be22478b92b7ef says "Abort operation…"
+// DialogLabel46be22478b92b7ef says "Abort operation"
 // in the language of msgs.
 func (msgs Messages) DialogLabel46be22478b92b7ef() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_46be22478b92b7ef", nil)
@@ -14950,11 +14950,11 @@ func (msgs Messages) DialogLabelD01d92e08adbd60e() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d01d92e08adbd60e", nil)
 }
 
-// DialogLabelC63db9091688490b says "Switching branch…"
+// DialogLabelC63db9091688490b says "Switching branch"
 // in the language the app shows.
 func DialogLabelC63db9091688490b() string { return In(i18n.Locale()).DialogLabelC63db9091688490b() }
 
-// DialogLabelC63db9091688490b says "Switching branch…"
+// DialogLabelC63db9091688490b says "Switching branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC63db9091688490b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c63db9091688490b", nil)
@@ -14990,21 +14990,21 @@ func (msgs Messages) DialogLabel1c65c6ac345829f3() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1c65c6ac345829f3", nil)
 }
 
-// DialogLabelFe2027dd07d3c365 says "New branch…"
+// DialogLabelFe2027dd07d3c365 says "New branch"
 // in the language the app shows.
 func DialogLabelFe2027dd07d3c365() string { return In(i18n.Locale()).DialogLabelFe2027dd07d3c365() }
 
-// DialogLabelFe2027dd07d3c365 says "New branch…"
+// DialogLabelFe2027dd07d3c365 says "New branch"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFe2027dd07d3c365() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fe2027dd07d3c365", nil)
 }
 
-// DialogLabelD0164c2eb95aa6d7 says "New worktree…"
+// DialogLabelD0164c2eb95aa6d7 says "New worktree"
 // in the language the app shows.
 func DialogLabelD0164c2eb95aa6d7() string { return In(i18n.Locale()).DialogLabelD0164c2eb95aa6d7() }
 
-// DialogLabelD0164c2eb95aa6d7 says "New worktree…"
+// DialogLabelD0164c2eb95aa6d7 says "New worktree"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD0164c2eb95aa6d7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d0164c2eb95aa6d7", nil)
@@ -15020,11 +15020,11 @@ func (msgs Messages) DialogLabel109d3e15bd28bdbf() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_109d3e15bd28bdbf", nil)
 }
 
-// DialogLabelE12d30bbb04392d5 says "Loading pull requests…"
+// DialogLabelE12d30bbb04392d5 says "Loading pull requests"
 // in the language the app shows.
 func DialogLabelE12d30bbb04392d5() string { return In(i18n.Locale()).DialogLabelE12d30bbb04392d5() }
 
-// DialogLabelE12d30bbb04392d5 says "Loading pull requests…"
+// DialogLabelE12d30bbb04392d5 says "Loading pull requests"
 // in the language of msgs.
 func (msgs Messages) DialogLabelE12d30bbb04392d5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e12d30bbb04392d5", nil)
@@ -15060,21 +15060,21 @@ func (msgs Messages) DialogLabelC8a75ce824dc026d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c8a75ce824dc026d", nil)
 }
 
-// DialogLabel27f43d0fea5fafcb says "Rename…"
+// DialogLabel27f43d0fea5fafcb says "Rename"
 // in the language the app shows.
 func DialogLabel27f43d0fea5fafcb() string { return In(i18n.Locale()).DialogLabel27f43d0fea5fafcb() }
 
-// DialogLabel27f43d0fea5fafcb says "Rename…"
+// DialogLabel27f43d0fea5fafcb says "Rename"
 // in the language of msgs.
 func (msgs Messages) DialogLabel27f43d0fea5fafcb() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_27f43d0fea5fafcb", nil)
 }
 
-// DialogLabel443a86703b680dff says "Delete…"
+// DialogLabel443a86703b680dff says "Delete"
 // in the language the app shows.
 func DialogLabel443a86703b680dff() string { return In(i18n.Locale()).DialogLabel443a86703b680dff() }
 
-// DialogLabel443a86703b680dff says "Delete…"
+// DialogLabel443a86703b680dff says "Delete"
 // in the language of msgs.
 func (msgs Messages) DialogLabel443a86703b680dff() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_443a86703b680dff", nil)
@@ -15110,11 +15110,11 @@ func (msgs Messages) DialogLabelA1eb75b4c850d955() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a1eb75b4c850d955", nil)
 }
 
-// DialogLabelBd1b5e753bd69a2c says "Checkout in new worktree…"
+// DialogLabelBd1b5e753bd69a2c says "Checkout in new worktree"
 // in the language the app shows.
 func DialogLabelBd1b5e753bd69a2c() string { return In(i18n.Locale()).DialogLabelBd1b5e753bd69a2c() }
 
-// DialogLabelBd1b5e753bd69a2c says "Checkout in new worktree…"
+// DialogLabelBd1b5e753bd69a2c says "Checkout in new worktree"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBd1b5e753bd69a2c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bd1b5e753bd69a2c", nil)
@@ -15150,11 +15150,11 @@ func (msgs Messages) DialogLabel3616fe226292ab23() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3616fe226292ab23", nil)
 }
 
-// DialogLabelB896b9eb38be8c43 says "Discard '{'0'}' selected changes…"
+// DialogLabelB896b9eb38be8c43 says "Discard '{'0'}' selected changes"
 // in the language the app shows.
 func DialogLabelB896b9eb38be8c43() string { return In(i18n.Locale()).DialogLabelB896b9eb38be8c43() }
 
-// DialogLabelB896b9eb38be8c43 says "Discard '{'0'}' selected changes…"
+// DialogLabelB896b9eb38be8c43 says "Discard '{'0'}' selected changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabelB896b9eb38be8c43() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b896b9eb38be8c43", nil)
@@ -15340,61 +15340,61 @@ func (msgs Messages) DialogLabel3b954e76b5c1e379() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3b954e76b5c1e379", nil)
 }
 
-// DialogLabelCe25c830309eafb7 says "Cherry-pick '{'0'}' commits…"
+// DialogLabelCe25c830309eafb7 says "Cherry-pick '{'0'}' commits"
 // in the language the app shows.
 func DialogLabelCe25c830309eafb7() string { return In(i18n.Locale()).DialogLabelCe25c830309eafb7() }
 
-// DialogLabelCe25c830309eafb7 says "Cherry-pick '{'0'}' commits…"
+// DialogLabelCe25c830309eafb7 says "Cherry-pick '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabelCe25c830309eafb7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ce25c830309eafb7", nil)
 }
 
-// DialogLabel7c101ab5fcad3cea says "Squash '{'0'}' commits…"
+// DialogLabel7c101ab5fcad3cea says "Squash '{'0'}' commits"
 // in the language the app shows.
 func DialogLabel7c101ab5fcad3cea() string { return In(i18n.Locale()).DialogLabel7c101ab5fcad3cea() }
 
-// DialogLabel7c101ab5fcad3cea says "Squash '{'0'}' commits…"
+// DialogLabel7c101ab5fcad3cea says "Squash '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7c101ab5fcad3cea() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7c101ab5fcad3cea", nil)
 }
 
-// DialogLabelDcd0e3813ca02ccc says "Reorder '{'0'}' commits…"
+// DialogLabelDcd0e3813ca02ccc says "Reorder '{'0'}' commits"
 // in the language the app shows.
 func DialogLabelDcd0e3813ca02ccc() string { return In(i18n.Locale()).DialogLabelDcd0e3813ca02ccc() }
 
-// DialogLabelDcd0e3813ca02ccc says "Reorder '{'0'}' commits…"
+// DialogLabelDcd0e3813ca02ccc says "Reorder '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabelDcd0e3813ca02ccc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_dcd0e3813ca02ccc", nil)
 }
 
-// DialogLabel91b62ad21e6aa40c says "Amend commit…"
+// DialogLabel91b62ad21e6aa40c says "Amend commit"
 // in the language the app shows.
 func DialogLabel91b62ad21e6aa40c() string { return In(i18n.Locale()).DialogLabel91b62ad21e6aa40c() }
 
-// DialogLabel91b62ad21e6aa40c says "Amend commit…"
+// DialogLabel91b62ad21e6aa40c says "Amend commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabel91b62ad21e6aa40c() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_91b62ad21e6aa40c", nil)
 }
 
-// DialogLabelCa8fb891655c2091 says "Undo commit…"
+// DialogLabelCa8fb891655c2091 says "Undo commit"
 // in the language the app shows.
 func DialogLabelCa8fb891655c2091() string { return In(i18n.Locale()).DialogLabelCa8fb891655c2091() }
 
-// DialogLabelCa8fb891655c2091 says "Undo commit…"
+// DialogLabelCa8fb891655c2091 says "Undo commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabelCa8fb891655c2091() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ca8fb891655c2091", nil)
 }
 
-// DialogLabelBb4523f29711d848 says "Reset to commit…"
+// DialogLabelBb4523f29711d848 says "Reset to commit"
 // in the language the app shows.
 func DialogLabelBb4523f29711d848() string { return In(i18n.Locale()).DialogLabelBb4523f29711d848() }
 
-// DialogLabelBb4523f29711d848 says "Reset to commit…"
+// DialogLabelBb4523f29711d848 says "Reset to commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBb4523f29711d848() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bb4523f29711d848", nil)
@@ -15440,21 +15440,21 @@ func (msgs Messages) DialogLabel27591b9f2658665d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_27591b9f2658665d", nil)
 }
 
-// DialogLabel0a20de066a8e97e7 says "Create tag…"
+// DialogLabel0a20de066a8e97e7 says "Create tag"
 // in the language the app shows.
 func DialogLabel0a20de066a8e97e7() string { return In(i18n.Locale()).DialogLabel0a20de066a8e97e7() }
 
-// DialogLabel0a20de066a8e97e7 says "Create tag…"
+// DialogLabel0a20de066a8e97e7 says "Create tag"
 // in the language of msgs.
 func (msgs Messages) DialogLabel0a20de066a8e97e7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_0a20de066a8e97e7", nil)
 }
 
-// DialogLabelA735f33228f54568 says "Delete tag…"
+// DialogLabelA735f33228f54568 says "Delete tag"
 // in the language the app shows.
 func DialogLabelA735f33228f54568() string { return In(i18n.Locale()).DialogLabelA735f33228f54568() }
 
-// DialogLabelA735f33228f54568 says "Delete tag…"
+// DialogLabelA735f33228f54568 says "Delete tag"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA735f33228f54568() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a735f33228f54568", nil)
@@ -15470,11 +15470,11 @@ func (msgs Messages) DialogLabel4d3f2c9c6dc14f84() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4d3f2c9c6dc14f84", nil)
 }
 
-// DialogLabel205a36c18ffa6cb2 says "Cherry-pick commit…"
+// DialogLabel205a36c18ffa6cb2 says "Cherry-pick commit"
 // in the language the app shows.
 func DialogLabel205a36c18ffa6cb2() string { return In(i18n.Locale()).DialogLabel205a36c18ffa6cb2() }
 
-// DialogLabel205a36c18ffa6cb2 says "Cherry-pick commit…"
+// DialogLabel205a36c18ffa6cb2 says "Cherry-pick commit"
 // in the language of msgs.
 func (msgs Messages) DialogLabel205a36c18ffa6cb2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_205a36c18ffa6cb2", nil)
@@ -15670,11 +15670,11 @@ func (msgs Messages) DialogLabelC7c5056adb173d7a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c7c5056adb173d7a", nil)
 }
 
-// DialogLabelFff4f1120c13beae says "Choose an insertion point, then confirm. Escape cancels reordering."
+// DialogLabelFff4f1120c13beae says "Choose an insertion point, then confirm; Escape cancels reordering"
 // in the language the app shows.
 func DialogLabelFff4f1120c13beae() string { return In(i18n.Locale()).DialogLabelFff4f1120c13beae() }
 
-// DialogLabelFff4f1120c13beae says "Choose an insertion point, then confirm. Escape cancels reordering."
+// DialogLabelFff4f1120c13beae says "Choose an insertion point, then confirm; Escape cancels reordering"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFff4f1120c13beae() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fff4f1120c13beae", nil)
@@ -15720,11 +15720,11 @@ func (msgs Messages) DialogLabel931c0e286a771d84() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_931c0e286a771d84", nil)
 }
 
-// DialogLabelFc13bd3ae7d2640d says "Select consecutive commits to view their combined diff. Non-consecutive selections can be cherry-picked, squashed or …"
+// DialogLabelFc13bd3ae7d2640d says "Select consecutive commits to view their combined diff; non-consecutive selections can be cherry-picked, squashed or …"
 // in the language the app shows.
 func DialogLabelFc13bd3ae7d2640d() string { return In(i18n.Locale()).DialogLabelFc13bd3ae7d2640d() }
 
-// DialogLabelFc13bd3ae7d2640d says "Select consecutive commits to view their combined diff. Non-consecutive selections can be cherry-picked, squashed or …"
+// DialogLabelFc13bd3ae7d2640d says "Select consecutive commits to view their combined diff; non-consecutive selections can be cherry-picked, squashed or …"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFc13bd3ae7d2640d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fc13bd3ae7d2640d", nil)
@@ -15760,21 +15760,21 @@ func (msgs Messages) DialogLabel4e5668a06eb4ba96() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4e5668a06eb4ba96", nil)
 }
 
-// DialogLabel75f4dd598640b0d1 says "Stash all changes…"
+// DialogLabel75f4dd598640b0d1 says "Stash all changes"
 // in the language the app shows.
 func DialogLabel75f4dd598640b0d1() string { return In(i18n.Locale()).DialogLabel75f4dd598640b0d1() }
 
-// DialogLabel75f4dd598640b0d1 says "Stash all changes…"
+// DialogLabel75f4dd598640b0d1 says "Stash all changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel75f4dd598640b0d1() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_75f4dd598640b0d1", nil)
 }
 
-// DialogLabel5763e20318f3e3a5 says "Discard all changes…"
+// DialogLabel5763e20318f3e3a5 says "Discard all changes"
 // in the language the app shows.
 func DialogLabel5763e20318f3e3a5() string { return In(i18n.Locale()).DialogLabel5763e20318f3e3a5() }
 
-// DialogLabel5763e20318f3e3a5 says "Discard all changes…"
+// DialogLabel5763e20318f3e3a5 says "Discard all changes"
 // in the language of msgs.
 func (msgs Messages) DialogLabel5763e20318f3e3a5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_5763e20318f3e3a5", nil)
@@ -15790,11 +15790,11 @@ func (msgs Messages) DialogLabel542a6fa1168a793f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_542a6fa1168a793f", nil)
 }
 
-// DialogLabel4c3478432c24c5d5 says "Discard stash…"
+// DialogLabel4c3478432c24c5d5 says "Discard stash"
 // in the language the app shows.
 func DialogLabel4c3478432c24c5d5() string { return In(i18n.Locale()).DialogLabel4c3478432c24c5d5() }
 
-// DialogLabel4c3478432c24c5d5 says "Discard stash…"
+// DialogLabel4c3478432c24c5d5 says "Discard stash"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4c3478432c24c5d5() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4c3478432c24c5d5", nil)
@@ -15810,11 +15810,11 @@ func (msgs Messages) DialogLabelE17e65d8d9356910() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_e17e65d8d9356910", nil)
 }
 
-// DialogLabel50ac8e0173b6c30b says "Loading stashed files…"
+// DialogLabel50ac8e0173b6c30b says "Loading stashed files"
 // in the language the app shows.
 func DialogLabel50ac8e0173b6c30b() string { return In(i18n.Locale()).DialogLabel50ac8e0173b6c30b() }
 
-// DialogLabel50ac8e0173b6c30b says "Loading stashed files…"
+// DialogLabel50ac8e0173b6c30b says "Loading stashed files"
 // in the language of msgs.
 func (msgs Messages) DialogLabel50ac8e0173b6c30b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_50ac8e0173b6c30b", nil)
@@ -15900,11 +15900,11 @@ func (msgs Messages) DialogLabelAe245ecc34099a47() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ae245ecc34099a47", nil)
 }
 
-// DialogLabelBf9cb14fce8f00d2 says "Select changed lines to include only that part in the version."
+// DialogLabelBf9cb14fce8f00d2 says "Select changed lines to include only that part in the version"
 // in the language the app shows.
 func DialogLabelBf9cb14fce8f00d2() string { return In(i18n.Locale()).DialogLabelBf9cb14fce8f00d2() }
 
-// DialogLabelBf9cb14fce8f00d2 says "Select changed lines to include only that part in the version."
+// DialogLabelBf9cb14fce8f00d2 says "Select changed lines to include only that part in the version"
 // in the language of msgs.
 func (msgs Messages) DialogLabelBf9cb14fce8f00d2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_bf9cb14fce8f00d2", nil)
@@ -15950,11 +15950,11 @@ func (msgs Messages) DialogLabelCe63d814c24809a4() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_ce63d814c24809a4", nil)
 }
 
-// DialogLabel685851315173ec89 says "Discard selected lines…"
+// DialogLabel685851315173ec89 says "Discard selected lines"
 // in the language the app shows.
 func DialogLabel685851315173ec89() string { return In(i18n.Locale()).DialogLabel685851315173ec89() }
 
-// DialogLabel685851315173ec89 says "Discard selected lines…"
+// DialogLabel685851315173ec89 says "Discard selected lines"
 // in the language of msgs.
 func (msgs Messages) DialogLabel685851315173ec89() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_685851315173ec89", nil)
@@ -16050,181 +16050,181 @@ func (msgs Messages) DialogLabelB7e70a57b7d6bc31() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_b7e70a57b7d6bc31", nil)
 }
 
-// DialogLabelC6227e5db502d682 says "Successfully merged '{'1'}' into '{'0'}'."
+// DialogLabelC6227e5db502d682 says "Successfully merged '{'1'}' into '{'0'}'"
 // in the language the app shows.
 func DialogLabelC6227e5db502d682() string { return In(i18n.Locale()).DialogLabelC6227e5db502d682() }
 
-// DialogLabelC6227e5db502d682 says "Successfully merged '{'1'}' into '{'0'}'."
+// DialogLabelC6227e5db502d682 says "Successfully merged '{'1'}' into '{'0'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC6227e5db502d682() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c6227e5db502d682", nil)
 }
 
-// DialogLabel4a2b796afb605894 says "Successfully rebased '{'0'}' onto '{'1'}'."
+// DialogLabel4a2b796afb605894 says "Successfully rebased '{'0'}' onto '{'1'}'"
 // in the language the app shows.
 func DialogLabel4a2b796afb605894() string { return In(i18n.Locale()).DialogLabel4a2b796afb605894() }
 
-// DialogLabel4a2b796afb605894 says "Successfully rebased '{'0'}' onto '{'1'}'."
+// DialogLabel4a2b796afb605894 says "Successfully rebased '{'0'}' onto '{'1'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabel4a2b796afb605894() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_4a2b796afb605894", nil)
 }
 
-// DialogLabel7d12147e60d1f0ce says "'{'0'}' is already up to date with '{'1'}'."
+// DialogLabel7d12147e60d1f0ce says "'{'0'}' is already up to date with '{'1'}'"
 // in the language the app shows.
 func DialogLabel7d12147e60d1f0ce() string { return In(i18n.Locale()).DialogLabel7d12147e60d1f0ce() }
 
-// DialogLabel7d12147e60d1f0ce says "'{'0'}' is already up to date with '{'1'}'."
+// DialogLabel7d12147e60d1f0ce says "'{'0'}' is already up to date with '{'1'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7d12147e60d1f0ce() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7d12147e60d1f0ce", nil)
 }
 
-// DialogLabel72a7bc9b03a011b7 says "Merged successfully into '{'0'}'."
+// DialogLabel72a7bc9b03a011b7 says "Merged successfully into '{'0'}'"
 // in the language the app shows.
 func DialogLabel72a7bc9b03a011b7() string { return In(i18n.Locale()).DialogLabel72a7bc9b03a011b7() }
 
-// DialogLabel72a7bc9b03a011b7 says "Merged successfully into '{'0'}'."
+// DialogLabel72a7bc9b03a011b7 says "Merged successfully into '{'0'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabel72a7bc9b03a011b7() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_72a7bc9b03a011b7", nil)
 }
 
-// DialogLabel987a84712a3a2490 says "Resolve conflicts and commit to merge into '{'0'}'."
+// DialogLabel987a84712a3a2490 says "Resolve conflicts and commit to merge into '{'0'}'"
 // in the language the app shows.
 func DialogLabel987a84712a3a2490() string { return In(i18n.Locale()).DialogLabel987a84712a3a2490() }
 
-// DialogLabel987a84712a3a2490 says "Resolve conflicts and commit to merge into '{'0'}'."
+// DialogLabel987a84712a3a2490 says "Resolve conflicts and commit to merge into '{'0'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabel987a84712a3a2490() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_987a84712a3a2490", nil)
 }
 
-// DialogLabelC2cd8430374848d2 says "Successfully rebased '{'0'}'."
+// DialogLabelC2cd8430374848d2 says "Successfully rebased '{'0'}'"
 // in the language the app shows.
 func DialogLabelC2cd8430374848d2() string { return In(i18n.Locale()).DialogLabelC2cd8430374848d2() }
 
-// DialogLabelC2cd8430374848d2 says "Successfully rebased '{'0'}'."
+// DialogLabelC2cd8430374848d2 says "Successfully rebased '{'0'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabelC2cd8430374848d2() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_c2cd8430374848d2", nil)
 }
 
-// DialogLabel918ea185c582fdbd says "Resolve conflicts to continue rebasing '{'0'}'."
+// DialogLabel918ea185c582fdbd says "Resolve conflicts to continue rebasing '{'0'}'"
 // in the language the app shows.
 func DialogLabel918ea185c582fdbd() string { return In(i18n.Locale()).DialogLabel918ea185c582fdbd() }
 
-// DialogLabel918ea185c582fdbd says "Resolve conflicts to continue rebasing '{'0'}'."
+// DialogLabel918ea185c582fdbd says "Resolve conflicts to continue rebasing '{'0'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabel918ea185c582fdbd() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_918ea185c582fdbd", nil)
 }
 
-// DialogLabel7c18e2496bcba3df says "'{'0'}' is already up to date."
+// DialogLabel7c18e2496bcba3df says "'{'0'}' is already up to date"
 // in the language the app shows.
 func DialogLabel7c18e2496bcba3df() string { return In(i18n.Locale()).DialogLabel7c18e2496bcba3df() }
 
-// DialogLabel7c18e2496bcba3df says "'{'0'}' is already up to date."
+// DialogLabel7c18e2496bcba3df says "'{'0'}' is already up to date"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7c18e2496bcba3df() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7c18e2496bcba3df", nil)
 }
 
-// DialogLabelA3592685a949137b says "Cherry-picked '{'0'}' commits onto '{'1'}'."
+// DialogLabelA3592685a949137b says "Cherry-picked '{'0'}' commits onto '{'1'}'"
 // in the language the app shows.
 func DialogLabelA3592685a949137b() string { return In(i18n.Locale()).DialogLabelA3592685a949137b() }
 
-// DialogLabelA3592685a949137b says "Cherry-picked '{'0'}' commits onto '{'1'}'."
+// DialogLabelA3592685a949137b says "Cherry-picked '{'0'}' commits onto '{'1'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabelA3592685a949137b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_a3592685a949137b", nil)
 }
 
-// DialogLabelD7bf9b84bec8949a says "Resolve conflicts to continue cherry-picking onto '{'0'}'."
+// DialogLabelD7bf9b84bec8949a says "Resolve conflicts to continue cherry-picking onto '{'0'}'"
 // in the language the app shows.
 func DialogLabelD7bf9b84bec8949a() string { return In(i18n.Locale()).DialogLabelD7bf9b84bec8949a() }
 
-// DialogLabelD7bf9b84bec8949a says "Resolve conflicts to continue cherry-picking onto '{'0'}'."
+// DialogLabelD7bf9b84bec8949a says "Resolve conflicts to continue cherry-picking onto '{'0'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabelD7bf9b84bec8949a() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d7bf9b84bec8949a", nil)
 }
 
-// DialogLabel14d3bab710473046 says "Undid cherry-picking of '{'0'}' commits onto '{'1'}'."
+// DialogLabel14d3bab710473046 says "Undid cherry-picking of '{'0'}' commits onto '{'1'}'"
 // in the language the app shows.
 func DialogLabel14d3bab710473046() string { return In(i18n.Locale()).DialogLabel14d3bab710473046() }
 
-// DialogLabel14d3bab710473046 says "Undid cherry-picking of '{'0'}' commits onto '{'1'}'."
+// DialogLabel14d3bab710473046 says "Undid cherry-picking of '{'0'}' commits onto '{'1'}'"
 // in the language of msgs.
 func (msgs Messages) DialogLabel14d3bab710473046() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_14d3bab710473046", nil)
 }
 
-// DialogLabel1c81b310347b61fc says "Undid squash of '{'0'}' commits."
+// DialogLabel1c81b310347b61fc says "Undid squash of '{'0'}' commits"
 // in the language the app shows.
 func DialogLabel1c81b310347b61fc() string { return In(i18n.Locale()).DialogLabel1c81b310347b61fc() }
 
-// DialogLabel1c81b310347b61fc says "Undid squash of '{'0'}' commits."
+// DialogLabel1c81b310347b61fc says "Undid squash of '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabel1c81b310347b61fc() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_1c81b310347b61fc", nil)
 }
 
-// DialogLabelFbbf0fc14bfc7c6f says "Undid reorder of '{'0'}' commits."
+// DialogLabelFbbf0fc14bfc7c6f says "Undid reorder of '{'0'}' commits"
 // in the language the app shows.
 func DialogLabelFbbf0fc14bfc7c6f() string { return In(i18n.Locale()).DialogLabelFbbf0fc14bfc7c6f() }
 
-// DialogLabelFbbf0fc14bfc7c6f says "Undid reorder of '{'0'}' commits."
+// DialogLabelFbbf0fc14bfc7c6f says "Undid reorder of '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabelFbbf0fc14bfc7c6f() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_fbbf0fc14bfc7c6f", nil)
 }
 
-// DialogLabel70ae88cb3399938b says "The Desktop team would like to thank you for your contributions."
+// DialogLabel70ae88cb3399938b says "The Desktop team would like to thank you for your contributions"
 // in the language the app shows.
 func DialogLabel70ae88cb3399938b() string { return In(i18n.Locale()).DialogLabel70ae88cb3399938b() }
 
-// DialogLabel70ae88cb3399938b says "The Desktop team would like to thank you for your contributions."
+// DialogLabel70ae88cb3399938b says "The Desktop team would like to thank you for your contributions"
 // in the language of msgs.
 func (msgs Messages) DialogLabel70ae88cb3399938b() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_70ae88cb3399938b", nil)
 }
 
-// DialogLabel3ef341ec71aa8c75 says "Successfully squashed '{'0'}' commits."
+// DialogLabel3ef341ec71aa8c75 says "Successfully squashed '{'0'}' commits"
 // in the language the app shows.
 func DialogLabel3ef341ec71aa8c75() string { return In(i18n.Locale()).DialogLabel3ef341ec71aa8c75() }
 
-// DialogLabel3ef341ec71aa8c75 says "Successfully squashed '{'0'}' commits."
+// DialogLabel3ef341ec71aa8c75 says "Successfully squashed '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabel3ef341ec71aa8c75() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_3ef341ec71aa8c75", nil)
 }
 
-// DialogLabel7a3d684636f2d135 says "Successfully reordered '{'0'}' commits."
+// DialogLabel7a3d684636f2d135 says "Successfully reordered '{'0'}' commits"
 // in the language the app shows.
 func DialogLabel7a3d684636f2d135() string { return In(i18n.Locale()).DialogLabel7a3d684636f2d135() }
 
-// DialogLabel7a3d684636f2d135 says "Successfully reordered '{'0'}' commits."
+// DialogLabel7a3d684636f2d135 says "Successfully reordered '{'0'}' commits"
 // in the language of msgs.
 func (msgs Messages) DialogLabel7a3d684636f2d135() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_7a3d684636f2d135", nil)
 }
 
-// DialogLabel709c5ee7c803f6f8 says "Resolve conflicts to continue the operation."
+// DialogLabel709c5ee7c803f6f8 says "Resolve conflicts to continue the operation"
 // in the language the app shows.
 func DialogLabel709c5ee7c803f6f8() string { return In(i18n.Locale()).DialogLabel709c5ee7c803f6f8() }
 
-// DialogLabel709c5ee7c803f6f8 says "Resolve conflicts to continue the operation."
+// DialogLabel709c5ee7c803f6f8 says "Resolve conflicts to continue the operation"
 // in the language of msgs.
 func (msgs Messages) DialogLabel709c5ee7c803f6f8() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_709c5ee7c803f6f8", nil)
 }
 
-// DialogLabelEacbcf8c8c6d0169 says "This operating system is no longer supported. Software updates have been disabled."
+// DialogLabelEacbcf8c8c6d0169 says "This operating system is no longer supported; software updates have been disabled"
 // in the language the app shows.
 func DialogLabelEacbcf8c8c6d0169() string { return In(i18n.Locale()).DialogLabelEacbcf8c8c6d0169() }
 
-// DialogLabelEacbcf8c8c6d0169 says "This operating system is no longer supported. Software updates have been disabled."
+// DialogLabelEacbcf8c8c6d0169 says "This operating system is no longer supported; software updates have been disabled"
 // in the language of msgs.
 func (msgs Messages) DialogLabelEacbcf8c8c6d0169() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_eacbcf8c8c6d0169", nil)

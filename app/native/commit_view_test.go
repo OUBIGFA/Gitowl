@@ -57,11 +57,11 @@ func TestNativeCommitFailureKeepsDraftAndDoesNotRetry(t *testing.T) {
 	if !reflect.DeepEqual(r.paths, []string{"first.txt"}) || r.summary != "Save current work" || r.description != "Description\nsecond line" || r.id != 1 {
 		t.Fatalf("whole-file commit request: %+v", r)
 	}
-	h.click(t, "Open project…")
-	h.click(t, "Saving local version…")
+	h.click(t, "Open project")
+	h.click(t, "Saving local version")
 	h.a.openRepository("C:/repos/other")
 	h.a.saveVersion()
-	if !h.a.savingVersion || h.a.openModal || h.a.repo.ID != 1 || !h.tt.HasText("Saving local version…") {
+	if !h.a.savingVersion || h.a.openModal || h.a.repo.ID != 1 || !h.tt.HasText("Saving local version") {
 		t.Fatalf("write did not lock repository/repeated action: %q", h.tt.Texts())
 	}
 	r.reply <- readReply{err: errors.New("pre-commit hook rejected changes")}
@@ -69,7 +69,7 @@ func TestNativeCommitFailureKeepsDraftAndDoesNotRetry(t *testing.T) {
 	if h.a.savingVersion || h.a.saveErr == nil || h.a.commitSummary != "Save current work" || h.a.commitDescription != "Description\nsecond line" || !h.a.included["first.txt"] {
 		t.Fatalf("failed write lost draft: summary=%q description=%q selected=%v error=%v", h.a.commitSummary, h.a.commitDescription, h.a.included, h.a.saveErr)
 	}
-	if !h.tt.HasText("Not retried. Check history before trying again.") {
+	if !h.tt.HasText("Not retried; check history before trying again") {
 		t.Fatalf("failure omitted recovery guidance: %q", h.tt.Texts())
 	}
 	select {

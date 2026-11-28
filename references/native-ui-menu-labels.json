@@ -17,14 +17,14 @@
     "zh-Hant": "關於 Gitowl"
   },
   "menu.preferences": {
-    "en": "Settings…",
-    "zh-Hans": "设置…",
-    "zh-Hant": "設定…"
+    "en": "Settings",
+    "zh-Hans": "设置",
+    "zh-Hant": "設定"
   },
   "menu.install-cli": {
-    "en": "Install Command Line Tool…",
-    "zh-Hans": "安装命令行工具…",
-    "zh-Hant": "安裝命令列工具…"
+    "en": "Install Command Line Tool",
+    "zh-Hans": "安装命令行工具",
+    "zh-Hant": "安裝命令列工具"
   },
   "menu.services": { "en": "Services", "zh-Hans": "服务", "zh-Hant": "服務" },
   "menu.hide": {
@@ -44,19 +44,19 @@
   },
   "menu.quit": { "en": "Exit", "zh-Hans": "退出", "zh-Hant": "結束" },
   "menu.new-repository": {
-    "en": "New Repository…",
-    "zh-Hans": "新建仓库…",
-    "zh-Hant": "新增儲存庫…"
+    "en": "New Repository",
+    "zh-Hans": "新建仓库",
+    "zh-Hant": "新增儲存庫"
   },
   "menu.add-local-repository": {
-    "en": "Add Local Repository…",
-    "zh-Hans": "添加本地仓库…",
-    "zh-Hant": "加入本機儲存庫…"
+    "en": "Add Local Repository",
+    "zh-Hans": "添加本地仓库",
+    "zh-Hant": "加入本機儲存庫"
   },
   "menu.clone-repository": {
-    "en": "Clone Repository…",
-    "zh-Hans": "克隆仓库…",
-    "zh-Hant": "複製儲存庫…"
+    "en": "Clone Repository",
+    "zh-Hans": "克隆仓库",
+    "zh-Hant": "複製儲存庫"
   },
   "menu.undo": { "en": "Undo", "zh-Hans": "撤销", "zh-Hant": "復原" },
   "menu.redo": { "en": "Redo", "zh-Hans": "重做", "zh-Hant": "重做" },
@@ -158,9 +158,9 @@
     "zh-Hant": "強制推送"
   },
   "menu.confirm-force-push": {
-    "en": "Force Push…",
-    "zh-Hans": "强制推送…",
-    "zh-Hant": "強制推送…"
+    "en": "Force Push",
+    "zh-Hans": "强制推送",
+    "zh-Hant": "強制推送"
   },
   "menu.pull": { "en": "Pull", "zh-Hans": "拉取", "zh-Hant": "提取" },
   "menu.fetch": {
@@ -174,9 +174,9 @@
     "zh-Hant": "移除"
   },
   "menu.confirm-remove-repository": {
-    "en": "Remove…",
-    "zh-Hans": "移除…",
-    "zh-Hant": "移除…"
+    "en": "Remove",
+    "zh-Hans": "移除",
+    "zh-Hant": "移除"
   },
   "menu.view-repository-on-github": {
     "en": "View on GitHub",
@@ -219,9 +219,9 @@
     "zh-Hant": "在 GitHub Copilot 中開啟"
   },
   "menu.open-with-external-editor": {
-    "en": "Open With…",
-    "zh-Hans": "打开方式…",
-    "zh-Hant": "開啟方式…"
+    "en": "Open With",
+    "zh-Hans": "打开方式",
+    "zh-Hant": "開啟方式"
   },
   "menu.create-issue-in-repository-on-github": {
     "en": "Create Issue on GitHub",
@@ -229,34 +229,34 @@
     "zh-Hant": "在 GitHub 建立議題"
   },
   "menu.create-worktree": {
-    "en": "New Worktree…",
-    "zh-Hans": "新建工作树…",
-    "zh-Hant": "新增工作樹…"
+    "en": "New Worktree",
+    "zh-Hans": "新建工作树",
+    "zh-Hant": "新增工作樹"
   },
   "menu.show-repository-settings": {
-    "en": "Repository Settings…",
-    "zh-Hans": "仓库设置…",
-    "zh-Hant": "儲存庫設定…"
+    "en": "Repository Settings",
+    "zh-Hans": "仓库设置",
+    "zh-Hant": "儲存庫設定"
   },
   "menu.create-branch": {
-    "en": "New Branch…",
-    "zh-Hans": "新建分支…",
-    "zh-Hant": "新增分支…"
+    "en": "New Branch",
+    "zh-Hans": "新建分支",
+    "zh-Hant": "新增分支"
   },
   "menu.rename-branch": {
-    "en": "Rename…",
-    "zh-Hans": "重命名…",
-    "zh-Hant": "重新命名…"
+    "en": "Rename",
+    "zh-Hans": "重命名",
+    "zh-Hant": "重新命名"
   },
   "menu.delete-branch": {
-    "en": "Delete…",
-    "zh-Hans": "删除…",
-    "zh-Hant": "刪除…"
+    "en": "Delete",
+    "zh-Hans": "删除",
+    "zh-Hant": "刪除"
   },
   "menu.discard-all-changes": {
-    "en": "Discard All Changes…",
-    "zh-Hans": "放弃全部改动…",
-    "zh-Hant": "捨棄所有變更…"
+    "en": "Discard All Changes",
+    "zh-Hans": "放弃全部改动",
+    "zh-Hant": "捨棄所有變更"
   },
   "menu.stash-all-changes": {
     "en": "Stash All Changes",
@@ -264,9 +264,9 @@
     "zh-Hant": "儲藏所有變更"
   },
   "menu.confirm-stash-all-changes": {
-    "en": "Stash All Changes…",
-    "zh-Hans": "暂存全部改动…",
-    "zh-Hant": "儲藏所有變更…"
+    "en": "Stash All Changes",
+    "zh-Hans": "暂存全部改动",
+    "zh-Hant": "儲藏所有變更"
   },
   "menu.update-default": {
     "en": "Update from Default Branch",
@@ -284,19 +284,19 @@
     "zh-Hant": "與分支比較"
   },
   "menu.merge-branch": {
-    "en": "Merge into Current Branch…",
-    "zh-Hans": "合并到当前分支…",
-    "zh-Hant": "合併至目前分支…"
+    "en": "Merge into Current Branch",
+    "zh-Hans": "合并到当前分支",
+    "zh-Hant": "合併至目前分支"
   },
   "menu.squash-and-merge-branch": {
-    "en": "Squash and Merge into Current Branch…",
-    "zh-Hans": "压缩并合并到当前分支…",
-    "zh-Hant": "壓縮並合併至目前分支…"
+    "en": "Squash and Merge into Current Branch",
+    "zh-Hans": "压缩并合并到当前分支",
+    "zh-Hant": "壓縮並合併至目前分支"
   },
   "menu.rebase-branch": {
-    "en": "Rebase Current Branch…",
-    "zh-Hans": "变基当前分支…",
-    "zh-Hant": "重定目前分支的基底…"
+    "en": "Rebase Current Branch",
+    "zh-Hans": "变基当前分支",
+    "zh-Hant": "重定目前分支的基底"
   },
   "menu.compare-on-github": {
     "en": "Compare on GitHub",
@@ -340,14 +340,14 @@
     "zh-Hant": "全部移至最前方"
   },
   "menu.report": {
-    "en": "Report Issue…",
-    "zh-Hans": "报告问题…",
-    "zh-Hant": "回報問題…"
+    "en": "Report Issue",
+    "zh-Hans": "报告问题",
+    "zh-Hant": "回報問題"
   },
   "menu.support": {
-    "en": "Contact GitHub Support…",
-    "zh-Hans": "联系 GitHub 支持…",
-    "zh-Hant": "聯絡 GitHub 支援…"
+    "en": "Contact GitHub Support",
+    "zh-Hans": "联系 GitHub 支持",
+    "zh-Hant": "聯絡 GitHub 支援"
   },
   "menu.guides": {
     "en": "Show User Guides",
@@ -386,14 +386,14 @@
     "zh-Hant": "解除安裝"
   },
   "menu.crash-main": {
-    "en": "Crash main process…",
-    "zh-Hans": "使主进程崩溃…",
-    "zh-Hant": "使主處理程序當機…"
+    "en": "Crash main process",
+    "zh-Hans": "使主进程崩溃",
+    "zh-Hant": "使主處理程序當機"
   },
   "menu.crash-renderer": {
-    "en": "Crash renderer process…",
-    "zh-Hans": "使渲染进程崩溃…",
-    "zh-Hant": "使呈現處理程序當機…"
+    "en": "Crash renderer process",
+    "zh-Hans": "使渲染进程崩溃",
+    "zh-Hant": "使呈現處理程序當機"
   },
   "menu.prune": {
     "en": "Prune branches",
@@ -522,9 +522,9 @@
     "zh-Hant": "捨棄的變更將無法復原"
   },
   "menu.fork": {
-    "en": "Do you want to fork this repository?",
-    "zh-Hans": "要派生此仓库吗？",
-    "zh-Hant": "要分叉此儲存庫嗎？"
+    "en": "Do you want to fork this repository",
+    "zh-Hans": "要派生此仓库吗",
+    "zh-Hant": "要分叉此儲存庫嗎"
   },
   "menu.newer-commits": {
     "en": "Newer Commits On Remote",
@@ -582,9 +582,9 @@
     "zh-Hant": "不受信任的伺服器"
   },
   "menu.update-lfs": {
-    "en": "Update Existing Git LFS Filters?",
-    "zh-Hans": "更新现有 Git LFS 过滤器？",
-    "zh-Hant": "更新現有 Git LFS 篩選器？"
+    "en": "Update Existing Git LFS Filters",
+    "zh-Hans": "更新现有 Git LFS 过滤器",
+    "zh-Hant": "更新現有 Git LFS 篩選器"
   },
   "menu.upstream-exists": {
     "en": "Upstream Already Exists",

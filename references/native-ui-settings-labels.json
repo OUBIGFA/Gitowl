@@ -50,14 +50,14 @@
     "zh-Hant": "應用程式行為"
   },
   "settings.notificationsDenied": {
-    "en": "System notification permission is denied. Enable it in Notification Settings.",
-    "zh-Hans": "系统未允许显示通知。请在系统通知设置中启用。",
-    "zh-Hant": "系統未允許顯示通知。請在系統通知設定中啟用。"
+    "en": "System notification permission is denied; enable it in Notification Settings",
+    "zh-Hans": "系统未允许显示通知；请在系统通知设置中启用",
+    "zh-Hant": "系統未允許顯示通知；請在系統通知設定中啟用"
   },
   "settings.notificationsConfigure": {
-    "en": "Check that system notifications are enabled for Gitowl.",
-    "zh-Hans": "请确认系统已允许 Gitowl 显示通知。",
-    "zh-Hant": "請確認系統已允許 Gitowl 顯示通知。"
+    "en": "Check that system notifications are enabled for Gitowl",
+    "zh-Hans": "请确认系统已允许 Gitowl 显示通知",
+    "zh-Hant": "請確認系統已允許 Gitowl 顯示通知"
   },
   "settings.notificationGrant": {
     "en": "Grant notification permission",
@@ -105,9 +105,9 @@
     "zh-Hant": "自訂供應商"
   },
   "settings.title.ConfirmDeleteCopilotBYOKProvider": {
-    "en": "Delete custom provider?",
-    "zh-Hans": "删除自定义供应商？",
-    "zh-Hant": "刪除自訂供應商？"
+    "en": "Delete custom provider",
+    "zh-Hans": "删除自定义供应商",
+    "zh-Hant": "刪除自訂供應商"
   },
   "settings.tab": {
     "en": "Section",
@@ -496,9 +496,9 @@
     "zh-Hant": "儲存部署清單"
   },
   "settings.busy": {
-    "en": "Saving or loading…",
-    "zh-Hans": "正在保存或加载…",
-    "zh-Hant": "正在儲存或載入…"
+    "en": "Saving or loading",
+    "zh-Hans": "正在保存或加载",
+    "zh-Hant": "正在儲存或載入"
   },
   "settings.load": {
     "en": "Load settings",
@@ -619,9 +619,9 @@
     "zh-Hant": "編輯或重新命名供應商"
   },
   "settings.deleteProvider": {
-    "en": "Delete provider…",
-    "zh-Hans": "删除供应商…",
-    "zh-Hant": "刪除供應商…"
+    "en": "Delete provider",
+    "zh-Hans": "删除供应商",
+    "zh-Hant": "刪除供應商"
   },
   "settings.refreshModels": {
     "en": "Fetch models",
@@ -830,119 +830,119 @@
     "zh-Hant": "供應商預設值"
   },
   "settings.error.invalidAuthor": {
-    "en": "The Git author name contains invalid characters.",
-    "zh-Hans": "Git 作者姓名包含无效字符。",
-    "zh-Hant": "Git 作者姓名包含無效字元。"
+    "en": "The Git author name contains invalid characters",
+    "zh-Hans": "Git 作者姓名包含无效字符",
+    "zh-Hant": "Git 作者姓名包含無效字元"
   },
   "settings.error.invalidCopilotPath": {
-    "en": "Choose the Copilot application or executable.",
-    "zh-Hans": "请选择 Copilot 应用或可执行文件。",
-    "zh-Hant": "請選擇 Copilot 應用程式或執行檔。"
+    "en": "Choose the Copilot application or executable",
+    "zh-Hans": "请选择 Copilot 应用或可执行文件",
+    "zh-Hant": "請選擇 Copilot 應用程式或執行檔"
   },
   "settings.error.repositorySaveFailed": {
-    "en": "Some repository settings could not be saved. Review the fields and retry.",
-    "zh-Hans": "部分仓库设置未能保存。请检查字段并重试。",
-    "zh-Hant": "部分儲存庫設定無法儲存。請檢查欄位並重試。"
+    "en": "Some repository settings could not be saved; review the fields and retry",
+    "zh-Hans": "部分仓库设置未能保存；请检查字段并重试",
+    "zh-Hant": "部分儲存庫設定無法儲存；請檢查欄位並重試"
   },
   "settings.error.failed": {
-    "en": "The settings operation failed. Review the fields and retry.",
-    "zh-Hans": "设置操作失败。请检查字段并重试。",
-    "zh-Hant": "設定操作失敗。請檢查欄位並重試。"
+    "en": "The settings operation failed; review the fields and retry",
+    "zh-Hans": "设置操作失败；请检查字段并重试",
+    "zh-Hant": "設定操作失敗；請檢查欄位並重試"
   },
   "settings.error.invalid-configuration": {
-    "en": "The provider configuration is invalid.",
-    "zh-Hans": "供应商配置无效。",
-    "zh-Hant": "供應商設定無效。"
+    "en": "The provider configuration is invalid",
+    "zh-Hans": "供应商配置无效",
+    "zh-Hant": "供應商設定無效"
   },
   "settings.error.unsupported-auth": {
-    "en": "This protocol does not support this authentication mode.",
-    "zh-Hans": "此协议不支持此认证方式。",
-    "zh-Hant": "此協定不支援此認證方式。"
+    "en": "This protocol does not support this authentication mode",
+    "zh-Hans": "此协议不支持此认证方式",
+    "zh-Hant": "此協定不支援此認證方式"
   },
   "settings.error.secret-required": {
-    "en": "Enter a credential for this provider, authentication mode and origin.",
-    "zh-Hans": "请为此供应商、认证方式和来源输入凭据。",
-    "zh-Hant": "請為此供應商、認證方式和來源輸入認證資料。"
+    "en": "Enter a credential for this provider, authentication mode and origin",
+    "zh-Hans": "请为此供应商、认证方式和来源输入凭据",
+    "zh-Hant": "請為此供應商、認證方式和來源輸入認證資料"
   },
   "settings.error.provider-not-found": {
-    "en": "The provider no longer exists.",
-    "zh-Hans": "供应商已不存在。",
-    "zh-Hant": "供應商已不存在。"
+    "en": "The provider no longer exists",
+    "zh-Hans": "供应商已不存在",
+    "zh-Hant": "供應商已不存在"
   },
   "settings.error.model-not-found": {
-    "en": "The model no longer exists.",
-    "zh-Hans": "模型已不存在。",
-    "zh-Hant": "模型已不存在。"
+    "en": "The model no longer exists",
+    "zh-Hans": "模型已不存在",
+    "zh-Hant": "模型已不存在"
   },
   "settings.error.invalid-selection": {
-    "en": "Select an explicitly enabled, available model.",
-    "zh-Hans": "请选择已明确启用且可用的模型。",
-    "zh-Hant": "請選擇已明確啟用且可用的模型。"
+    "en": "Select an explicitly enabled, available model",
+    "zh-Hans": "请选择已明确启用且可用的模型",
+    "zh-Hant": "請選擇已明確啟用且可用的模型"
   },
   "settings.error.storage-corrupt": {
-    "en": "The saved provider configuration is damaged or unsupported.",
-    "zh-Hans": "已保存的供应商配置损坏或不受支持。",
-    "zh-Hant": "已儲存的供應商設定損壞或不受支援。"
+    "en": "The saved provider configuration is damaged or unsupported",
+    "zh-Hans": "已保存的供应商配置损坏或不受支持",
+    "zh-Hant": "已儲存的供應商設定損壞或不受支援"
   },
   "settings.error.storage-unavailable": {
-    "en": "Provider storage is unavailable. No configuration was saved.",
-    "zh-Hans": "供应商存储不可用。配置未保存。",
-    "zh-Hant": "供應商儲存空間無法使用。設定未儲存。"
+    "en": "Provider storage is unavailable; no configuration was saved",
+    "zh-Hans": "供应商存储不可用；配置未保存",
+    "zh-Hant": "供應商儲存空間無法使用；設定未儲存"
   },
   "settings.error.secret-storage-failed": {
-    "en": "The OS credential store could not complete the operation.",
-    "zh-Hans": "操作系统凭据存储未能完成操作。",
-    "zh-Hant": "作業系統認證儲存區無法完成操作。"
+    "en": "The OS credential store could not complete the operation",
+    "zh-Hans": "操作系统凭据存储未能完成操作",
+    "zh-Hant": "作業系統認證儲存區無法完成操作"
   },
   "settings.error.discovery-unsupported": {
-    "en": "Enter Azure deployment identifiers explicitly; inference catalogs are not deployment discovery.",
-    "zh-Hans": "请明确输入 Azure 部署标识；推理目录不是部署发现。",
-    "zh-Hant": "請明確輸入 Azure 部署識別碼；推論目錄不是部署探索。"
+    "en": "Enter Azure deployment identifiers explicitly; inference catalogs are not deployment discovery",
+    "zh-Hans": "请明确输入 Azure 部署标识；推理目录不是部署发现",
+    "zh-Hant": "請明確輸入 Azure 部署識別碼；推論目錄不是部署探索"
   },
   "settings.error.request-failed": {
-    "en": "The provider request failed.",
-    "zh-Hans": "供应商请求失败。",
-    "zh-Hant": "供應商請求失敗。"
+    "en": "The provider request failed",
+    "zh-Hans": "供应商请求失败",
+    "zh-Hant": "供應商請求失敗"
   },
   "settings.error.cancelled": {
-    "en": "The provider request was cancelled.",
-    "zh-Hans": "供应商请求已取消。",
-    "zh-Hant": "供應商請求已取消。"
+    "en": "The provider request was cancelled",
+    "zh-Hans": "供应商请求已取消",
+    "zh-Hant": "供應商請求已取消"
   },
   "settings.error.timeout": {
-    "en": "The provider request timed out.",
-    "zh-Hans": "供应商请求超时。",
-    "zh-Hant": "供應商請求逾時。"
+    "en": "The provider request timed out",
+    "zh-Hans": "供应商请求超时",
+    "zh-Hant": "供應商請求逾時"
   },
   "settings.error.invalid-response": {
-    "en": "The provider did not return a complete text response.",
-    "zh-Hans": "供应商未返回完整文本响应。",
-    "zh-Hant": "供應商未傳回完整文字回應。"
+    "en": "The provider did not return a complete text response",
+    "zh-Hans": "供应商未返回完整文本响应",
+    "zh-Hant": "供應商未傳回完整文字回應"
   },
   "settings.error.truncated-response": {
-    "en": "The provider stopped before completing the response.",
-    "zh-Hans": "供应商在响应完成前停止。",
-    "zh-Hant": "供應商在回應完成前停止。"
+    "en": "The provider stopped before completing the response",
+    "zh-Hans": "供应商在响应完成前停止",
+    "zh-Hant": "供應商在回應完成前停止"
   },
   "settings.error.refused-response": {
-    "en": "The provider refused the request.",
-    "zh-Hans": "供应商拒绝了请求。",
-    "zh-Hant": "供應商拒絕了請求。"
+    "en": "The provider refused the request",
+    "zh-Hans": "供应商拒绝了请求",
+    "zh-Hant": "供應商拒絕了請求"
   },
   "settings.error.tool-response": {
-    "en": "The provider returned a tool call instead of text.",
-    "zh-Hans": "供应商返回了工具调用而非文本。",
-    "zh-Hant": "供應商傳回工具呼叫而非文字。"
+    "en": "The provider returned a tool call instead of text",
+    "zh-Hans": "供应商返回了工具调用而非文本",
+    "zh-Hant": "供應商傳回工具呼叫而非文字"
   },
   "settings.error.stale-request": {
-    "en": "The generation settings or draft changed. Review and generate again.",
-    "zh-Hans": "生成设置或草稿已改变。请审阅后重新生成。",
-    "zh-Hant": "產生設定或草稿已改變。請審閱後重新產生。"
+    "en": "The generation settings or draft changed; review and generate again",
+    "zh-Hans": "生成设置或草稿已改变；请审阅后重新生成",
+    "zh-Hant": "產生設定或草稿已改變；請審閱後重新產生"
   },
   "settings.error.unexpected-origin": {
-    "en": "The SDK request targeted an unexpected origin.",
-    "zh-Hans": "SDK 请求指向了非预期来源。",
-    "zh-Hant": "SDK 請求指向了非預期來源。"
+    "en": "The SDK request targeted an unexpected origin",
+    "zh-Hans": "SDK 请求指向了非预期来源",
+    "zh-Hant": "SDK 請求指向了非預期來源"
   },
   "settings.option.chooseAuthentication": {
     "en": "Choose an authentication mode",

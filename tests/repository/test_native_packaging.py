@@ -75,6 +75,22 @@ class NativePackagingTests(unittest.TestCase):
         for catalog in catalogs.values():
             self.assertTrue(all(isinstance(v, str) and v for k, v in catalog.items() if not k.startswith('@')))
 
+    def test_ui_copy_has_no_sentence_periods_or_trailing_punctuation(self):
+        # Inspect authored templates, never interpolated paths or user content.
+        # Dots within URLs, filenames, versions and identifiers are not periods.
+        punctuation = re.compile(r'[。．｡]|\.(?=\s|$|})|[.!?！？…,:;，：；、](?=\s*(?:$|\n|}))')
+        violations = []
+        for path in sorted((ROOT / 'app/native/locales').glob('*.json')):
+            for key, value in json.loads(path.read_text(encoding='utf-8')).items():
+                if not key.startswith('@') and punctuation.search(value):
+                    violations.append(f'{path.name}:{key}: {value}')
+        for path in sorted((ROOT / 'references').glob('native-ui-*-labels.json')):
+            for key, translations in json.loads(path.read_text(encoding='utf-8')).items():
+                for language, value in translations.items():
+                    if punctuation.search(value):
+                        violations.append(f'{path.name}:{key}/{language}: {value}')
+        self.assertEqual(violations, [], '\n'.join(violations))
+
     def test_mygo_module_lock_matches_registration(self):
         mygo = json.loads((ROOT / 'third_party/mygo.json').read_text(encoding='utf-8'))
         go_mod = (ROOT / 'app/native/go.mod').read_text(encoding='utf-8')

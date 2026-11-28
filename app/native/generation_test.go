@@ -332,7 +332,7 @@ func TestGenerationRequiresHandshakeAndOptionalBackend(t *testing.T) {
 	enableCommitCapability(t, h.viewHarness)
 	h.draft(t)
 	h.click(t, "Generate message")
-	if h.a.generationCapable || h.a.generating || !h.tt.HasText("This service does not support message generation yet.") {
+	if h.a.generationCapable || h.a.generating || !h.tt.HasText("This service does not support message generation yet") {
 		t.Fatal("unadvertised generation was presented as available")
 	}
 	h.noGenerationCalls(t)
@@ -364,7 +364,7 @@ func TestGenerationServiceConsentLocksInputsAndStopDiscardsLateReply(t *testing.
 	}
 	r.reply <- readReply{err: &backend.RPCError{Code: -32020, Message: "Confirm sending selected changes"}}
 	h.apply(t)
-	if h.a.generating || !h.a.generationConsentOpen || !h.tt.HasText("Fixture source A") || !h.tt.HasText("Only fills the draft. Does not commit or push.") {
+	if h.a.generating || !h.a.generationConsentOpen || !h.tt.HasText("Fixture source A") || !h.tt.HasText("Only fills the draft; does not commit or push") {
 		t.Fatal("unauthorized service receipt did not open an honest native confirmation")
 	}
 	h.click(t, "Cancel")

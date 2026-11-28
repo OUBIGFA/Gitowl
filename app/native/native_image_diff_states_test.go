@@ -112,7 +112,7 @@ func TestNativeImageSingleSidedLoadingAndErrors(t *testing.T) {
 		}
 		h.s.imageLoading = true
 		h.tt.Frame()
-		if _, ok := h.tt.AccessByRole(ui.RoleStatus, "Loading image…"); !ok {
+		if _, ok := h.tt.AccessByRole(ui.RoleStatus, "Loading image"); !ok {
 			t.Fatal("loading not announced")
 		}
 		h.s.imageLoading = false
