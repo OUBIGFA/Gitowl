@@ -220,12 +220,12 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 	if navigation != nil {
 		for _, choice := range navigation.Choices {
 			w, _ := preferenceTextSize(c, 0, nativeDialogChoiceLabel(c.Locale(), choice.Label), c.Theme().FontSize)
-			navWidth, navCount = max(navWidth, w+20+settingsNavigationIconWidth(popup.Type, choice.ID)), navCount+1
+			navWidth, navCount = max(navWidth, w+24+settingsNavigationIconWidth(popup.Type, choice.ID)), navCount+1
 		}
 	}
 	for _, section := range form.sections {
 		w, _ := preferenceTextSize(c, 0, section.label, c.Theme().FontSize)
-		navWidth, navCount = max(navWidth, w+20+settingsNavigationIconWidth(popup.Type, section.id)), navCount+1
+		navWidth, navCount = max(navWidth, w+24+settingsNavigationIconWidth(popup.Type, section.id)), navCount+1
 	}
 	if navWidth > 0 {
 		// Reserve room for the navigation rail's right padding (16) and hairline border (1).
@@ -233,7 +233,14 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 	}
 	pages := popup.LayoutPages
 	if len(pages) == 0 {
-		pages = []backend.KernelDialogLayoutPage{{Fields: nativeDialogContentFields(popup), Actions: popup.Actions}}
+		page := ""
+		if navigation != nil {
+			page, _ = navigation.Value.(string)
+		}
+		// A single-page DTO still has a category. Measuring an empty category
+		// omits its heading and semantic groups, allowing the real inputs to
+		// extend underneath the footer when the production page is rendered.
+		pages = []backend.KernelDialogLayoutPage{{ID: page, Fields: nativeDialogContentFields(popup), Actions: popup.Actions}}
 	}
 	preferredColumn := float32(0)
 	for _, page := range pages {
@@ -261,7 +268,7 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 		// that as a preference, still bounded by the current responsive columns.
 		preferredColumn = max(preferredColumn, popup.Width-48-navWidth)
 	}
-	_, titleHeight := preferenceTextSize(c, 0, nativeDialogLabel(c.Locale(), popup.TitleKey), c.Theme().Rem(22.0/15))
+	_, titleHeight := preferenceTextSize(c, 0, nativeDialogLabel(c.Locale(), popup.TitleKey), c.Theme().Rem(textHeading/textBody))
 	_, lineHeight := preferenceTextSize(c, 0, "Ag", c.Theme().FontSize)
 	navHeight := max(float32(36), lineHeight+12)
 	chrome := float32(48+32+26) + max(float32(40), lineHeight+16) + max(36, titleHeight)

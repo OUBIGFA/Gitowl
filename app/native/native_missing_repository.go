@@ -12,7 +12,7 @@ func (a *app) missingRepositoryView(c *ui.Context) bool {
 	missing := a.coreSnapshot.MissingRepository
 	label := func(key string) string { return nativeDialogLabel(c.Locale(), "missingRepository."+key) }
 	ui.Column(c.Key("missing-repository")).Grow(1).MinHeight(0).FillWidth().Gap(16).Padding(24).Children(func() {
-		ui.Text(c, missing.Repository.Name).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500).Role(ui.RoleHeading).Level(1)
+		ui.Text(c, missing.Repository.Name).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Role(ui.RoleHeading).Level(1)
 		if missing.UnsafePath != nil {
 			ui.Text(c, label("unsafe")).TextColor(c.Theme().Warning)
 			path := *missing.UnsafePath
@@ -38,7 +38,7 @@ func (a *app) missingRepositoryView(c *ui.Context) bool {
 				} else {
 					item = ui.Button(c.Key(action), label(text))
 				}
-				item.Height(40).Disabled(busy || (missing.Checking && action != "remove")).OnClick(func() { a.recoverMissingRepository(action) })
+				item.Height(actionHeight).Disabled(busy || (missing.Checking && action != "remove")).OnClick(func() { a.recoverMissingRepository(action) })
 			}
 			if missing.UnsafePath != nil {
 				button("trust", "trust", true)

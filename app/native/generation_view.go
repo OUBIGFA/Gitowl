@@ -25,7 +25,7 @@ func workspaceSelect[T comparable](c *ui.Context, value *T, label, placeholder s
 		}
 	}
 	selectBox := ui.SelectBase(c, value)
-	trigger := selectBox.Trigger.MinHeight(40).MinWidth(0).Padding(8, 10).Gap(8).Radius(radiusControl).
+	trigger := selectBox.Trigger.MinHeight(actionHeight).MinWidth(0).Padding(8, 12).Gap(8).Radius(radiusControl).
 		Border(1, c.Theme().Border).Background(c.Theme().Surface).Label(label).Value(shown).Disabled(disabled)
 	trigger.Children(func() {
 		color := c.Theme().Text
@@ -38,9 +38,9 @@ func workspaceSelect[T comparable](c *ui.Context, value *T, label, placeholder s
 	selectBox.Popup(func(panel ui.Element) {
 		panel.Margin(4, 0, 0, 0).Padding(4).Radius(radiusControl).Background(c.Theme().Surface).
 			Border(1, c.Theme().Border)
-		ui.Scroll(c).Height(min(264, float32(len(choices)*42))).FillWidth().Gap(2).Children(func() {
+		ui.Scroll(c).Height(min(264, float32(len(choices)*42))).FillWidth().Gap(4).Children(func() {
 			for _, choice := range choices {
-				item := selectBox.Item(choice.value).MinHeight(40).Padding(8, 10).Gap(8).Radius(radiusInner).
+				item := selectBox.Item(choice.value).MinHeight(actionHeight).Padding(8, 12).Gap(8).Radius(radiusInner).
 					Label(choice.label)
 				if item.Highlighted() {
 					item.Background(c.Theme().SurfacePressed)
@@ -71,7 +71,7 @@ func (a *app) generationChoices(c *ui.Context, tx locales.Messages) {
 				if !a.generationCapable {
 					hint = tx.GenerationUnavailable()
 				}
-				button := ui.ButtonBase(c.Key("generation-model")).MinHeight(40).FillWidth().MinWidth(0).Padding(8, 10).Gap(8).
+				button := ui.ButtonBase(c.Key("generation-model")).MinHeight(actionHeight).FillWidth().MinWidth(0).Padding(8, 12).Gap(8).
 					Radius(8).Border(1, c.Theme().Border).Background(c.Theme().Surface).Label(tx.GenerationModel()).
 					Tooltip(hint).Disabled(locked)
 				button.Children(func() {
@@ -117,23 +117,23 @@ func (a *app) generationChoices(c *ui.Context, tx locales.Messages) {
 		ui.Form(c.Key("generation-language-custom"), func() {
 			ui.Field(c, tx.GenerationLanguageTag(), func() {
 				ui.Row(c).Gap(8).Children(func() {
-					if ui.TextInput(c.Key("generation-language-tag"), &a.generationLanguageDraft).Grow(1).MinWidth(0).MinHeight(36).
+					if ui.TextInput(c.Key("generation-language-tag"), &a.generationLanguageDraft).Grow(1).MinWidth(0).MinHeight(controlHeight).
 						Placeholder("fr-CA").Label(tx.GenerationLanguageTag()).Disabled(locked).Submitted() {
 						a.chooseGenerationLanguage(a.generationLanguageDraft)
 					}
-					quietButton(c.Key("apply-generation-language"), tx.ApplyLanguage(), "").MinHeight(36).Disabled(locked).
+					quietButton(c.Key("apply-generation-language"), tx.ApplyLanguage(), "").MinHeight(controlHeight).Disabled(locked).
 						OnClick(func() { a.chooseGenerationLanguage(a.generationLanguageDraft) })
 				})
 			})
 		})
 	}
 	if a.generationLanguageErr != nil {
-		ui.Text(c, tx.GenerationLanguageInvalid()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+		ui.Text(c, tx.GenerationLanguageInvalid()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 	}
 	if !a.generationCapable {
-		ui.Text(c, tx.GenerationUnavailable()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, tx.GenerationUnavailable()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	} else if a.generationSettingsBusy {
-		ui.Text(c, tx.GenerationSettingsWorking()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+		ui.Text(c, tx.GenerationSettingsWorking()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 	}
 }
 
@@ -151,7 +151,7 @@ func (a *app) generationErrors(c *ui.Context, tx locales.Messages) {
 			message = tx.GenerationFilled()
 		}
 		if message != "" {
-			ui.Text(c, message).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+			ui.Text(c, message).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 		}
 	}
 	if a.generationErr != nil {
@@ -161,12 +161,12 @@ func (a *app) generationErrors(c *ui.Context, tx locales.Messages) {
 		} else if generationRPCCode(a.generationErr) == -32024 {
 			summary = tx.GenerationChanged()
 		}
-		ui.Text(c, summary).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
-		ui.Text(c, tx.GenerationNoRetry()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, summary).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
+		ui.Text(c, tx.GenerationNoRetry()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		boundedGenerationError(c.Key("generation-error"), tx, a.generationErr, &a.generationErrorOpen)
 	}
 	if a.generationSettingsErr != nil {
-		ui.Text(c, tx.GenerationSettingsFailed()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+		ui.Text(c, tx.GenerationSettingsFailed()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 		boundedGenerationError(c.Key("generation-settings-error"), tx, a.generationSettingsErr, &a.generationSettingsErrorOpen)
 	}
 }
@@ -197,15 +197,15 @@ func generationDiagnostic(tx locales.Messages, err error) string {
 func boundedGenerationError(c *ui.Context, tx locales.Messages, err error, open *bool) {
 	ui.Column(c).Gap(4).FillWidth().Shrink(0).Children(func() {
 		details := ui.CollapsibleBase(c.Key("error-disclosure"), open)
-		quietSurface(c, details.Trigger).MinHeight(28).Padding(2, 8).Gap(8).AlignSelf(ui.Start).
+		quietSurface(c, details.Trigger).MinHeight(28).Padding(4, 8).Gap(8).AlignSelf(ui.Start).
 			Label(tx.GenerationErrorDetails()).Children(func() {
 			ui.Icon(c, icons["chevron-right"]).FontSize(18).Rotate(90 * details.Progress())
-			ui.Text(c, tx.GenerationErrorDetails()).FontSize(c.Theme().Rem(14.0 / 15)).NoWrap()
+			ui.Text(c, tx.GenerationErrorDetails()).FontSize(c.Theme().Rem(textSecondary / textBody)).NoWrap()
 		})
 		details.Panel(func() {
 			message := generationDiagnostic(tx, err)
 			field := ui.TextArea(c.Key("full-error"), &message).ReadOnly(true).FillWidth().Height(64).MinHeight(64).MaxHeight(64).
-				FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Text).Label(tx.GenerationFullErrorDetails())
+				FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Text).Label(tx.GenerationFullErrorDetails())
 			shown := ui.Local(field, "shown-diagnostic", func() string { return "" })
 			if *shown != message {
 				field.SetTextSelection(0, 0)
@@ -217,7 +217,7 @@ func boundedGenerationError(c *ui.Context, tx locales.Messages, err error, open 
 
 func (a *app) generationConsentDialog(c *ui.Context, tx locales.Messages) {
 	if ui.Modal(c.Key("generation-consent"), &a.generationConsentOpen, func() {
-		ui.Text(c, tx.SendingDiffTitle()).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500)
+		ui.Text(c, tx.SendingDiffTitle()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 		if snapshot := a.pendingGeneration; snapshot != nil {
 			ui.Text(c, tx.SendingDiffNotice(len(snapshot.paths), snapshot.sourceName))
 			ui.Text(c, snapshot.modelName).SingleLine().Tooltip(snapshot.modelName).FontWeight(500)
@@ -228,7 +228,7 @@ func (a *app) generationConsentDialog(c *ui.Context, tx locales.Messages) {
 			quietButton(c.Key("cancel-generation-consent"), tx.Cancel(), "").OnClick(func() {
 				a.pendingGeneration, a.generationConsentOpen = nil, false
 			})
-			ui.PrimaryButton(c.Key("confirm-generation-consent"), tx.SendAndGenerate()).MinHeight(40).Padding(8, 20).FontWeight(500).
+			ui.PrimaryButton(c.Key("confirm-generation-consent"), tx.SendAndGenerate()).MinHeight(actionHeight).Padding(8, 20).FontWeight(500).
 				OnClick(a.confirmGeneration)
 		})
 	}).Width(560).MaxWidthPercent(90).Padding(24).Gap(16).Label(tx.SendingDiffTitle()).Dismissed() {

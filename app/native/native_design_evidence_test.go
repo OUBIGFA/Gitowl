@@ -46,7 +46,23 @@ func designEvidenceApp(t *testing.T, now time.Time, section string) *app {
 	if section == "history" {
 		a.tab = historyTab
 	}
-	ref := backend.KernelRepositoryReference{ID: 1, Path: "fixture/travel-notes"}
+	// The production file tree reads disk. A real isolated fixture avoids an
+	// unrelated missing-directory error in every normal-state design capture.
+	root := t.TempDir()
+	for name, content := range map[string]string{
+		"docs/routes/lake-district.md": "# 湖区旅行\n\n## 第一天\n\n环湖步行，傍晚整理照片。\n",
+		"budget.csv":                   "item,amount\ntransport,120\n",
+		"photos/day-one/readme.txt":    "Keep the original photographs here.\n",
+	} {
+		filename := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(filename), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filename, []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ref := backend.KernelRepositoryReference{ID: 1, Path: root}
 	two, one, zero := 2, 1, 0
 	repository := backend.KernelRepository{KernelRepositoryReference: ref, Name: "travel-notes", Kind: "repository", Local: &backend.KernelRepositoryLocal{Ahead: &two, Behind: &one, ChangedFiles: 4}}
 	a.repo = &backend.Repository{ID: 1, Path: ref.Path, Name: repository.Name}

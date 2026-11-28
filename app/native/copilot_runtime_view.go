@@ -25,7 +25,7 @@ func renderCopilotRuntimeNotice(c *ui.Context, state *backend.KernelCopilotRunti
 		return
 	}
 	label := func(key string) string { return workspaceLabel(c.Locale(), "copilotRuntime."+key) }
-	ui.Column(c.Key("copilot-runtime")).FillWidth().Shrink(0).Gap(6).Margin(0, 0, 12, 0).Children(func() {
+	ui.Column(c.Key("copilot-runtime")).FillWidth().Shrink(0).Gap(8).Margin(0, 0, 12, 0).Children(func() {
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 			text := label(state.Phase)
 			if state.Phase == "downloading" && state.Total > 0 {

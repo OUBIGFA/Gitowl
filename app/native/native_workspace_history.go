@@ -86,14 +86,9 @@ func fileStatusColor(t *ui.Theme, status string) ui.Color {
 	return t.TextMuted
 }
 
-// One author keeps one hue, at the low chroma of this workspace, so the
-// avatars locate people without shouting. MyGo's own hue is too vivid here.
+// Initials identify the author without introducing an unrelated color palette.
 func authorAvatar(c *ui.Context, name string) ui.Element {
-	hue := uint32(2166136261)
-	for index := 0; index < len(name); index++ {
-		hue = (hue ^ uint32(name[index])) * 16777619
-	}
-	return ui.Avatar(c, name, nil).Size(24, 24).Shrink(0).Background(ui.Oklch(0.6, 0.06, float32(hue%360)))
+	return ui.Avatar(c, name, nil).Size(24, 24).Shrink(0).Background(c.Theme().SurfacePressed).TextColor(c.Theme().Text)
 }
 
 // A tag is a release landmark: a quiet pill beside the summary. A tag the
@@ -105,9 +100,9 @@ func historyTag(c *ui.Context, tx locales.Messages, tag string, unpushed bool, a
 	if unpushed {
 		color, background, tooltip = accent, accent.Alpha(0.1), tx.TagNotPushed(tag)
 	}
-	ui.Row(c.Key("tag:"+tag)).Shrink(0).Gap(4).Padding(2, 8).Radius(radiusPill).Background(background).AlignItems(ui.Center).Tooltip(tooltip).Children(func() {
+	ui.Row(c.Key("tag:"+tag)).Shrink(0).Gap(4).Padding(4, 8).Radius(radiusPill).Background(background).AlignItems(ui.Center).Tooltip(tooltip).Children(func() {
 		ui.Icon(c, icons["tag"]).FontSize(12).TextColor(color)
-		ui.Text(c, tag).FontSize(t.Rem(13.0 / 15)).TextColor(color).SingleLine().MaxWidth(140)
+		ui.Text(c, tag).FontSize(t.Rem(textSecondary / textBody)).TextColor(color).SingleLine().MaxWidth(140)
 	})
 }
 
@@ -191,35 +186,36 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 	baseTheme := c.Theme()
 	listTheme := *baseTheme
 	if !c.Preferences().HighContrast {
-		selected := baseTheme.Background.Mix(baseTheme.Text, 0.02)
+		selected := baseTheme.Background.Mix(baseTheme.Text, 0.045)
 		listTheme.Accent, listTheme.InactiveAccent, listTheme.AccentText = selected, selected, baseTheme.Text
-		listTheme.SurfaceHover = baseTheme.Background.Mix(baseTheme.Text, 0.025)
+		listTheme.SurfaceHover = baseTheme.SurfaceHover
 	}
 	c.SetTheme(&listTheme)
 	defer c.SetTheme(baseTheme)
-	small := c.Theme().Rem(14.0 / 15)
+	small := c.Theme().Rem(textSecondary / textBody)
 	list := ui.List(c.Key("workspace-history-list"), listState, len(rows), func(i int) {
 		if rows[i].commit < 0 {
 			// The pinned heading needs the canvas color, or records show through.
-			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(14, 4, 4, 4).Gap(10).AlignItems(ui.Center).Background(baseTheme.Background).Children(func() {
-				ui.Text(c, historyDayLabel(c, rows[i].date)).FontSize(c.Theme().Rem(13.0 / 15)).FontWeight(500).TextColor(baseTheme.TextMuted).NoWrap().Role(ui.RoleHeading).Level(2)
-				ui.Box(c).Grow(1).Height(1).Background(baseTheme.Background.Mix(baseTheme.Text, 0.10))
+			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(16, 4, 4, 4).Gap(12).AlignItems(ui.Center).Background(baseTheme.Background).Children(func() {
+				ui.Text(c, historyDayLabel(c, rows[i].date)).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(500).TextColor(baseTheme.TextMuted).NoWrap().Role(ui.RoleHeading).Level(2)
 			})
 			return
 		}
 		commit := commits[rows[i].commit]
 		chosen := state.workspaceHistorySelection.Has(commit.SHA)
-		surface, border := baseTheme.Surface, baseTheme.Background.Mix(baseTheme.Text, 0.11)
+		surface := baseTheme.Background
 		if chosen {
-			surface, border = baseTheme.Surface.Mix(baseTheme.Text, 0.015), baseTheme.Focus
+			surface = listTheme.Accent
 		}
+		// Records are one continuous reading surface. Only selection adds a
+		// background; a system-contrast outline remains available when needed.
+		row := ui.Column(c.Key(commit.SHA)).FillWidth().Padding(16).Gap(12).Background(surface).Radius(radiusControl).Label(commit.Summary)
 		if c.Preferences().HighContrast {
-			surface, border = baseTheme.Background, baseTheme.Text
+			row.Background(baseTheme.Background).Border(1, baseTheme.Text)
 			if chosen {
-				border = baseTheme.Focus
+				row.BorderColor(baseTheme.Focus)
 			}
 		}
-		row := ui.Column(c.Key(commit.SHA)).FillWidth().Padding(14, 16, 12, 16).Gap(10).Background(surface).Border(1, border).Radius(radiusControl).Label(commit.Summary)
 		row.Children(func() {
 			ui.Text(c.Key("title"), commit.Summary).FillWidth().MinWidth(0).MaxLines(2).FontSize(c.Theme().Rem(16.0 / 15)).FontWeight(500).TextColor(baseTheme.Text).Tooltip(commit.Summary)
 			ui.Row(c.Key("author")).FillWidth().MinWidth(0).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
@@ -233,9 +229,9 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 						color = baseTheme.Accent
 					}
 					label := workspaceLabel(locale, key)
-					ui.Row(c.Key("sync")).Shrink(0).Padding(2, 8).Gap(4).Radius(radiusInner).Background(color.Alpha(0.08)).AlignItems(ui.Center).Label(label).Children(func() {
+					ui.Row(c.Key("sync")).Shrink(0).Padding(4, 8).Gap(4).Radius(radiusInner).Background(color.Alpha(0.08)).AlignItems(ui.Center).Label(label).Children(func() {
 						ui.Icon(c, icons[icon]).FontSize(13).TextColor(color)
-						ui.Text(c, label).FontSize(c.Theme().Rem(12.5 / 15)).TextColor(color).NoWrap()
+						ui.Text(c, label).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(color).NoWrap()
 					})
 				}
 			})
@@ -261,9 +257,9 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 				})
 			}
 			// The file scope and SHA share a footer within this same record.
-			// Expanded file names remain inside its border, never between two
+			// Expanded file names remain inside its group, never between two
 			// authors' records or in a disconnected details pane.
-			ui.Column(c.Key("changes")).FillWidth().Gap(6).Padding(6, 0, 0, 0).Border(1, baseTheme.Text.Alpha(0.1)).BorderWidth(1, 0, 0, 0).Children(func() {
+			ui.Column(c.Key("changes")).FillWidth().Gap(8).Padding(4, 0, 0, 0).Children(func() {
 				ui.Row(c.Key("metadata")).FillWidth().MinWidth(0).MinHeight(28).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
 					if summary, ok := state.workspaceHistorySummaries[commit.SHA]; ok {
 						expanded := state.workspaceHistoryFilesSHA == commit.SHA
@@ -305,7 +301,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 					if menu := workspaceMenu(workspace, "commit", commit.SHA); menu != nil {
 						for index, entry := range menu.Items {
 							if entry.LabelKey == "workspace.copySHA" {
-								button := ui.ButtonBase(c.Key("history-copy-sha")).MinHeight(28).Padding(4, 6).Gap(6).Shrink(0).
+								button := ui.ButtonBase(c.Key("history-copy-sha")).MinHeight(28).Padding(4, 4).Gap(8).Shrink(0).
 									Label(workspaceLabel(locale, entry.LabelKey)).Tooltip(commit.SHA).Description(commit.SHA).Disabled(!entry.Enabled)
 								quietSurface(c, button).Children(func() {
 									ui.Text(c, commit.ShortSHA).FontSize(small).Font(workspaceCodeFont()).TextColor(baseTheme.TextMuted).NoWrap()
@@ -332,7 +328,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 		row.PopoverMenu(func(m *ui.Menu) { renderWorkspaceMenu(m, locale, workspaceMenu(workspace, "commit", commit.SHA), send) })
 		// MyGo draws native scrollbars over the container. Reserve their full hit
 		// area beside the rows, so neither the thumb nor dragging covers a record.
-	}).Gap(10).Padding(0, 20, 0, 0).ScrollbarStyle(ui.ScrollbarStyle{TrackWidth: 12}).KeepScrollbars(true).TrackScroll(&state.workspaceHistoryScroll).Grow(1).MinHeight(0).FillWidth().Label(workspaceLabel(locale, "workspace.history")).Children(func() {
+	}).Gap(12).Padding(0, 20, 0, 0).ScrollbarStyle(ui.ScrollbarStyle{TrackWidth: 12}).KeepScrollbars(true).TrackScroll(&state.workspaceHistoryScroll).Grow(1).MinHeight(0).FillWidth().Label(workspaceLabel(locale, "workspace.history")).Children(func() {
 		if len(commits) == 0 && showEmpty {
 			emptyStateIcon(c, "history", locales.In(locale).NoHistory())
 		}
@@ -413,7 +409,7 @@ func (a *app) workspaceHistoryReview(c *ui.Context) bool {
 	}
 	if len(selected.HistorySelection) > 1 {
 		// One record already shows its own change size beside the file count.
-		ui.Text(c, tx.CommitStats(selected.HistoryLinesAdded, selected.HistoryLinesDeleted)).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, tx.CommitStats(selected.HistoryLinesAdded, selected.HistoryLinesDeleted)).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	}
 	if len(selected.HistoryFiles) == 0 {
 		emptyState(c, tx.NoCommitFiles())
@@ -429,7 +425,7 @@ func (a *app) workspaceHistoryReview(c *ui.Context) bool {
 			// The name leads; its folder is context, as in the changes list.
 			ui.Text(c, path.Base(file.Path)).SingleLine().Shrink(1).MinWidth(0)
 			if directory := path.Dir(file.Path); directory != "." {
-				ui.Text(c, directory).FontSize(c.Theme().Rem(13.5 / 15)).TextColor(c.Theme().TextMuted).SingleLine().Grow(1).MinWidth(0)
+				ui.Text(c, directory).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).SingleLine().Grow(1).MinWidth(0)
 			} else {
 				ui.Spacer(c)
 			}

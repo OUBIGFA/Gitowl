@@ -61,7 +61,7 @@ func (a *app) view(c *ui.Context) {
 			}
 			content := ui.Column(c.Key("workspace-content")).Grow(1).MinHeight(0).FillWidth()
 			if editorWorkspace {
-				content.Padding(10, 16, 16, 16)
+				content.Padding(12, 16, 16, 16)
 			} else if expandedDiff {
 				// The diff pane owns everything right of the overview: it runs to
 				// the window's right and bottom edges instead of a centered column.
@@ -115,14 +115,14 @@ func (a *app) projectRail(c *ui.Context, tx locales.Messages, colors workspaceCo
 	bar := c.TitleBar()
 	ui.Column(c.Key("project-rail")).Fill().Background(colors.rail).Children(func() {
 		ui.Row(c.Key("brand-titlebar")).Height(max(48, bar.Height)).Padding(0, 16, 0, 20+bar.Left).
-			AlignItems(ui.Center).Gap(10).DragWindow().Children(func() {
+			AlignItems(ui.Center).Gap(12).DragWindow().Children(func() {
 			if a.logo != nil {
 				ui.Image(c, a.logo).Size(24, 24).Fit(ui.Contain).Label(tx.AppName()).Shrink(0)
 			}
 			ui.Text(c, tx.AppName()).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(500).NoWrap()
 		})
 		ui.Column(c).Grow(1).MinHeight(0).Padding(8, 12, 0, 12).Gap(4).Children(func() {
-			quietButton(c.Key("open-repository"), tx.OpenRepository(), "plus").Height(36).Padding(6, 8).FillWidth().Justify(ui.Start).
+			quietButton(c.Key("open-repository"), tx.OpenRepository(), "plus").Height(controlHeight).Padding(4, 8).FillWidth().Justify(ui.Start).
 				Disabled(!a.ready || a.savingVersion).OnClick(a.showOpen)
 			if a.core != nil && a.repo != nil {
 				a.notebookRail(c, tx, colors)
@@ -134,7 +134,7 @@ func (a *app) projectRail(c *ui.Context, tx locales.Messages, colors workspaceCo
 				// A second current-project heading would duplicate context and
 				// push the task navigation away from the chosen project.
 				if a.core == nil {
-					ui.Row(c.Key("current-project")).Height(44).Padding(0, 8).Margin(20, 0, 8, 0).Gap(10).AlignItems(ui.Center).
+					ui.Row(c.Key("current-project")).Height(44).Padding(0, 8).Margin(20, 0, 8, 0).Gap(12).AlignItems(ui.Center).
 						Tooltip(a.repo.Path).Children(func() {
 						ui.Icon(c, icons["folder-open"]).FontSize(18).Shrink(0).TextColor(c.Theme().TextMuted)
 						ui.Text(c, a.repo.Name).FontWeight(500).SingleLine().Grow(1).MinWidth(0)
@@ -142,11 +142,11 @@ func (a *app) projectRail(c *ui.Context, tx locales.Messages, colors workspaceCo
 				}
 			}
 		})
-		ui.Column(c).Padding(10, 12, 12, 12).Gap(8).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
+		ui.Column(c).Padding(12, 12, 12, 12).Gap(8).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
 			if a.core == nil && !a.commitCapable {
-				ui.Text(c, tx.ReadOnly()).FontSize(c.Theme().Rem(14.0/15)).TextColor(c.Theme().TextMuted).Padding(0, 8)
+				ui.Text(c, tx.ReadOnly()).FontSize(c.Theme().Rem(textSecondary/textBody)).TextColor(c.Theme().TextMuted).Padding(0, 8)
 			}
-			quietButton(c.Key("settings"), tx.Settings(), "settings").Height(36).Padding(6, 8).FillWidth().Justify(ui.Start).
+			quietButton(c.Key("settings"), tx.Settings(), "settings").Height(controlHeight).Padding(4, 8).FillWidth().Justify(ui.Start).
 				OnClick(func() { a.showSettings(settingsInterface) })
 		})
 	})
@@ -155,9 +155,9 @@ func (a *app) projectRail(c *ui.Context, tx locales.Messages, colors workspaceCo
 // Task navigation belongs to the selected project. Keeping it out of the
 // repository collection gives each selection one unambiguous meaning.
 func (a *app) workspaceTaskBar(c *ui.Context, tx locales.Messages, colors workspaceColors, padding float32) {
-	ui.Column(c.Key("workspace-taskbar")).FillWidth().Shrink(0).Padding(6, padding, 8, padding).
+	ui.Column(c.Key("workspace-taskbar")).FillWidth().Shrink(0).Padding(4, padding, 8, padding).
 		BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Gap(8).Children(func() {
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(6).Children(func() {
+		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
 			if a.core == nil {
 				a.reviewTabs(c, tx, colors)
 			}
@@ -175,7 +175,7 @@ func (a *app) reviewTabs(c *ui.Context, tx locales.Messages, colors workspaceCol
 		label string
 		tab   int
 	}{{tx.Changes(), changesTab}, {tx.History(), historyTab}} {
-		button := ui.ButtonBase(c.Key(nav.tab)).Height(32).Padding(6, 12).Gap(6).AlignItems(ui.Center).Label(nav.label)
+		button := ui.ButtonBase(c.Key(nav.tab)).Height(compactHeight).Padding(4, 12).Gap(8).AlignItems(ui.Center).Label(nav.label)
 		quietSurface(c, button)
 		if a.tab == nav.tab {
 			button.Background(colors.selected).FontWeight(500).Value(tx.CurrentPage())
@@ -183,7 +183,7 @@ func (a *app) reviewTabs(c *ui.Context, tx locales.Messages, colors workspaceCol
 		button.Children(func() {
 			ui.Text(c, nav.label).NoWrap()
 			if nav.tab == changesTab && a.status != nil {
-				ui.Text(c, i18n.FormatNumber(c.Locale(), len(a.status.Files), i18n.NumberOptions{})).FontSize(c.Theme().Rem(13.0 / 15)).FontFeatures("tnum").TextColor(c.Theme().TextMuted)
+				ui.Text(c, i18n.FormatNumber(c.Locale(), len(a.status.Files), i18n.NumberOptions{})).FontSize(c.Theme().Rem(textSecondary / textBody)).FontFeatures("tnum").TextColor(c.Theme().TextMuted)
 			}
 		}).OnClick(func() { a.navigateWorkspace(nav.tab) })
 	}
@@ -194,7 +194,7 @@ func (a *app) workspaceTitleBar(c *ui.Context, tx locales.Messages, padding floa
 	// MyGo/system owns the caption buttons. The entire otherwise quiet top
 	// band drags the window, and real controls stay clear of its reserved room.
 	ui.Row(c.Key("workspace-titlebar")).Height(max(48, bar.Height)).Shrink(0).
-		Padding(0, bar.Right+padding, 0, padding).AlignItems(ui.Center).Gap(10).DragWindow().Children(func() {
+		Padding(0, bar.Right+padding, 0, padding).AlignItems(ui.Center).Gap(12).DragWindow().Children(func() {
 		if a.repo != nil {
 			ui.Text(c, a.repo.Name).SingleLine().MinWidth(0).MaxWidth(260).Shrink(1).FontWeight(500).Tooltip(a.repo.Path)
 			if a.core != nil {
@@ -206,8 +206,8 @@ func (a *app) workspaceTitleBar(c *ui.Context, tx locales.Messages, padding floa
 				if a.status.Branch != nil {
 					branch = *a.status.Branch
 				}
-				anchor := ui.ButtonBase(c.Key("branch-details")).Height(32).MaxWidth(200).Shrink(1).
-					Padding(6, 8).Gap(8).Label(tx.BranchDetails()).Tooltip(branch)
+				anchor := ui.ButtonBase(c.Key("branch-details")).Height(compactHeight).MaxWidth(200).Shrink(1).
+					Padding(4, 8).Gap(8).Label(tx.BranchDetails()).Tooltip(branch)
 				quietSurface(c, anchor).Children(func() {
 					ui.Icon(c, icons["git-branch"]).FontSize(18).Shrink(0)
 					ui.Text(c, branch).SingleLine().MinWidth(0).Grow(1)
@@ -354,7 +354,7 @@ func (a *app) changesOverview(c *ui.Context, tx locales.Messages, colors workspa
 		// With saving available, the composer beside Save states the scope
 		// and each row's chevron says how to open it.
 		if !a.commitCapable {
-			ui.Text(c, tx.ReviewFilesHint()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).NoWrap()
+			ui.Text(c, tx.ReviewFilesHint()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).NoWrap()
 		}
 	})
 	a.fileList(c, tx, a.status.Files, a.changesList.list(), colors)
@@ -383,7 +383,7 @@ func (a *app) fileList(c *ui.Context, tx locales.Messages, files []backend.File,
 					OnChange(func() { a.changeIncluded(file.Path, included == ui.CheckOn) })
 			}
 			button := ui.ButtonBase(c.Key("open-file")).Height(48).Grow(1).Shrink(1).MinWidth(0).
-				Padding(8, 10).Gap(12).Label(tx.OpenFile(file.Path)).Tooltip(file.Path).Disabled(!a.ready)
+				Padding(8, 12).Gap(12).Label(tx.OpenFile(file.Path)).Tooltip(file.Path).Disabled(!a.ready)
 			quietSurface(c, button).Children(func() {
 				ui.Icon(c, icons[fileIcon(file.Path, file.IsSubmodule)]).FontSize(18).Shrink(0).TextColor(c.Theme().TextMuted)
 				ui.Text(c, file.Path).SingleLine().Grow(1).MinWidth(0)
@@ -455,11 +455,11 @@ func (a *app) historyPage(c *ui.Context, tx locales.Messages) {
 	a.commitsList.list().Key = func(i int) any { return commits[i].SHA }
 	a.commitsList.list().Selected, a.commitsList.list().Label = nil, nil
 	ui.List(c.Key("commits"), a.commitsList.list(), len(commits), func(i int) {
-		button := ui.ButtonBase(c).Height(68).FillWidth().Padding(10, 12).Gap(16).Label(commits[i].Summary).Disabled(!a.ready)
+		button := ui.ButtonBase(c).Height(68).FillWidth().Padding(12, 12).Gap(16).Label(commits[i].Summary).Disabled(!a.ready)
 		quietSurface(c, button).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(6).Children(func() {
+			ui.Column(c).Grow(1).MinWidth(0).Gap(8).Children(func() {
 				ui.Text(c, commits[i].Summary).SingleLine().FontWeight(500)
-				ui.Text(c, commitDetails(c, tx, commits[i])).SingleLine().FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+				ui.Text(c, commitDetails(c, tx, commits[i])).SingleLine().FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 			})
 			ui.Icon(c, icons["chevron-right"]).FontSize(18).TextColor(c.Theme().TextMuted)
 		}).OnClick(func() { a.openVersion(i) })
@@ -489,7 +489,7 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 	title := func() {
 		// The file name leads; its folder is quiet context and its change size
 		// follows, as in the file list the review was opened from.
-		ui.Row(c.Key("review-title")).Grow(1).MinWidth(0).Gap(10).AlignItems(ui.Center).Children(func() {
+		ui.Row(c.Key("review-title")).Grow(1).MinWidth(0).Gap(12).AlignItems(ui.Center).Children(func() {
 			name, directory := label, ""
 			if selected {
 				name = path.Base(file.Path)
@@ -499,7 +499,7 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 			}
 			ui.Text(c, name).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(500).SingleLine().Shrink(1).MinWidth(0).Tooltip(label).Role(ui.RoleHeading).Level(1).Label(label)
 			if directory != "" && width >= 420 {
-				ui.Text(c, directory).FontSize(c.Theme().Rem(13.5 / 15)).TextColor(c.Theme().TextMuted).SingleLine().Shrink(3).MinWidth(0).Tooltip(label)
+				ui.Text(c, directory).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).SingleLine().Shrink(3).MinWidth(0).Tooltip(label)
 			}
 			if added, deleted := patchStats(a.preview); added+deleted > 0 && !a.loadingDiff {
 				changeStats(c, tx, added, deleted)
@@ -542,18 +542,18 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 		}
 	}
 	if inline {
-		ui.Row(c.Key("diff-heading")).FillWidth().MinHeight(36).Gap(8).AlignItems(ui.Center).Margin(0, 0, 8, 0).Children(func() {
+		ui.Row(c.Key("diff-heading")).FillWidth().MinHeight(controlHeight).Gap(8).AlignItems(ui.Center).Margin(0, 0, 8, 0).Children(func() {
 			title()
 			if a.core != nil && a.repo != nil && selected {
 				if width < 520 {
-					iconButton(c.Key("edit-review-file"), bookLabel(c, "Edit"), "file-code").Size(32, 32).Padding(7).OnClick(func() { a.openNote(file.Path) })
+					iconButton(c.Key("edit-review-file"), bookLabel(c, "Edit"), "file-code").Size(32, 32).Padding(8).OnClick(func() { a.openNote(file.Path) })
 				} else {
-					quietButton(c.Key("edit-review-file"), bookLabel(c, "Edit"), "file-code").Height(32).MinHeight(32).Padding(4, 10).Gap(6).FontSize(c.Theme().Rem(14.0 / 15)).OnClick(func() { a.openNote(file.Path) })
+					quietButton(c.Key("edit-review-file"), bookLabel(c, "Edit"), "file-code").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Gap(8).FontSize(c.Theme().Rem(textSecondary / textBody)).OnClick(func() { a.openNote(file.Path) })
 				}
 			}
 			a.workspaceDiffToggle(c, tx)
 		})
-		ui.Row(c.Key("diff-controls")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Margin(0, 0, 10, 0).Children(func() {
+		ui.Row(c.Key("diff-controls")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Margin(0, 0, 12, 0).Children(func() {
 			inclusion()
 			a.nativeDiffControls(c, true)
 			optionsControls()
@@ -569,7 +569,7 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 		})
 	}
 	if selected && file.OldPath != "" {
-		ui.Text(c, tx.PreviousPath(file.OldPath)).TextColor(c.Theme().TextMuted).Margin(0, 0, 10, 0)
+		ui.Text(c, tx.PreviousPath(file.OldPath)).TextColor(c.Theme().TextMuted).Margin(0, 0, 12, 0)
 	}
 	if !inline && a.preview != nil && len(a.preview.patches) > 0 {
 		ui.Row(c.Key("review-options")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Margin(0, 0, 8, 0).Children(optionsControls)
@@ -656,7 +656,7 @@ func (a *app) previewView(c *ui.Context, tx locales.Messages, width float32) {
 			}
 		} else {
 			ui.List(c, a.patchList.list(), len(p.patches), func(i int) {
-				ui.Text(c, p.patches[i].file.NewName).Padding(10, 12).SingleLine()
+				ui.Text(c, p.patches[i].file.NewName).Padding(12, 12).SingleLine()
 				editor.DiffView(c.Key(i), p.patches[i].state).FillWidth()
 			}).Grow(1).MinHeight(0).FillWidth().Label(tx.DiffTitle())
 		}
@@ -692,14 +692,14 @@ func imageSide(c *ui.Context, tx locales.Messages, label string, image ui.ImageS
 			emptyState(c, tx.ImageMissing())
 		} else {
 			ui.Image(c, image).Grow(1).FillWidth().MinHeight(0).Fit(ui.Contain).Label(label)
-			ui.Text(c, tx.ImageInfo(blob.MediaType, blob.Bytes)).SingleLine().FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+			ui.Text(c, tx.ImageInfo(blob.MediaType, blob.Bytes)).SingleLine().FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		}
 	})
 }
 
 func (a *app) openDialog(c *ui.Context, tx locales.Messages) {
 	if ui.Modal(c.Key("open-dialog"), &a.openModal, func() {
-		ui.Text(c, tx.OpenRepository()).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500)
+		ui.Text(c, tx.OpenRepository()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 		if a.core != nil && !a.opening {
 			// One clear entry point, followed by the original three workflows.
 			// Repository creation/clone/add and their recovery stay in the kernel.
@@ -710,12 +710,12 @@ func (a *app) openDialog(c *ui.Context, tx locales.Messages) {
 			} {
 				label := nativeDialogLabel(c.Locale(), "repositoryDialog."+option.title)
 				item, available := nativeMenuAction(a.coreSnapshot.Menu.Items, option.action)
-				button := ui.ButtonBase(c.Key(option.action)).FillWidth().Padding(14, 12).Gap(12).Border(1, c.Theme().Border).Background(c.Theme().Surface).Label(label).Disabled(!a.ready || !available || !item.Enabled)
+				button := ui.ButtonBase(c.Key(option.action)).FillWidth().Padding(16, 12).Gap(12).Border(1, c.Theme().Border).Background(c.Theme().Surface).Label(label).Disabled(!a.ready || !available || !item.Enabled)
 				quietSurface(c, button).Children(func() {
 					ui.Icon(c, icons[option.icon]).FontSize(20).Shrink(0)
 					ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 						ui.Text(c, label).FontWeight(500)
-						ui.Text(c, nativeDialogLabel(c.Locale(), "repositoryDialog."+option.detail)).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(14.0 / 15))
+						ui.Text(c, nativeDialogLabel(c.Locale(), "repositoryDialog."+option.detail)).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(textSecondary / textBody))
 					})
 					ui.Icon(c, icons["chevron-right"]).FontSize(16).Shrink(0)
 				}).OnClick(func() {
@@ -729,11 +729,11 @@ func (a *app) openDialog(c *ui.Context, tx locales.Messages) {
 		}
 		ui.Text(c, tx.RepositoryPath())
 		ui.Row(c).Gap(8).Children(func() {
-			if ui.TextInput(c.Key("repository-path"), &a.pathDraft).Grow(1).MinWidth(0).Height(40).
+			if ui.TextInput(c.Key("repository-path"), &a.pathDraft).Grow(1).MinWidth(0).Height(actionHeight).
 				Placeholder(tx.RepositoryPathPlaceholder()).Label(tx.RepositoryPath()).AutoFocus().Submitted() {
 				a.openRepository(a.pathDraft)
 			}
-			quietButton(c, tx.Browse(), "folder-open").Height(40).Disabled(a.browsing || a.chooseDirectory == nil).
+			quietButton(c, tx.Browse(), "folder-open").Height(actionHeight).Disabled(a.browsing || a.chooseDirectory == nil).
 				OnClick(func() { a.browse(tx.OpenRepository()) })
 		})
 		if a.browseErr != nil {
@@ -747,7 +747,7 @@ func (a *app) openDialog(c *ui.Context, tx locales.Messages) {
 		}
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 			quietButton(c, tx.Cancel(), "").OnClick(a.cancelOpen)
-			ui.PrimaryButton(c, tx.Open()).Height(40).Padding(8, 20).FontWeight(500).
+			ui.PrimaryButton(c, tx.Open()).Height(actionHeight).Padding(8, 20).FontWeight(500).
 				Disabled(!a.ready || strings.TrimSpace(a.pathDraft) == "").OnClick(func() { a.openRepository(a.pathDraft) })
 		})
 	}).Width(560).MaxWidthPercent(90).Padding(24).Gap(16).Label(tx.OpenRepository()).Dismissed() {

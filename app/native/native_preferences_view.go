@@ -99,10 +99,10 @@ func renderPreferencePage(c *ui.Context, popup *backend.KernelPopupPresentation,
 		for start := 0; start < len(groups); start += columns {
 			ui.Row(c.Key(start)).FillWidth().Gap(24).Shrink(0).AlignItems(ui.Start).Children(func() {
 				for _, group := range groups[start:min(start+columns, len(groups))] {
-					ui.Column(c.Key(group.title)).Grow(1).Basis(0).MinWidth(0).Gap(14).Shrink(0).Children(func() {
+					ui.Column(c.Key(group.title)).Grow(1).Basis(0).MinWidth(0).Gap(16).Shrink(0).Children(func() {
 						if group.title != "" {
-							ui.Text(c, nativeDialogLabel(c.Locale(), group.title)).FillWidth().FontSize(c.Theme().Rem(13.0 / 15)).FontWeight(500).
-								TextColor(c.Theme().TextMuted).Padding(0, 0, 6, 0).BorderWidth(0, 0, 1, 0).BorderColor(hairline).Role(ui.RoleHeading).Level(3)
+							ui.Text(c, nativeDialogLabel(c.Locale(), group.title)).FillWidth().FontSize(c.Theme().FontSize).FontWeight(600).
+								TextColor(c.Theme().Text).Padding(0, 0, 8, 0).Role(ui.RoleHeading).Level(3)
 						}
 						for _, id := range group.fields {
 							renderField(id, group.title)
@@ -145,7 +145,7 @@ func renderPreferencePage(c *ui.Context, popup *backend.KernelPopupPresentation,
 							col := ui.Column(c.Key(id)).Grow(1).Basis(0).MinWidth(0)
 							if field, ok := fields[id]; ok && field.Kind == "checkbox" {
 								// Vertically center standalone checkboxes beside 40-DIP inputs/selects.
-								col.MinHeight(40).Justify(ui.Center)
+								col.MinHeight(actionHeight).Justify(ui.Center)
 							}
 							col.Children(func() { renderField(id, "") })
 						}
@@ -161,7 +161,7 @@ func renderPreferencePage(c *ui.Context, popup *backend.KernelPopupPresentation,
 }
 
 func renderPreferenceTool(c *ui.Context, action backend.KernelDialogAction, form *nativeDialogForm, send func(backend.KernelDialogAction)) {
-	button := quietButton(c, nativeDialogLabel(c.Locale(), action.LabelKey), "").MinHeight(36).AlignSelf(ui.Start).
+	button := quietButton(c, nativeDialogLabel(c.Locale(), action.LabelKey), "").MinHeight(controlHeight).AlignSelf(ui.Start).
 		Disabled(action.Disabled || send == nil || form.busy || form.validating() || form.navigationPending || form.pendingNavigation != "")
 	if action.Destructive {
 		button.TextColor(c.Theme().Danger)

@@ -160,11 +160,11 @@ func (a *app) coreGenerationMenu(c *ui.Context, tx locales.Messages) {
 	caption := name + " · " + language
 	// A quiet chip, not a full-width field: the model is a setting of the
 	// generate action beside it, chosen rarely and read at a glance.
-	anchor := ui.ButtonBase(c.Key("generation-settings-summary")).Height(36).Padding(6, 8).Gap(6).AlignItems(ui.Center).Shrink(1).MinWidth(0).MaxWidth(240).
+	anchor := ui.ButtonBase(c.Key("generation-settings-summary")).Height(controlHeight).Padding(4, 8).Gap(8).AlignItems(ui.Center).Shrink(1).MinWidth(0).MaxWidth(240).
 		Label(tx.GenerationModel() + " / " + tx.GenerationLanguage()).Value(caption).Tooltip(tx.GenerationModel() + " · " + caption)
 	quietSurface(c, anchor).Children(func() {
 		ui.Icon(c, icons["bot"]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
-		ui.Text(c, caption).FontSize(c.Theme().Rem(14.0 / 15)).SingleLine().Shrink(1).MinWidth(0).TextColor(c.Theme().TextMuted)
+		ui.Text(c, caption).FontSize(c.Theme().Rem(textSecondary / textBody)).SingleLine().Shrink(1).MinWidth(0).TextColor(c.Theme().TextMuted)
 		ui.Icon(c, icons["chevron-down"]).FontSize(14).Shrink(0).TextColor(c.Theme().TextMuted)
 	}).OnClick(func() { a.coreGenerationChoicesOpen = !a.coreGenerationChoicesOpen })
 	ui.Popover(c.Key("generation-settings-popover"), anchor, &a.coreGenerationChoicesOpen, func() { a.coreGenerationChoices(c, tx) }).Width(520).MaxWidthPercent(94).Padding(16).Gap(12)
@@ -228,17 +228,17 @@ func (a *app) coreGenerationChoices(c *ui.Context, tx locales.Messages) {
 	if a.generationLanguageCustom {
 		ui.Field(c, tx.GenerationLanguageTag(), func() {
 			ui.Row(c).Gap(8).Children(func() {
-				if ui.TextInput(c.Key("generation-language-tag"), &a.generationLanguageDraft).Grow(1).MinWidth(0).Height(36).Placeholder("fr-CA").Label(tx.GenerationLanguageTag()).Disabled(locked).Submitted() {
+				if ui.TextInput(c.Key("generation-language-tag"), &a.generationLanguageDraft).Grow(1).MinWidth(0).Height(controlHeight).Placeholder("fr-CA").Label(tx.GenerationLanguageTag()).Disabled(locked).Submitted() {
 					a.chooseGenerationLanguage(a.generationLanguageDraft)
 				}
-				quietButton(c.Key("apply-generation-language"), tx.ApplyLanguage(), "").Height(36).Disabled(locked).OnClick(func() { a.chooseGenerationLanguage(a.generationLanguageDraft) })
+				quietButton(c.Key("apply-generation-language"), tx.ApplyLanguage(), "").Height(controlHeight).Disabled(locked).OnClick(func() { a.chooseGenerationLanguage(a.generationLanguageDraft) })
 			})
 		}).FillWidth()
 	}
 	if a.generationLanguageErr != nil {
-		ui.Text(c, tx.GenerationLanguageInvalid()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+		ui.Text(c, tx.GenerationLanguageInvalid()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 	}
 	if a.generationSettingsBusy {
-		ui.Text(c, tx.GenerationSettingsWorking()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+		ui.Text(c, tx.GenerationSettingsWorking()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 	}
 }

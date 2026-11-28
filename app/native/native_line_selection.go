@@ -105,7 +105,7 @@ func (a *app) nativeDiffControls(c *ui.Context, compact bool) {
 		button(c.Key("exclude-lines"), label("excludeLines"), "x").Disabled(len(ids) == 0 || a.composerLocked() || a.coreInclusionPending != 0).
 			OnClick(func() { a.includeCoreLineIDs(ids, false, ref, selection) })
 		if !compact {
-			ui.Text(c, label("selectLinesHint")).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(14.0 / 15)).Grow(1).MinWidth(0)
+			ui.Text(c, label("selectLinesHint")).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(textSecondary / textBody)).Grow(1).MinWidth(0)
 		}
 	})
 }

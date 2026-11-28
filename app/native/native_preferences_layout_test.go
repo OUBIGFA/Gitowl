@@ -149,7 +149,12 @@ func TestPreferencesTextFieldsHaveReadableSeparation(t *testing.T) {
 					if gap := label.Bounds.Y - path.Bounds.Y - path.Bounds.H; gap < 12 {
 						t.Fatalf("next label crowds previous input: gap=%v", gap)
 					}
-					visibleControl(t, tt, nativeDialogLabel(locale, "settings.save"), size[0], size[1])
+					save := visibleControl(t, tt, nativeDialogLabel(locale, "settings.save"), size[0], size[1])
+					arguments, ok := tt.AccessByRole(ui.RoleTextField, nativeDialogLabel(locale, "settings.customEditorArguments"))
+					if !ok || arguments.Bounds.Y+arguments.Bounds.H+12 > save.Y {
+						t.Fatalf("settings footer overlaps its last input: input=%+v save=%+v", arguments.Bounds, save)
+					}
+					saveDesignEvidence(t, tt, fmt.Sprintf("settings-%s-%d-dark-%t.png", locale, size[0], dark))
 				})
 			}
 		}
@@ -323,6 +328,7 @@ func TestPreferencesProviderStatesFitScaledText(t *testing.T) {
 							visibleControl(t, tt, label, 1440, 1000)
 						}
 					}
+					saveDesignEvidence(t, tt, fmt.Sprintf("provider-%s-%s-dark-%t.png", state, locale, dark))
 				}
 			})
 		}

@@ -87,7 +87,7 @@ func renderWorkspaceChangesList(c *ui.Context, state *nativeWorkspaceState, list
 				ui.Icon(c, icons[fileIcon(file.Path, file.IsSubmodule)]).FontSize(17).Shrink(0).TextColor(c.Theme().TextMuted)
 				ui.Text(c, path.Base(file.Path)).SingleLine().Shrink(1).MinWidth(0).Tooltip(file.Path)
 				if directory := path.Dir(file.Path); directory != "." {
-					ui.Text(c, directory).FontSize(c.Theme().Rem(13.5 / 15)).TextColor(c.Theme().TextMuted).SingleLine().Grow(1).Shrink(3).MinWidth(0).Padding(0, 4, 0, 0).Tooltip(file.Path)
+					ui.Text(c, directory).FontSize(c.Theme().Rem(textSecondary/textBody)).TextColor(c.Theme().TextMuted).SingleLine().Grow(1).Shrink(3).MinWidth(0).Padding(0, 4, 0, 0).Tooltip(file.Path)
 				} else {
 					ui.Spacer(c)
 				}
@@ -104,7 +104,7 @@ func renderWorkspaceChangesList(c *ui.Context, state *nativeWorkspaceState, list
 		if callbacks.contextMenu != nil {
 			callbacks.contextMenu(c, row, file.ID)
 		}
-	}).Grow(1).MinHeight(0).FillWidth().Gap(2).Padding(6, scrollbarWidth, 0, 0).
+	}).Grow(1).MinHeight(0).FillWidth().Gap(4).Padding(4, scrollbarWidth, 0, 0).
 		BorderWidth(1, 0, 0, 0).BorderColor(baseTheme.Background.Mix(baseTheme.Text, 0.10)).Label(tx.ChangedFiles())
 	if list.Changed() {
 		var ids []string

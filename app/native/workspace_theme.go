@@ -12,21 +12,27 @@ import (
 // and density without stealing the central review canvas from small windows.
 const projectRailWidth float32 = 232
 
-// Canonical border-radius scale across the entire native UI. Inner elements
-// always use a radius smaller than or equal to their enclosing container.
+// Design authority: references/ui-design.md. Keep semantic colors and shared
+// metrics here; new screens consume this scale instead of inventing a palette.
 const (
-	radiusSurface float32 = 12  // Modals, dialogs, composer container
-	radiusControl float32 = 8   // Buttons, inputs, selects, tabs, rows, commit cards, banners
-	radiusInner   float32 = 6   // Nested items inside controls, status pills, sync badges, hunk headers
-	radiusPill    float32 = 999 // True capsule release tags
+	radiusSurface float32 = 16 // Dialogs and floating panels
+	radiusControl float32 = 8  // Buttons, inputs, tabs and rows
+	radiusInner   float32 = 8  // Status labels and hunk headers
+	radiusPill    float32 = 8  // Release labels share the small-control radius
+	controlHeight float32 = 36
+	actionHeight  float32 = 40
+	compactHeight float32 = 32
+	textBody      float32 = 15
+	textSecondary float32 = 14
+	textHeading   float32 = 24
 )
 
 var (
-	dangerOnDark  = ui.Hex("#ffadd1")
-	dangerOnLight = ui.Hex("#92244e")
+	dangerOnDark  = ui.Hex("#efb0b0")
+	dangerOnLight = ui.Hex("#a23434")
 )
 
-// Workspace surfaces are warm graphite, not the desktop accent. High-contrast
+// Neutral surfaces keep the deep-purple brand on actions and focus. High-contrast
 // mode keeps MyGo's system-derived colors; language and text-size preferences
 // still apply in both appearances.
 type workspaceColors struct {
@@ -46,49 +52,44 @@ func workspaceFont(locale string) string {
 
 func setWorkspaceTheme(c *ui.Context) workspaceColors {
 	t := *c.Theme()
-	t.Font, t.FontSize = workspaceFont(c.Locale()), 15*max(1, c.Preferences().TextScale)
+	t.Font, t.FontSize = workspaceFont(c.Locale()), textBody*max(1, c.Preferences().TextScale)
 	t.Radius, t.Spacing = radiusControl, 4
 	colors := workspaceColors{rail: t.Surface, selected: t.SurfacePressed, hairline: t.Border}
 	if !c.Preferences().HighContrast {
 		if t.Dark {
-			t.Background, t.Surface = ui.Hex("#242422"), ui.Hex("#2c2c29")
-			t.SurfaceHover, t.SurfacePressed = ui.Hex("#343430"), ui.Hex("#3b3b36")
-			t.Border, t.Text, t.TextMuted = ui.Hex("#52524b"), ui.Hex("#e8e7e2"), ui.Hex("#b0afa7")
-			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#dedbd2"), ui.Hex("#efede7"), ui.Hex("#c6c2b7"), ui.Hex("#292925")
-			t.Selection, t.Focus = ui.RGBA(208, 195, 217, 0.22), ui.Hex("#b7a5c1")
-			t.Danger, t.Warning, t.Success = dangerOnDark, ui.Hex("#d8b878"), ui.Hex("#8cbe9c")
-			t.Scrollbar = ui.Hex("#8e857a").Alpha(0.7)
-			colors = workspaceColors{rail: ui.Hex("#1e1e1c"), selected: ui.Hex("#363632"), hairline: ui.Hex("#3b3b36")}
+			t.Background, t.Surface = ui.Hex("#202020"), ui.Hex("#282828")
+			t.SurfaceHover, t.SurfacePressed = ui.Hex("#303030"), ui.Hex("#383838")
+			t.Border, t.Text, t.TextMuted = ui.Hex("#767676"), ui.Hex("#eeeeee"), ui.Hex("#b8b8b8")
+			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#c5b5dd"), ui.Hex("#d6c9e7"), ui.Hex("#b4a2d0"), ui.Hex("#251b32")
+			t.Selection, t.Focus = ui.RGBA(197, 181, 221, 0.24), ui.Hex("#c5b5dd")
+			t.Danger, t.Warning, t.Success = dangerOnDark, ui.Hex("#d8bd87"), ui.Hex("#a0c6aa")
+			t.Scrollbar = ui.Hex("#999999").Alpha(0.8)
+			colors = workspaceColors{rail: ui.Hex("#191919"), selected: t.SurfacePressed, hairline: ui.Hex("#505050")}
 		} else {
-			t.Background, t.Surface = ui.Hex("#fafaf7"), ui.Hex("#ffffff")
-			t.SurfaceHover, t.SurfacePressed = ui.Hex("#eeeee8"), ui.Hex("#e4e4dc")
-			t.Border, t.Text, t.TextMuted = ui.Hex("#c9c9bf"), ui.Hex("#292925"), ui.Hex("#66665e")
-			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#42394f"), ui.Hex("#554b62"), ui.Hex("#302938"), ui.Hex("#ffffff")
-			t.Selection, t.Focus = ui.RGBA(71, 59, 78, 0.16), ui.Hex("#80688d")
-			t.Danger, t.Warning, t.Success = dangerOnLight, ui.Hex("#85601e"), ui.Hex("#39714c")
-			t.Scrollbar = ui.Hex("#9b9286").Alpha(0.75)
-			colors = workspaceColors{rail: ui.Hex("#efefe9"), selected: ui.Hex("#e4e4dc"), hairline: ui.Hex("#ddddd4")}
+			t.Background, t.Surface = ui.Hex("#ffffff"), ui.Hex("#f9f9f9")
+			t.SurfaceHover, t.SurfacePressed = ui.Hex("#f0f0f0"), ui.Hex("#ededed")
+			t.Border, t.Text, t.TextMuted = ui.Hex("#949494"), ui.Hex("#181818"), ui.Hex("#6a6a6a")
+			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#4b3267"), ui.Hex("#5c417a"), ui.Hex("#39234f"), ui.Hex("#ffffff")
+			t.Selection, t.Focus = ui.RGBA(75, 50, 103, 0.16), ui.Hex("#6b4b8c")
+			t.Danger, t.Warning, t.Success = dangerOnLight, ui.Hex("#795b22"), ui.Hex("#32623f")
+			t.Scrollbar = ui.Hex("#777777").Alpha(0.8)
+			colors = workspaceColors{rail: ui.Hex("#f4f4f4"), selected: t.SurfacePressed, hairline: ui.Hex("#c4c4c4")}
 		}
 	}
 	c.SetTheme(&t)
 	return colors
 }
 
-// MyGo inverts the primary surface and uses the ordinary surface when the
-// window is inactive. Match that surface instead of putting ordinary danger
-// text on its opposite background; high contrast keeps the native text pair.
+// MyGo uses the ordinary surface while inactive. Match each native state:
+// danger text on the ordinary surface, primary text on the purple surface.
 func workspaceDestructiveText(c *ui.Context, primary bool) ui.Color {
 	t := c.Theme()
 	if !primary || !(c.WindowActive() || t.InactiveAccent == t.Accent) {
 		return t.Danger
 	}
-	if c.Preferences().HighContrast {
-		return t.AccentText
-	}
-	if t.Dark {
-		return dangerOnLight
-	}
-	return dangerOnDark
+	// A destructive primary action keeps the primary's readable text pair;
+	// its verb and confirmation identify the risk without red-on-purple text.
+	return t.AccentText
 }
 
 func workspaceCodeFont() string {

@@ -101,7 +101,7 @@ func (a *app) nativeCommitOptions(c *ui.Context) {
 			ui.Checkbox(c.Key("push-assisted"), &push, label("pushAfter")).Disabled(a.composerLocked()).OnChange(func() {
 				a.commitPreference(func() (backend.KernelResult, error) { return core.PushAfterAssistedCommit(ctx, ref, push) })
 			})
-			ui.Text(c, label("pushNotice")).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+			ui.Text(c, label("pushNotice")).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		}
 		if vm.CoAuthorsAvailable {
 			shown := vm.ShowCoAuthors
@@ -126,7 +126,7 @@ func (a *app) nativeCoAuthorEditor(c *ui.Context, vm *backend.KernelCommitView) 
 		a.coAuthorOwner, a.coAuthorQuery, a.coAuthorChoice = ref.Path, "", ""
 	}
 	ui.Field(c, label("findAuthor"), func() {
-		input := ui.TextInput(c, &a.coAuthorQuery).FillWidth().Height(36).Disabled(a.composerLocked())
+		input := ui.TextInput(c, &a.coAuthorQuery).FillWidth().Height(controlHeight).Disabled(a.composerLocked())
 		input.OnChange(func() {
 			a.coAuthorSearchID++
 			a.coAuthorSearchPending = true
@@ -185,11 +185,11 @@ func (a *app) nativeCommitStatus(c *ui.Context) {
 	}
 	label := func(key string) string { return nativeDialogLabel(c.Locale(), "commit."+key) }
 	if vm.RulesBlocked {
-		ui.Text(c, label("rulesBlocked")).FontSize(c.Theme().Rem(14.0 / 15)).Role(ui.RoleAlert).TextColor(c.Theme().Danger)
+		ui.Text(c, label("rulesBlocked")).FontSize(c.Theme().Rem(textSecondary / textBody)).Role(ui.RoleAlert).TextColor(c.Theme().Danger)
 	}
 	_, height := c.Size()
 	if vm.SummaryLengthWarning && !(a.reviewingFile && height < 700) {
-		ui.Text(c, label("summaryHint")).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, label("summaryHint")).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	}
 	if vm.Mode != "copilot" {
 		return

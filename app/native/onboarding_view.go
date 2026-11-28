@@ -89,7 +89,7 @@ func renderKernelOnboarding(c *ui.Context, tx locales.Messages, state *backend.K
 			ui.Row(c).Height(max(48, bar.Height)).Padding(0, 20, 0, 20+bar.Left).AlignItems(ui.Center).DragWindow().Children(func() {
 				ui.Text(c, tx.AppName()).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(500)
 			})
-			ui.Column(c).Padding(24, 12).Gap(6).Label(tx.OnboardingSteps()).Children(func() {
+			ui.Column(c).Padding(24, 12).Gap(8).Label(tx.OnboardingSteps()).Children(func() {
 				for i, label := range []string{tx.OnboardingAccountStep(), tx.OnboardingAuthorStep()} {
 					active := (i == 1) == (state.Step == "ConfigureGit")
 					row := ui.Row(c.Key(i)).FillWidth().Padding(8, 12).Radius(radiusControl).AlignItems(ui.Center)
@@ -105,7 +105,7 @@ func renderKernelOnboarding(c *ui.Context, tx locales.Messages, state *backend.K
 				}
 			})
 			ui.Spacer(c)
-			ui.Text(c, tx.OnboardingLocalHint()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Padding(24)
+			ui.Text(c, tx.OnboardingLocalHint()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Padding(24)
 		})
 		ui.Column(c.Key(form.session)).Grow(1).MinWidth(0).FillHeight().Children(func() {
 			bar := c.TitleBar()
@@ -124,16 +124,16 @@ func renderKernelOnboarding(c *ui.Context, tx locales.Messages, state *backend.K
 						})
 						ui.Text(c, tx.OnboardingBrowserOnly()).Shrink(0)
 						ui.Link(c, tx.OnboardingCreateAccount(), "https://github.com/join?source=github-desktop").AlignSelf(ui.Start)
-						ui.Button(c.Key("skip"), tx.OnboardingSkip()).Height(40).Padding(8, 16).AlignSelf(ui.Start).
+						ui.Button(c.Key("skip"), tx.OnboardingSkip()).Height(actionHeight).Padding(8, 16).AlignSelf(ui.Start).
 							Disabled(form.busy || state.Loading || actions.Advance == nil).OnClick(func() { advance("ConfigureGit") })
 						onboardingRequestStatus(c, tx, state.Loading || form.busy, form.err)
 					})
 					ui.Column(c.Key("setup-footer")).Gap(8).Shrink(0).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Padding(16, 0, 0, 0).Children(func() {
-						ui.Text(c, tx.OnboardingTermsNotice()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+						ui.Text(c, tx.OnboardingTermsNotice()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 						ui.Row(c).Gap(16).Wrap().Children(func() {
-							ui.Link(c, tx.OnboardingTerms(), "https://github.com/site/terms").FontSize(c.Theme().Rem(14.0 / 15))
-							ui.Link(c, tx.OnboardingPrivacy(), "https://github.com/site/privacy").FontSize(c.Theme().Rem(14.0 / 15))
-							ui.Link(c, tx.OnboardingMetrics(), "https://github.com/desktop/desktop/blob/development/docs/process/usage-data.md").FontSize(c.Theme().Rem(14.0 / 15))
+							ui.Link(c, tx.OnboardingTerms(), "https://github.com/site/terms").FontSize(c.Theme().Rem(textSecondary / textBody))
+							ui.Link(c, tx.OnboardingPrivacy(), "https://github.com/site/privacy").FontSize(c.Theme().Rem(textSecondary / textBody))
+							ui.Link(c, tx.OnboardingMetrics(), "https://github.com/desktop/desktop/blob/development/docs/process/usage-data.md").FontSize(c.Theme().Rem(textSecondary / textBody))
 						})
 					})
 				case "ConfigureGit":
@@ -241,7 +241,7 @@ func onboardingAuthor(c *ui.Context, tx locales.Messages, state *backend.KernelO
 				ui.Text(c, tx.OnboardingLockNotice()).TextColor(c.Theme().Danger).Role(ui.RoleAlert)
 				onboardingValue(c, tx.OnboardingLockPath(), *state.LockFilePath)
 				ui.Checkbox(c.Key(form.lockKey), &form.confirmLockDeletion, tx.OnboardingLockConfirm()).Disabled(blocked).AutoFocus()
-				ui.Button(c.Key("delete-lock"), tx.OnboardingDeleteLock()).Height(40).Padding(8, 16).AlignSelf(ui.Start).
+				ui.Button(c.Key("delete-lock"), tx.OnboardingDeleteLock()).Height(actionHeight).Padding(8, 16).AlignSelf(ui.Start).
 					Disabled(blocked || !form.confirmLockDeletion || actions.DeleteLock == nil).OnClick(func() {
 					if form.busy || !form.confirmLockDeletion || actions.DeleteLock == nil {
 						return
@@ -259,9 +259,9 @@ func onboardingAuthor(c *ui.Context, tx locales.Messages, state *backend.KernelO
 				// Bind a presentation copy: a read-only input must not mutate DTO
 				// defaults or the manual draft, including through editor undo.
 				name := state.Account.Name
-				input = ui.TextInput(c.Key("account-name"), &name).ReadOnly(true).Height(40).FillWidth().Disabled(blocked)
+				input = ui.TextInput(c.Key("account-name"), &name).ReadOnly(true).Height(actionHeight).FillWidth().Disabled(blocked)
 			} else {
-				input = ui.TextInput(c.Key("manual-name"), &form.manualName).Height(40).FillWidth().Disabled(blocked).
+				input = ui.TextInput(c.Key("manual-name"), &form.manualName).Height(actionHeight).FillWidth().Disabled(blocked).
 					Placeholder(tx.OnboardingNamePlaceholder()).OnSubmit(save)
 			}
 			if state.LockFilePath == nil {
@@ -270,9 +270,9 @@ func onboardingAuthor(c *ui.Context, tx locales.Messages, state *backend.KernelO
 		}).Shrink(0)
 		ui.Field(c.Key("email-field"), tx.OnboardingEmail(), func() {
 			if form.useAccount && state.Account != nil {
-				ui.Select(c.Key("account-email"), &form.accountEmail, state.Account.Emails).Height(40).FillWidth().Disabled(blocked)
+				ui.Select(c.Key("account-email"), &form.accountEmail, state.Account.Emails).Height(actionHeight).FillWidth().Disabled(blocked)
 			} else {
-				ui.TextInput(c.Key("manual-email"), &form.manualEmail).Height(40).FillWidth().Disabled(blocked).
+				ui.TextInput(c.Key("manual-email"), &form.manualEmail).Height(actionHeight).FillWidth().Disabled(blocked).
 					Placeholder("your-email@example.com").OnSubmit(save)
 			}
 		}).Shrink(0)
@@ -366,7 +366,7 @@ func kernelSignInBody(c *ui.Context, tx locales.Messages, state *backend.KernelS
 	case "EndpointEntry":
 		ui.Text(c, tx.SignInEndpointHint()).TextColor(c.Theme().TextMuted).Shrink(0)
 		ui.Field(c.Key("endpoint-field"), tx.SignInEndpoint(), func() {
-			ui.TextInput(c.Key(form.session), &form.endpoint).Height(40).FillWidth().AutoFocus().
+			ui.TextInput(c.Key(form.session), &form.endpoint).Height(actionHeight).FillWidth().AutoFocus().
 				Placeholder("https://example.ghe.com").Disabled(state.Loading || form.busy || endpoint == nil).
 				OnSubmit(func() { submitKernelSignIn(state, form, endpoint, nil) })
 		}).Shrink(0)

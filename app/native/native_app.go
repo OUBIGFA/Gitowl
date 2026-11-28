@@ -799,7 +799,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 		}
 	}
 	searchLabel := workspaceLabel(c.Locale(), "workspace.searchProjects")
-	search := ui.SearchField(c.Key("project-search"), &a.coreProjectFilter).Height(36).FillWidth().Shrink(0).
+	search := ui.SearchField(c.Key("project-search"), &a.coreProjectFilter).Height(controlHeight).FillWidth().Shrink(0).
 		Margin(12, 0, 8, 0).Label(searchLabel).Placeholder(searchLabel).Disabled(!a.ready).
 		OnChange(a.filterCoreProjects)
 	// The menu's original foldout becomes focus in the persistent project rail.
@@ -811,7 +811,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 		a.queueCore(nativeOperation{call: func() (backend.KernelResult, error) { return core.AcknowledgeRepositoryListFocus(ctx) }})
 	}
 	if len(repositories) == 0 {
-		ui.Text(c, workspaceLabel(c.Locale(), "workspace.noProjectsFound")).TextColor(c.Theme().TextMuted).Padding(8, 10).Role(ui.RoleStatus)
+		ui.Text(c, workspaceLabel(c.Locale(), "workspace.noProjectsFound")).TextColor(c.Theme().TextMuted).Padding(8, 12).Role(ui.RoleStatus)
 		ui.Spacer(c)
 		return
 	}
@@ -857,7 +857,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 	list := ui.List(c.Key("kernel-projects"), &a.coreProjects, len(rows), func(i int) {
 		if rows[i].repository == nil {
 			label := projectGroupLabel(c.Locale(), rows[i].account)
-			ui.Text(c, label).FontSize(c.Theme().Rem(14.0/15)).FontWeight(500).TextColor(c.Theme().TextMuted).Padding(12, 10, 4, 10).FillWidth().SingleLine().Tooltip(label).Role(ui.RoleHeading).Level(2).Background(colors.rail)
+			ui.Text(c, label).FontSize(c.Theme().Rem(textSecondary/textBody)).FontWeight(500).TextColor(c.Theme().TextMuted).Padding(12, 12, 4, 12).FillWidth().SingleLine().Tooltip(label).Role(ui.RoleHeading).Level(2).Background(colors.rail)
 			return
 		}
 		repository := *rows[i].repository
@@ -865,7 +865,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 		if repository.Alias != nil {
 			name = *repository.Alias
 		}
-		button := ui.ButtonBase(c.Key(repository.Path)).Height(36).FillWidth().Padding(6, 10).Gap(8).
+		button := ui.ButtonBase(c.Key(repository.Path)).Height(controlHeight).FillWidth().Padding(4, 12).Gap(8).
 			Label(name).Tooltip(repository.Path).Disabled(!canSelect)
 		quietSurface(c, button)
 		button.PopoverMenu(func(m *ui.Menu) { a.renderRepositoryMenu(m, c.Locale(), repository.KernelRepositoryReference) })
@@ -880,7 +880,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 			button.Description(description)
 		}
 		button.Children(func() { projectRowContent(c, repository, name, current) }).OnClick(func() { a.coreProjectCursor = i; selectProject(i) })
-	}).Grow(1).MinHeight(0).FillWidth().Gap(2).Label(tx.Projects())
+	}).Grow(1).MinHeight(0).FillWidth().Gap(4).Label(tx.Projects())
 	// Arrow navigation focuses the native list, not its nested button. Give
 	// that focus owner the current row's same menu for Menu and Shift+F10.
 	list.PopoverMenu(func(m *ui.Menu) {

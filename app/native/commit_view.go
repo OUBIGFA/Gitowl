@@ -21,14 +21,12 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 	compact := height < 700
 	margin, gap := float32(16), float32(8)
 	if compact {
-		margin, gap = 6, 6
+		margin, gap = 8, 8
 	}
-	composerBorder := c.Theme().Background.Mix(c.Theme().Text, 0.14)
-	if c.Preferences().HighContrast {
-		composerBorder = c.Theme().Border
-	}
-	ui.Column(c.Key("commit-form:"+a.repo.Path)).Shrink(0).FillWidth().Margin(margin, 0, 0, 0).Padding(12).Gap(gap).
-		Border(1, composerBorder).Radius(radiusSurface).Background(c.Theme().Surface).
+	// One separator distinguishes review from writing; the inputs own their
+	// borders, so the draft is not another card enclosing smaller cards.
+	ui.Column(c.Key("commit-form:"+a.repo.Path)).Shrink(0).FillWidth().Margin(margin, 0, 0, 0).Padding(16, 0, 0, 0).Gap(gap).
+		BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).
 		OnShortcut(ui.Ctrl, ui.KeyEnter, a.saveVersion).Children(func() {
 		// Sources and output language remain visible; they are negotiated and
 		// applied from real settings receipts, never invented demonstration data.
@@ -45,7 +43,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 			if narrow && a.status != nil && len(a.status.Files) > 0 {
 				shown = tx.SelectedOfTotalCompact(len(a.included), len(a.status.Files))
 			}
-			ui.Text(c.Key("commit-selection-count"), shown).Label(scope).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).FontFeatures("tnum").SingleLine().Tooltip(scope).Role(ui.RoleStatus)
+			ui.Text(c.Key("commit-selection-count"), shown).Label(scope).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).FontFeatures("tnum").SingleLine().Tooltip(scope).Role(ui.RoleStatus)
 		}
 		if vm == nil || vm.Mode != "copilot" {
 			if a.core == nil {
@@ -55,7 +53,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 			if vm != nil && vm.DefaultSummary != nil {
 				placeholder = *vm.DefaultSummary
 			}
-			input := ui.TextInput(c.Key("commit-summary"), &a.commitSummary).FillWidth().MinHeight(36).Padding(8, 12).FontSize(c.Theme().Rem(15.0 / 15)).
+			input := ui.TextInput(c.Key("commit-summary"), &a.commitSummary).FillWidth().MinHeight(controlHeight).Padding(8, 12).FontSize(c.Theme().Rem(15.0 / 15)).
 				Placeholder(placeholder).Label(tx.CommitSummary()).Disabled(a.composerLocked()).OnChange(a.generationDraftEdited)
 			a.focusCoreCommitMessage(input)
 			if a.coreFocusTarget == "focus-changes" && (a.status == nil || len(a.status.Files) == 0) {
@@ -66,13 +64,13 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 			inlineHint := vm != nil && vm.SummaryLengthWarning && a.reviewingFile && height < 700
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 				description = ui.CollapsibleBase(c.Key("description-disclosure"), &a.descriptionOpen)
-				quietSurface(c, description.Trigger).MinHeight(28).Padding(4, 6).Gap(6).AlignItems(ui.Center).AlignSelf(ui.Start).
+				quietSurface(c, description.Trigger).MinHeight(28).Padding(4, 4).Gap(8).AlignItems(ui.Center).AlignSelf(ui.Start).
 					Label(tx.CommitDescription()).Children(func() {
 					ui.Icon(c, icons["chevron-right"]).FontSize(15).Rotate(90 * description.Progress())
-					ui.Text(c, tx.CommitDescription()).FontSize(c.Theme().Rem(14.0 / 15)).NoWrap().TextColor(c.Theme().TextMuted)
+					ui.Text(c, tx.CommitDescription()).FontSize(c.Theme().Rem(textSecondary / textBody)).NoWrap().TextColor(c.Theme().TextMuted)
 					if inlineHint {
 						ui.Spacer(c)
-						ui.Text(c, nativeDialogLabel(c.Locale(), "commit.summaryHint")).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).SingleLine().MinWidth(0)
+						ui.Text(c, nativeDialogLabel(c.Locale(), "commit.summaryHint")).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).SingleLine().MinWidth(0)
 					}
 				})
 				if inlineHint {
@@ -95,7 +93,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 				if compact {
 					editorHeight = c.Theme().Rem(40.0 / 15)
 				}
-				ui.TextArea(c.Key("commit-description"), &a.commitDescription).FillWidth().Height(editorHeight).MinHeight(editorHeight).MaxHeight(editorHeight).Padding(10, 12).
+				ui.TextArea(c.Key("commit-description"), &a.commitDescription).FillWidth().Height(editorHeight).MinHeight(editorHeight).MaxHeight(editorHeight).Padding(12, 12).
 					Placeholder(tx.DescriptionPlaceholder()).Label(tx.VersionDescription()).KeepScrollbars(true).Disabled(a.composerLocked()).OnChange(a.generationDraftEdited)
 			})
 		}
@@ -105,23 +103,23 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 			ui.Text(c, tx.SaveActionPreferenceFailed()).Role(ui.RoleAlert).TextColor(c.Theme().Danger).Tooltip(a.saveActionErr.Error())
 		}
 		if a.core == nil && a.status != nil && (a.status.Conflicted || a.status.Operation != nil && *a.status.Operation != "") {
-			ui.Text(c, tx.CommitBlocked()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Warning)
+			ui.Text(c, tx.CommitBlocked()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Warning)
 		}
 		if a.saveErr != nil {
-			ui.Text(c, tx.SaveNotConfirmed()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
-			ui.Text(c, tx.NoAutomaticRetry()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+			ui.Text(c, tx.SaveNotConfirmed()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
+			ui.Text(c, tx.NoAutomaticRetry()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 			details := ui.CollapsibleBase(c.Key("save-error-disclosure"), &a.saveErrorOpen)
-			quietSurface(c, details.Trigger).Height(28).Padding(2, 8).Gap(8).AlignSelf(ui.Start).
+			quietSurface(c, details.Trigger).Height(28).Padding(4, 8).Gap(8).AlignSelf(ui.Start).
 				Label(tx.ErrorDetails()).Children(func() {
 				ui.Icon(c, icons["chevron-right"]).FontSize(18).Rotate(90 * details.Progress())
-				ui.Text(c, tx.ErrorDetails()).FontSize(c.Theme().Rem(14.0 / 15)).NoWrap()
+				ui.Text(c, tx.ErrorDetails()).FontSize(c.Theme().Rem(textSecondary / textBody)).NoWrap()
 			})
 			details.Panel(func() {
 				// Hooks can return arbitrarily long diagnostics. A bounded native
 				// text area scrolls/selects/copies all of it without losing Save.
 				message := a.saveErr.Error()
 				field := ui.TextArea(c.Key("save-error-details"), &message).ReadOnly(true).FillWidth().Height(72).MinHeight(72).MaxHeight(72).
-					FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Text).Label(tx.FullErrorDetails())
+					FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Text).Label(tx.FullErrorDetails())
 				shown := ui.Local(field, "shown-diagnostic", func() string { return "" })
 				if *shown != message {
 					// A fresh diagnostic opens at its cause, not at the default
@@ -142,13 +140,13 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 			ui.Row(c.Key("composer-primary-actions")).Shrink(0).MinWidth(0).AlignItems(ui.Center).Justify(ui.End).Gap(gap).Children(func() {
 				if vm == nil || vm.Mode != "copilot" {
 					if a.generating {
-						quietButton(c.Key("stop-generation"), tx.StopGeneration(), "x").Height(36).OnClick(a.stopGeneration)
+						quietButton(c.Key("stop-generation"), tx.StopGeneration(), "x").Height(controlHeight).OnClick(a.stopGeneration)
 					} else {
 						label := tx.GenerateMessage()
 						if narrow {
 							label = tx.GenerateMessageShort()
 						}
-						ui.Button(c.Key("generate-message"), label).Label(tx.GenerateMessage()).Height(40).Padding(8, 12).FontWeight(500).
+						ui.Button(c.Key("generate-message"), label).Label(tx.GenerateMessage()).Height(actionHeight).Padding(8, 12).FontWeight(500).
 							Tooltip(a.generationTooltip(tx)).Disabled(!a.generationActionEnabled()).OnClick(a.requestGeneration)
 					}
 				}
@@ -186,7 +184,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 						// keys and menu accessibility. The menu only selects the default;
 						// the primary button and shortcut execute it.
 						parts := ui.PrimarySplitButton(c.Key("save-version"), shownSaveLabel)
-						parts.Group.Height(40).Disabled(!a.canSaveVersion())
+						parts.Group.Height(actionHeight).Disabled(!a.canSaveVersion())
 						parts.Arrow.Label(tx.SaveOptions()).Tooltip(tx.SaveOptions()).PopoverMenuButton(func(m *ui.Menu) {
 							if m.Item(tx.SaveVersion()).Radio(!a.windowPreferences.PushAfterCommit).Chosen() {
 								a.selectSaveAction(false)
@@ -203,7 +201,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 					} else {
 						save = ui.PrimaryButton(c.Key("save-version"), shownSaveLabel)
 					}
-					save.Height(40).Padding(8, 14).FontWeight(500).Label(saveLabel).
+					save.Height(actionHeight).Padding(8, 16).FontWeight(500).Label(saveLabel).
 						Tooltip(saveTooltip + " · " + tx.SaveShortcut() + " · " + tx.IncludedFiles(len(a.included))).Disabled(saveDisabled).OnClick(a.saveVersion)
 					if a.coreFocusTarget == "commit-submit" {
 						save.Focus()

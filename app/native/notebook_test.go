@@ -344,7 +344,7 @@ func TestNotebookWorkspaceOpensFilesAndSwitchesModes(t *testing.T) {
 		dark          bool
 	}
 	var scenarios []scenario
-	for _, size := range [][2]int{{900, 620}, {1180, 760}} {
+	for _, size := range [][2]int{{900, 620}, {1180, 760}, {1920, 1080}} {
 		for _, locale := range []string{"en", "zh-Hans", "zh-Hant"} {
 			for _, dark := range []bool{false, true} {
 				scenarios = append(scenarios, scenario{size[0], size[1], locale, dark})
@@ -378,6 +378,14 @@ func TestNotebookWorkspaceOpensFilesAndSwitchesModes(t *testing.T) {
 			tt.Move(2, 2)
 			tt.Advance(time.Second)
 			saveDesignEvidence(t, tt, fmt.Sprintf("notebook-%s-%d-dark-%t.png", tc.locale, tc.width, tc.dark))
+			width := a.notebook.width
+			a.tab = historyTab
+			tt.Frame()
+			if a.notebook.width != width {
+				t.Fatal("switching to history moved the editor splitter")
+			}
+			a.tab = changesTab
+			tt.Frame()
 			if err := tt.Click(locales.Catalog.Format(tc.locale, "editorCode", nil)); err != nil {
 				t.Fatal(err)
 			}

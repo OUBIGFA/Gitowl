@@ -11,7 +11,7 @@ import (
 // another word to read. Zero is not shown by callers.
 func countText(c *ui.Context, value int, color ui.Color) ui.Element {
 	return ui.Text(c, i18n.FormatNumber(c.Locale(), value, i18n.NumberOptions{})).
-		FontSize(c.Theme().Rem(13.0 / 15)).FontFeatures("tnum").TextColor(color).NoWrap().Shrink(0)
+		FontSize(c.Theme().Rem(textSecondary / textBody)).FontFeatures("tnum").TextColor(color).NoWrap().Shrink(0)
 }
 
 // tintedSurface marks the one sync action that has work to do, as GitHub
@@ -81,12 +81,12 @@ func (a *app) coreRemoteControls(c *ui.Context, tx locales.Messages) {
 		if action.name == "fetch" {
 			// Checking the remote is the secondary sync action. Pull and
 			// push keep their words at every width.
-			iconButton(c.Key(action.key), label, icon).Size(32, 32).Padding(7).Tooltip(tooltip).Disabled(unavailable != "").
+			iconButton(c.Key(action.key), label, icon).Size(32, 32).Padding(8).Tooltip(tooltip).Disabled(unavailable != "").
 				OnClick(func() { a.coreRemoteAction(action.name) })
 			continue
 		}
 		pending := action.count > 0 && unavailable == ""
-		button := ui.ButtonBase(c.Key(action.key)).Height(32).Padding(4, 10).Gap(6).Label(label).Tooltip(tooltip).Disabled(unavailable != "")
+		button := ui.ButtonBase(c.Key(action.key)).Height(compactHeight).Padding(4, 12).Gap(8).Label(label).Tooltip(tooltip).Disabled(unavailable != "")
 		if action.count > 0 {
 			button.Value(i18n.FormatNumber(c.Locale(), action.count, i18n.NumberOptions{}))
 		}
@@ -131,7 +131,7 @@ func projectRowContent(c *ui.Context, repository backend.KernelRepository, name 
 		icon  string
 	}{{local.Ahead, "arrow-up"}, {local.Behind, "arrow-down"}} {
 		if side.value != nil && *side.value > 0 {
-			ui.Row(c).Shrink(0).Gap(1).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Shrink(0).Gap(4).AlignItems(ui.Center).Children(func() {
 				ui.Icon(c, icons[side.icon]).FontSize(12).TextColor(muted)
 				countText(c, *side.value, muted)
 			})

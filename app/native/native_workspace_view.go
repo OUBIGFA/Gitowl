@@ -65,7 +65,7 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 	if branch == "" {
 		disabled, tooltip = true, label("branches")
 	}
-	branchAnchor := ui.ButtonBase(c.Key("workspace-branches")).Height(32).MaxWidth(200).Padding(6, 8).Gap(8).Label(label("branches")).Tooltip(tooltip).Disabled(disabled)
+	branchAnchor := ui.ButtonBase(c.Key("workspace-branches")).Height(compactHeight).MaxWidth(200).Padding(4, 8).Gap(8).Label(label("branches")).Tooltip(tooltip).Disabled(disabled)
 	quietSurface(c, branchAnchor).Children(func() {
 		ui.Icon(c, icons["git-branch"]).FontSize(18).Shrink(0)
 		if branch != "" {
@@ -107,18 +107,18 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 		ui.List(c.Key("workspace-branch-list"), state.workspaceBranchList.list(), len(rows), func(i int) {
 			r := rows[i]
 			if r.branch == nil {
-				ui.Text(c, label(r.group)).FontSize(c.Theme().Rem(14.0/15)).TextColor(c.Theme().TextMuted).Padding(12, 8, 4, 8)
+				ui.Text(c, label(r.group)).FontSize(c.Theme().Rem(textSecondary/textBody)).TextColor(c.Theme().TextMuted).Padding(12, 8, 4, 8)
 				return
 			}
 			b := *r.branch
-			button := ui.ButtonBase(c.Key(b.Ref)).Height(36).FillWidth().Padding(6, 8).Gap(8).Label(b.Name).Tooltip(b.Name).Disabled(disabled)
+			button := ui.ButtonBase(c.Key(b.Ref)).Height(controlHeight).FillWidth().Padding(4, 8).Gap(8).Label(b.Name).Tooltip(b.Name).Disabled(disabled)
 			quietSurface(c, button).Children(func() {
 				if b.Current {
 					ui.Icon(c, icons["check"]).FontSize(16)
 				}
 				ui.Text(c, b.Name).SingleLine().Grow(1).MinWidth(0)
 				if b.Remote {
-					ui.Text(c, label("remote")).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(14.0 / 15))
+					ui.Text(c, label("remote")).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(textSecondary / textBody))
 				}
 			}).OnClick(func() {
 				state.workspaceBranchOpen = false
@@ -138,7 +138,7 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 	}).Width(380).Padding(12).Gap(8).Dismissed() {
 		send(backend.KernelWorkspaceAction{Type: "navigation.close", Option: "branches"})
 	}
-	treeAnchor := quietButton(c.Key("workspace-worktrees"), label("worktrees"), "folder").Height(32).Disabled(disabled).OnClick(func() { toggleWorkspaceNavigation(state, "worktrees", send) })
+	treeAnchor := quietButton(c.Key("workspace-worktrees"), label("worktrees"), "folder").Height(compactHeight).Disabled(disabled).OnClick(func() { toggleWorkspaceNavigation(state, "worktrees", send) })
 	treeAnchor.PopoverMenu(func(m *ui.Menu) {
 		if m.Item(label("newWorktree")).Chosen() {
 			send(backend.KernelWorkspaceAction{Type: "worktree.create"})
@@ -162,13 +162,13 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 				}
 				ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 					ui.Text(c, w.Name).SingleLine()
-					ui.Text(c, w.Description).SingleLine().FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+					ui.Text(c, w.Description).SingleLine().FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 					if w.Missing {
-						ui.Text(c, label("missing")).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Warning)
+						ui.Text(c, label("missing")).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Warning)
 					}
 				})
 				if w.Main {
-					ui.Text(c, label("main")).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+					ui.Text(c, label("main")).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 				}
 			}).OnClick(func() {
 				state.workspaceWorktreeOpen = false
@@ -192,7 +192,7 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 	if !workspace.PullRequestsAvailable {
 		return
 	}
-	prAnchor := quietButton(c.Key("workspace-prs"), label("pullRequests"), "").Height(32).Disabled(busy).OnClick(func() { toggleWorkspaceNavigation(state, "pullRequests", send) })
+	prAnchor := quietButton(c.Key("workspace-prs"), label("pullRequests"), "").Height(compactHeight).Disabled(busy).OnClick(func() { toggleWorkspaceNavigation(state, "pullRequests", send) })
 	if ui.Popover(c.Key("workspace-pr-panel"), prAnchor, &state.workspacePROpen, func() {
 		ui.Row(c).FillWidth().Gap(8).Children(func() {
 			ui.TextInput(c.Key("pr-filter"), &state.workspacePRFilter).Label(label("searchPRs")).Placeholder(label("searchPRs")).Grow(1).MinWidth(0).OnChange(func() {
@@ -201,7 +201,7 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 			iconButton(c.Key("refresh-prs"), label("refreshPRs"), "refresh-cw").Disabled(workspace.LoadingPullRequests || busy).OnClick(func() { send(backend.KernelWorkspaceAction{Type: "pullRequest.refresh"}) })
 		})
 		if workspace.LoadingPullRequests {
-			ui.Text(c, label("loadingPRs")).Role(ui.RoleStatus).FontSize(c.Theme().Rem(14.0 / 15))
+			ui.Text(c, label("loadingPRs")).Role(ui.RoleStatus).FontSize(c.Theme().Rem(textSecondary / textBody))
 		}
 		state.workspacePRList.list().Key = func(i int) any { return workspace.PullRequests[i].Number }
 		ui.List(c.Key("workspace-pr-list"), state.workspacePRList.list(), len(workspace.PullRequests), func(i int) {
@@ -211,9 +211,9 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 				ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 					ui.Text(c, pr.Title).SingleLine()
 					ui.Row(c).Gap(8).Children(func() {
-						ui.Text(c, fmt.Sprintf("#%d · %s", pr.Number, pr.Author)).SingleLine().Grow(1).MinWidth(0).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+						ui.Text(c, fmt.Sprintf("#%d · %s", pr.Number, pr.Author)).SingleLine().Grow(1).MinWidth(0).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 						if pr.Draft {
-							ui.Text(c, label("draft")).FontSize(c.Theme().Rem(14.0 / 15))
+							ui.Text(c, label("draft")).FontSize(c.Theme().Rem(textSecondary / textBody))
 						}
 					})
 				})
@@ -263,7 +263,7 @@ func renderWorkspaceBanner(c *ui.Context, state *nativeWorkspaceState, banner *b
 	// Original Banner focuses its first action after 200ms. Its timeout begins
 	// only after focus leaves and is cancelled on focus-in, not on mount.
 	var focusTarget ui.Element
-	row := ui.Row(c.Key("workspace-banner")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Padding(10, 12).Margin(0, 0, 12, 0).Background(c.Theme().Surface).Border(1, c.Theme().Border).Radius(radiusControl).Role(ui.RoleStatus).Children(func() {
+	row := ui.Row(c.Key("workspace-banner")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Padding(12, 12).Margin(0, 0, 12, 0).Background(c.Theme().Surface).Border(1, c.Theme().Border).Radius(radiusControl).Role(ui.RoleStatus).Children(func() {
 		ui.Text(c, workspaceLabel(c.Locale(), banner.LabelKey, banner.Data...)).Grow(1).MinWidth(160)
 		for index, action := range banner.Actions {
 			key := action
@@ -395,7 +395,7 @@ func (a *app) workspaceNavigationView(c *ui.Context) {
 				a.workspaceFilesFilter = w.FilesFilter
 				a.workspaceFilterIdentity = identity
 			}
-			ui.TextInput(c.Key("workspace-filter-files"), &a.workspaceFilesFilter.FilterText).Height(36).Label(label("filterFiles")).Placeholder(label("filterFiles")).Grow(1).MinWidth(160).OnChange(func() {
+			ui.TextInput(c.Key("workspace-filter-files"), &a.workspaceFilesFilter.FilterText).Height(controlHeight).Label(label("filterFiles")).Placeholder(label("filterFiles")).Grow(1).MinWidth(160).OnChange(func() {
 				a.workspaceAction(backend.KernelWorkspaceAction{Type: "files.filter", Filter: a.workspaceFilesFilter})
 			})
 			var active []string
@@ -474,7 +474,7 @@ func (a *app) workspaceStashView(c *ui.Context) bool {
 	}
 	stash := w.Stash
 	ui.Row(c.Key("workspace-stash-header")).FillWidth().Gap(8).Wrap().Margin(0, 0, 16, 0).Children(func() {
-		ui.Text(c, workspaceLabel(c.Locale(), "workspace.stash")).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500).Grow(1)
+		ui.Text(c, workspaceLabel(c.Locale(), "workspace.stash")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 		for _, action := range []struct{ key, kind string }{{"restoreStash", "stash.restore"}, {"discardStash", "stash.discard"}, {"hideStash", "stash.hide"}} {
 			quietButton(c.Key(action.kind), workspaceLabel(c.Locale(), "workspace."+action.key), "").Disabled(a.workspacePending > 0).OnClick(func() {
 				a.reviewingFile = false

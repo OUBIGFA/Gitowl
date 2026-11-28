@@ -14,7 +14,7 @@ func (a *app) diffHunkButton(c *ui.Context, diff *backend.KernelWorkspaceTextDif
 	label := workspaceLabel(c.Locale(), key)
 	var button ui.Element
 	if header == "" {
-		button = quietButton(c.Key(direction), label, "arrow-"+direction).Height(24).Padding(2, 8)
+		button = quietButton(c.Key(direction), label, "arrow-"+direction).Height(24).Padding(4, 8)
 	} else {
 		label += " · " + header
 		button = iconButton(c.Key(direction), label, "arrow-"+direction).Size(24, 24).Padding(4)

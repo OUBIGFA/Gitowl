@@ -23,10 +23,10 @@ func quietSurface(c *ui.Context, button ui.Element) ui.Element {
 }
 
 func quietButton(c *ui.Context, label, icon string) ui.Element {
-	button := ui.ButtonBase(c).MinHeight(36).Padding(6, 10).Gap(8).AlignItems(ui.Center).Label(label)
+	button := ui.ButtonBase(c).MinHeight(controlHeight).Padding(8, 12).Gap(8).AlignItems(ui.Center).Label(label)
 	quietSurface(c, button).Children(func() {
 		if icon != "" {
-			ui.Icon(c, icons[icon]).FontSize(18).Shrink(0)
+			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0)
 		}
 		ui.Text(c, label).NoWrap()
 	})
@@ -34,11 +34,19 @@ func quietButton(c *ui.Context, label, icon string) ui.Element {
 }
 
 func iconButton(c *ui.Context, label, icon string) ui.Element {
-	button := ui.ButtonBase(c).Size(36, 36).Padding(9).Center().Label(label).Tooltip(label)
+	button := ui.ButtonBase(c).Size(controlHeight, controlHeight).Padding(8).Center().Label(label).Tooltip(label)
 	quietSurface(c, button).Children(func() {
-		ui.Icon(c, icons[icon]).FontSize(18)
+		ui.Icon(c, icons[icon]).FontSize(16)
 	})
 	return button
+}
+
+// Keep a stable hit target and keyboard order. Hiding the element or ignoring
+// input would make an action undiscoverable to Tab and assistive technology.
+func revealContextAction(owner, action ui.Element) {
+	if !owner.Hovered() && !owner.FocusWithin() && !action.Focused() {
+		action.Opacity(0)
+	}
 }
 
 // changeStats shows lines added and deleted as +n −n in the diff colors, the
@@ -46,7 +54,7 @@ func iconButton(c *ui.Context, label, icon string) ui.Element {
 func changeStats(c *ui.Context, tx locales.Messages, added, deleted int) ui.Element {
 	locale, t := c.Locale(), c.Theme()
 	stats := tx.CommitStats(added, deleted)
-	return ui.Row(c.Key("change-stats")).Shrink(0).Gap(6).AlignItems(ui.Center).FontSize(t.Rem(14.0 / 15)).FontFeatures("tnum").Label(stats).Tooltip(stats).Children(func() {
+	return ui.Row(c.Key("change-stats")).Shrink(0).Gap(8).AlignItems(ui.Center).FontSize(t.Rem(textSecondary / textBody)).FontFeatures("tnum").Label(stats).Tooltip(stats).Children(func() {
 		if added > 0 {
 			ui.Text(c, "+"+i18n.FormatNumber(locale, added, i18n.NumberOptions{})).TextColor(t.Success).NoWrap()
 		}
@@ -76,22 +84,22 @@ func patchStats(p *preview) (added, deleted int) {
 	return added, deleted
 }
 
-// fileStatusPill names a file's change kind on a faint tint of its color:
-// the color finds the kind in a long list, the word keeps it readable alone.
+// File states use words on neutral surfaces. Semantic colors are reserved for
+// diff content and actionable problems, so a file list is not a wall of badges.
 func fileStatusPill(c *ui.Context, tx locales.Messages, status string, submodule bool) ui.Element {
 	t := c.Theme()
-	label, color := fileStatus(tx, status), fileStatusColor(t, status)
+	label, color := fileStatus(tx, status), t.TextMuted
 	if submodule {
 		label, color = tx.FileSubmodule(), t.TextMuted
 	}
-	return ui.Box(c.Key("status")).Shrink(0).Padding(2, 8).Radius(radiusInner).Background(color.Alpha(0.12)).Children(func() {
-		ui.Text(c, label).FontSize(t.Rem(12.5 / 15)).TextColor(color).NoWrap()
+	return ui.Box(c.Key("status")).Shrink(0).Padding(4, 8).Radius(radiusInner).Background(t.SurfaceHover).Children(func() {
+		ui.Text(c, label).FontSize(t.Rem(textSecondary / textBody)).TextColor(color).NoWrap()
 	})
 }
 
 func taskTitle(c *ui.Context, title, detail string) {
 	ui.Row(c).Gap(16).AlignItems(ui.Baseline).Margin(0, 0, 16, 0).Children(func() {
-		ui.Text(c, title).FontSize(c.Theme().FontSize * 22 / 15).FontWeight(500).
+		ui.Text(c, title).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).
 			Role(ui.RoleHeading).Level(1).Grow(1).MinWidth(0)
 		if detail != "" {
 			ui.Text(c, detail).TextColor(c.Theme().TextMuted).NoWrap().Shrink(0).FontFeatures("tnum")
@@ -119,12 +127,12 @@ func workspaceDiffSeparatorWithActions(c *ui.Context, sep ui.Element, section *e
 		if _, suffix, ok := strings.Cut(strings.TrimPrefix(section.Header, "@@"), "@@"); ok && strings.TrimSpace(suffix) != "" {
 			context = strings.TrimSpace(suffix)
 		}
-		ui.Row(c).Grow(1).AlignSelf(ui.Stretch).AlignItems(ui.Center).Padding(2, 10).Radius(radiusInner).Background(c.Theme().SurfaceHover).
+		ui.Row(c).Grow(1).AlignSelf(ui.Stretch).AlignItems(ui.Center).Padding(4, 12).Radius(radiusInner).Background(c.Theme().SurfaceHover).
 			Label(tx.DiffSection()).Tooltip(tx.RawDiffRange(section.Header)).Children(func() {
 			if actions != nil {
 				actions(c)
 			}
-			ui.Text(c, context).SingleLine().Grow(1).MinWidth(0).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+			ui.Text(c, context).SingleLine().Grow(1).MinWidth(0).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		})
 	})
 }

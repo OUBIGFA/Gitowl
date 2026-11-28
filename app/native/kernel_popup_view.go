@@ -90,7 +90,7 @@ func renderKernelPopup(c *ui.Context, tx locales.Messages, popup *backend.Kernel
 		panel.Width(640).MaxWidthPercent(94).
 			Padding(24).Gap(16).Radius(radiusSurface).Border(1, c.Theme().Border).
 			Background(c.Theme().Background).Clip().Label(title)
-		ui.Text(c, title).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500).Role(ui.RoleHeading).Level(1).Shrink(0)
+		ui.Text(c, title).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Role(ui.RoleHeading).Level(1).Shrink(0)
 		// Size the prompt from its parameters. Only diagnostics and account
 		// collections own scrolling; the form and decision buttons stay visible.
 		ui.Column(c.Key("popup-body")).FillWidth().Gap(16).Shrink(0).Children(func() {
@@ -151,7 +151,7 @@ func kernelPopupBody(c *ui.Context, tx locales.Messages, popup *backend.KernelPo
 		kernelPopupDetail(c.Key("remote"), tx.PopupRemoteURL(), popup.RemoteURL)
 		if popup.Username == nil {
 			ui.Field(c.Key("username-field"), tx.PopupUsername(), func() {
-				ui.TextInput(c.Key("username"), &form.username).Height(40).FillWidth().
+				ui.TextInput(c.Key("username"), &form.username).Height(actionHeight).FillWidth().
 					AutoFocus().Disabled(form.busy).OnPaste(kernelPopupRejectPaste)
 			})
 		} else {
@@ -159,7 +159,7 @@ func kernelPopupBody(c *ui.Context, tx locales.Messages, popup *backend.KernelPo
 			// the DTO's pointer or the user's draft, even for a fixed empty name.
 			username := *popup.Username
 			ui.Field(c.Key("username-field"), tx.PopupUsername(), func() {
-				ui.TextInput(c.Key("fixed-username"), &username).Height(40).FillWidth().ReadOnly(true).
+				ui.TextInput(c.Key("fixed-username"), &username).Height(actionHeight).FillWidth().ReadOnly(true).
 					Description(tx.PopupUsernameFixed())
 			})
 		}
@@ -235,7 +235,7 @@ func kernelPopupBody(c *ui.Context, tx locales.Messages, popup *backend.KernelPo
 func kernelPopupSecretInput(c *ui.Context, label string, form *kernelPopupForm, autofocus bool) ui.Element {
 	var input ui.Element
 	ui.Field(c.Key("secret-field"), label, func() {
-		input = ui.TextInput(c.Key(form.busy), &form.secret).Password().Height(40).FillWidth().
+		input = ui.TextInput(c.Key(form.busy), &form.secret).Password().Height(actionHeight).FillWidth().
 			Disabled(form.busy).OnPaste(kernelPopupRejectPaste)
 		if autofocus {
 			input.AutoFocus()
@@ -277,17 +277,17 @@ func kernelPopupActions(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 	ui.Row(c.Key("popup-actions")).Gap(8).Wrap().Justify(ui.End).FillWidth().Shrink(0).Children(func() {
 		blocked := form.busy || replyUnavailable
 		if popup.Type != "AddSSHHost" && popup.Type != "HookFailed" && popup.Type != "Error" {
-			ui.Button(c.Key("cancel"), tx.Cancel()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.Button(c.Key("cancel"), tx.Cancel()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(form.busy || closeUnavailable).OnClick(cancel)
 		}
 		switch popup.Type {
 		case "AddSSHHost":
-			ui.Button(c.Key("reject-host"), tx.PopupRejectHost()).Height(40).Padding(8, 16).FontWeight(500).AutoFocus().
+			ui.Button(c.Key("reject-host"), tx.PopupRejectHost()).Height(actionHeight).Padding(8, 16).FontWeight(500).AutoFocus().
 				Disabled(blocked).OnClick(func() { no := false; send(backend.KernelPopupReply{Action: "submit", AddHost: &no}) })
-			ui.PrimaryButton(c.Key("trust-host"), tx.PopupTrustHost()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("trust-host"), tx.PopupTrustHost()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked).OnClick(func() { yes := true; send(backend.KernelPopupReply{Action: "submit", AddHost: &yes}) })
 		case "SSHKeyPassphrase", "SSHUserPassword", "GenericGitAuthentication":
-			ui.PrimaryButton(c.Key("authenticate"), tx.PopupAuthenticate()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("authenticate"), tx.PopupAuthenticate()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked || !kernelPopupCredentialsReady(popup, form)).OnClick(func() { send(kernelPopupCredentialReply(popup, form)) })
 		case "HookFailed":
 			for _, choice := range []string{"abort", "ignore"} {
@@ -298,34 +298,34 @@ func kernelPopupActions(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 				if choice == "ignore" {
 					label = tx.PopupIgnoreHook()
 				}
-				button := ui.Button(c.Key(choice), label).Height(40).Padding(8, 16).FontWeight(500).Disabled(blocked)
+				button := ui.Button(c.Key(choice), label).Height(actionHeight).Padding(8, 16).FontWeight(500).Disabled(blocked)
 				if choice == "abort" {
 					button.AutoFocus()
 				}
 				button.OnClick(func() { result := choice; send(backend.KernelPopupReply{Action: "submit", Result: &result}) })
 			}
 		case "GenerateCommitMessageOverrideWarning":
-			ui.PrimaryButton(c.Key("generate-override"), tx.PopupOverrideAndGenerate()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("generate-override"), tx.PopupOverrideAndGenerate()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked).OnClick(func() {
 				confirm := !form.dontAskAgain
 				send(backend.KernelPopupReply{Action: "submit", ConfirmCommitMessageOverride: &confirm})
 			})
 		case "GenerateCommitMessageDisclaimer":
-			ui.PrimaryButton(c.Key("generate-disclaimer"), tx.PopupUnderstandAndGenerate()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("generate-disclaimer"), tx.PopupUnderstandAndGenerate()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked).OnClick(func() { send(backend.KernelPopupReply{Action: "submit"}) })
 		case "RepositoryAccount":
 			if popup.RequiresSignIn {
-				ui.PrimaryButton(c.Key("sign-in-assigned-account"), tx.SignInTitle()).Height(40).Padding(8, 16).Disabled(blocked).
+				ui.PrimaryButton(c.Key("sign-in-assigned-account"), tx.SignInTitle()).Height(actionHeight).Padding(8, 16).Disabled(blocked).
 					OnClick(func() { send(backend.KernelPopupReply{Action: "sign-in"}) })
 				return
 			}
-			ui.PrimaryButton(c.Key("use-account"), tx.PopupUseAccount()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("use-account"), tx.PopupUseAccount()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked || !kernelPopupAccountAllowed(popup, form.account)).OnClick(func() {
 				account := form.account
 				send(backend.KernelPopupReply{Action: "submit", Account: &account})
 			})
 		case "ConfirmForcePush":
-			ui.PrimaryButton(c.Key("force-push"), tx.PopupForcePush()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("force-push"), tx.PopupForcePush()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked).OnClick(func() {
 				ask := !form.dontAskAgain
 				send(backend.KernelPopupReply{Action: "submit", AskForConfirmationOnForcePush: &ask})
@@ -333,7 +333,7 @@ func kernelPopupActions(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 		case "PushNeedsPull":
 			// Its original continuation is fetch(UserInitiatedTask), not pull or
 			// a local retry strategy. No repository/Git operation runs in the view.
-			ui.PrimaryButton(c.Key("fetch"), tx.FetchUpdates()).Height(40).Padding(8, 16).FontWeight(500).
+			ui.PrimaryButton(c.Key("fetch"), tx.FetchUpdates()).Height(actionHeight).Padding(8, 16).FontWeight(500).
 				Disabled(blocked).OnClick(func() { send(backend.KernelPopupReply{Action: "submit"}) })
 		case "Error":
 			for _, choice := range []string{"close", "retry", "openPreferences"} {
@@ -347,7 +347,7 @@ func kernelPopupActions(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 				case "openPreferences":
 					label = tx.PopupOpenPreferences()
 				}
-				ui.Button(c.Key(choice), label).Height(40).Padding(8, 16).FontWeight(500).Disabled(blocked).
+				ui.Button(c.Key(choice), label).Height(actionHeight).Padding(8, 16).FontWeight(500).Disabled(blocked).
 					OnClick(func() { send(backend.KernelPopupReply{Action: choice}) })
 			}
 		}

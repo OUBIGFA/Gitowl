@@ -59,7 +59,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 		panel.Width(840).Height(552).MaxWidthPercent(94).MaxHeightPercent(90).Padding(0).Gap(0).
 			Radius(radiusSurface).Border(1, c.Theme().Border).Background(c.Theme().Background).Clip()
 		ui.Row(c).Height(64).Shrink(0).Padding(0, 24).Gap(16).Children(func() {
-			ui.Text(c, tx.Settings()).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500).Grow(1)
+			ui.Text(c, tx.Settings()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			iconButton(c.Key("close-settings"), tx.Close(), "x").OnClick(a.closeSettings)
 		})
 		ui.Row(c).Grow(1).MinHeight(0).FillWidth().AlignItems(ui.Stretch).
@@ -70,7 +70,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 					page        int
 					label, icon string
 				}{{settingsInterface, tx.InterfaceSettings(), "settings"}, {settingsCopilot, tx.CopilotSettings(), "folder"}, {settingsProviders, tx.CustomProviders(), "file-code"}} {
-					button := ui.ButtonBase(c.Key(item.page)).FillWidth().Height(44).Padding(8, 10).Gap(8).
+					button := ui.ButtonBase(c.Key(item.page)).FillWidth().Height(44).Padding(8, 12).Gap(8).
 						Justify(ui.Start).Label(item.label)
 					quietSurface(c, button)
 					if a.settingsPage == item.page {
@@ -101,7 +101,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 					// original Preferences popup, not a separate SDK account state.
 					settingsTitle(c, tx.CopilotSettings())
 					ui.Text(c, tx.CopilotBrowserHint()).TextColor(c.Theme().TextMuted)
-					quietButton(c.Key("original-copilot-settings"), tx.OriginalCopilotSettings(), "settings").MinHeight(40).
+					quietButton(c.Key("original-copilot-settings"), tx.OriginalCopilotSettings(), "settings").MinHeight(actionHeight).
 						Disabled(!a.ready || a.composerLocked() || a.generationSettingsBusy).OnClick(a.openCoreCopilotSettings)
 					if a.coreSnapshot != nil {
 						for _, account := range a.coreSnapshot.Accounts {
@@ -111,14 +111,14 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 					return
 				}
 				if a.generating {
-					ui.Text(c, tx.StopToConfigure()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+					ui.Text(c, tx.StopToConfigure()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 				}
 				if a.generationSettingsErr != nil {
-					ui.Text(c, tx.GenerationSettingsFailed()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+					ui.Text(c, tx.GenerationSettingsFailed()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 					boundedGenerationError(c.Key("settings-error"), tx, a.generationSettingsErr, &a.generationSettingsErrorOpen)
 				}
 				if a.generationSettingsBusy {
-					ui.Text(c, tx.GenerationSettingsWorking()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+					ui.Text(c, tx.GenerationSettingsWorking()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 				}
 				if a.settingsPage == settingsCopilot {
 					a.copilotSettingsView(c, tx)
@@ -135,7 +135,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 }
 
 func settingsTitle(c *ui.Context, label string) {
-	ui.Text(c, label).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500).Role(ui.RoleHeading).Level(2).Shrink(0)
+	ui.Text(c, label).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Role(ui.RoleHeading).Level(2).Shrink(0)
 }
 
 func (a *app) interfaceSettingsView(c *ui.Context, tx locales.Messages) {
@@ -200,12 +200,12 @@ func (a *app) providerSettingsView(c *ui.Context, tx locales.Messages) {
 	}
 	ui.List(c.Key("providers"), nil, len(providers), func(i int) {
 		provider := providers[i]
-		button := ui.ButtonBase(c.Key(provider.ID)).MinHeight(64).FillWidth().MinWidth(0).Padding(8, 10).Gap(12).
+		button := ui.ButtonBase(c.Key(provider.ID)).MinHeight(64).FillWidth().MinWidth(0).Padding(8, 12).Gap(12).
 			Label(tx.EditProvider(provider.Name)).Tooltip(provider.Name).Disabled(a.generationSettingsBusy)
 		quietSurface(c, button).Children(func() {
 			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 				ui.Text(c, provider.Name).SingleLine().FontWeight(500)
-				ui.Text(c, providerProtocolName(provider.Format)).SingleLine().FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+				ui.Text(c, providerProtocolName(provider.Format)).SingleLine().FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 			})
 			ui.Icon(c, icons["chevron-right"]).FontSize(18).Shrink(0).TextColor(c.Theme().TextMuted)
 		}).OnClick(func() { a.editProvider(provider.ID) })
@@ -310,10 +310,10 @@ func (a *app) providerEditorView(c *ui.Context, tx locales.Messages) {
 		ui.Row(c).Gap(16).AlignItems(ui.Stretch).Children(func() {
 			ui.Field(c, tx.RequiredField(tx.ProviderName()), func() {
 				ui.Row(c).Gap(8).Children(func() {
-					ui.TextInput(c.Key("provider-name"), &draft.Name).Grow(1).MinWidth(0).MinHeight(40).Label(tx.ProviderName()).Disabled(locked)
+					ui.TextInput(c.Key("provider-name"), &draft.Name).Grow(1).MinWidth(0).MinHeight(actionHeight).Label(tx.ProviderName()).Disabled(locked)
 					if draft.ID != "" {
 						provider := a.providerByID(draft.ID)
-						quietButton(c.Key("rename-provider"), tx.RenameProvider(), "").MinHeight(40).
+						quietButton(c.Key("rename-provider"), tx.RenameProvider(), "").MinHeight(actionHeight).
 							Disabled(locked || provider == nil || strings.TrimSpace(draft.Name) == "" || draft.Name == provider.Name).OnClick(a.renameProvider)
 					}
 				})
@@ -331,7 +331,7 @@ func (a *app) providerEditorView(c *ui.Context, tx locales.Messages) {
 		ui.Field(c, tx.RequiredField(tx.ProviderBaseURL()), func() {
 			hint, placeholder := providerURLHint(tx, draft.Format)
 			origin := providerOrigin(draft.BaseURL)
-			ui.TextInput(c.Key("provider-base-url"), &draft.BaseURL).FillWidth().MinHeight(40).Label(tx.ProviderBaseURL()).
+			ui.TextInput(c.Key("provider-base-url"), &draft.BaseURL).FillWidth().MinHeight(actionHeight).Label(tx.ProviderBaseURL()).
 				Placeholder(placeholder).Disabled(locked).OnChange(func() {
 				if providerOrigin(draft.BaseURL) != origin {
 					draft.secret = ""
@@ -339,7 +339,7 @@ func (a *app) providerEditorView(c *ui.Context, tx locales.Messages) {
 				}
 				a.providerInputErr = nil
 			})
-			ui.Text(c, hint).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+			ui.Text(c, hint).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		})
 		ui.Row(c).Gap(16).AlignItems(ui.Stretch).Children(func() {
 			ui.Field(c, tx.ProviderAuthKind(), func() {
@@ -354,11 +354,11 @@ func (a *app) providerEditorView(c *ui.Context, tx locales.Messages) {
 			}).Grow(1).MinWidth(0)
 			ui.Field(c, tx.ProviderTimeout(), func() {
 				ui.NumberInput(c.Key("provider-timeout"), &draft.RequestTimeoutSeconds, 0.1, 2147483.647, 0.1).
-					FillWidth().MinHeight(40).Label(tx.ProviderTimeout()).Disabled(locked)
+					FillWidth().MinHeight(actionHeight).Label(tx.ProviderTimeout()).Disabled(locked)
 			}).Grow(1).MinWidth(0)
 		})
 		ui.Field(c, tx.ProviderSecret(), func() {
-			ui.TextInput(c.Key(a.providerSecretEpoch), &draft.secret).Password().FillWidth().MinHeight(40).
+			ui.TextInput(c.Key(a.providerSecretEpoch), &draft.secret).Password().FillWidth().MinHeight(actionHeight).
 				Label(tx.ProviderSecret()).Disabled(locked || draft.AuthKind == "none").OnChange(func() { a.providerInputErr = nil })
 			hint := tx.ProviderSecretRetain()
 			if a.providerNeedsSecret(draft) {
@@ -370,7 +370,7 @@ func (a *app) providerEditorView(c *ui.Context, tx locales.Messages) {
 			if a.providerInputErr != nil {
 				color = c.Theme().Danger
 			}
-			ui.Text(c, hint).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(color)
+			ui.Text(c, hint).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(color)
 		})
 	})
 	ui.Row(c).Gap(8).Shrink(0).Margin(4, 0, 0, 0).Children(func() {
@@ -379,7 +379,7 @@ func (a *app) providerEditorView(c *ui.Context, tx locales.Messages) {
 				OnClick(func() { a.providerDeleteOpen = true })
 		}
 		ui.Spacer(c)
-		ui.PrimaryButton(c.Key("save-provider"), tx.SaveProvider()).MinHeight(40).Padding(8, 20).FontWeight(500).
+		ui.PrimaryButton(c.Key("save-provider"), tx.SaveProvider()).MinHeight(actionHeight).Padding(8, 20).FontWeight(500).
 			Disabled(!a.canSaveProvider()).OnClick(a.saveProviderSettings)
 	})
 }
@@ -388,9 +388,9 @@ func (a *app) providerModelsView(c *ui.Context, tx locales.Messages, provider ba
 	ui.Text(c, provider.Name).SingleLine().Tooltip(provider.Name).FontSize(c.Theme().Rem(20.0 / 15)).FontWeight(500)
 	azure := provider.Format == "azure-openai-v1"
 	if azure {
-		ui.Text(c, tx.AzureDeploymentHint()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, tx.AzureDeploymentHint()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	} else {
-		ui.Text(c, tx.ModelSelectionHint()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, tx.ModelSelectionHint()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	}
 	ui.Row(c).Gap(8).Children(func() {
 		if !azure {
@@ -404,7 +404,7 @@ func (a *app) providerModelsView(c *ui.Context, tx locales.Messages, provider ba
 			a.manualModelOpen, a.manualModelID, a.manualModelName = true, "", ""
 		})
 	})
-	ui.TextInput(c.Key("provider-model-search"), &a.providerSearch).FillWidth().MinHeight(40).Label(tx.SearchModels()).Placeholder(tx.SearchModels())
+	ui.TextInput(c.Key("provider-model-search"), &a.providerSearch).FillWidth().MinHeight(actionHeight).Label(tx.SearchModels()).Placeholder(tx.SearchModels())
 	models := filteredModels(provider.Models, a.providerSearch)
 	a.modelCatalogView(c, tx, models, a.providerModelList.list(), func(model string, enabled bool) {
 		a.setProviderModelEnabled(provider.ID, model, enabled)
@@ -417,7 +417,7 @@ func (a *app) providerModelsView(c *ui.Context, tx locales.Messages, provider ba
 				message = tx.AzureDeploymentHint()
 			}
 		}
-		ui.Text(c, message).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, message).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	}
 }
 
@@ -442,11 +442,11 @@ func (a *app) modelCatalogView(c *ui.Context, tx locales.Messages, models []back
 			}
 			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Tooltip(model.Name + " · " + model.ID).Children(func() {
 				ui.Text(c, model.Name).SingleLine().TextColor(color)
-				ui.Text(c, model.ID).SingleLine().FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+				ui.Text(c, model.ID).SingleLine().FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 			})
-			ui.Text(c, status).FontSize(c.Theme().Rem(14.0 / 15)).NoWrap().Shrink(0).TextColor(c.Theme().TextMuted)
+			ui.Text(c, status).FontSize(c.Theme().Rem(textSecondary / textBody)).NoWrap().Shrink(0).TextColor(c.Theme().TextMuted)
 		})
-	}).Grow(1).Basis(0).MinHeight(c.Theme().Rem(10)).FillWidth().Gap(2).BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Label(tx.ConfiguredModels())
+	}).Grow(1).Basis(0).MinHeight(c.Theme().Rem(10)).FillWidth().Gap(4).BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Label(tx.ConfiguredModels())
 }
 
 func (a *app) providerDeleteDialog(c *ui.Context, tx locales.Messages) {
@@ -454,7 +454,7 @@ func (a *app) providerDeleteDialog(c *ui.Context, tx locales.Messages) {
 		return
 	}
 	ui.Modal(c.Key("provider-delete"), &a.providerDeleteOpen, func() {
-		ui.Text(c, tx.DeleteProviderTitle(a.providerEdit.Name)).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500)
+		ui.Text(c, tx.DeleteProviderTitle(a.providerEdit.Name)).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 		ui.Text(c, tx.DeleteProviderNotice()).TextColor(c.Theme().TextMuted)
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 			quietButton(c, tx.Cancel(), "").OnClick(func() { a.providerDeleteOpen = false })
@@ -478,20 +478,20 @@ func (a *app) manualModelDialog(c *ui.Context, tx locales.Messages) {
 		title, idLabel = tx.AddDeployment(), tx.DeploymentName()
 	}
 	ui.Modal(c.Key("manual-model"), &a.manualModelOpen, func() {
-		ui.Text(c, title).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500)
+		ui.Text(c, title).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 		if azure {
 			ui.Text(c, tx.AzureDeploymentHint()).TextColor(c.Theme().TextMuted)
 		}
 		ui.Field(c, idLabel, func() {
-			ui.TextInput(c.Key("manual-model-id"), &a.manualModelID).FillWidth().MinHeight(40).AutoFocus().Label(idLabel).Disabled(a.configurationLocked())
+			ui.TextInput(c.Key("manual-model-id"), &a.manualModelID).FillWidth().MinHeight(actionHeight).AutoFocus().Label(idLabel).Disabled(a.configurationLocked())
 		})
 		ui.Field(c, tx.ModelDisplayName(), func() {
-			ui.TextInput(c.Key("manual-model-name"), &a.manualModelName).FillWidth().MinHeight(40).Label(tx.ModelDisplayName()).Disabled(a.configurationLocked())
+			ui.TextInput(c.Key("manual-model-name"), &a.manualModelName).FillWidth().MinHeight(actionHeight).Label(tx.ModelDisplayName()).Disabled(a.configurationLocked())
 		})
-		ui.Text(c, tx.ModelSelectionHint()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, tx.ModelSelectionHint()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 			quietButton(c, tx.Cancel(), "").OnClick(func() { a.manualModelOpen = false })
-			ui.PrimaryButton(c, tx.AddModel()).MinHeight(40).Padding(8, 20).FontWeight(500).
+			ui.PrimaryButton(c, tx.AddModel()).MinHeight(actionHeight).Padding(8, 20).FontWeight(500).
 				Disabled(a.configurationLocked() || strings.TrimSpace(a.manualModelID) == "").OnClick(a.addManualProviderModel)
 		})
 	}).Width(500).MaxWidthPercent(90).Padding(24).Gap(16).Label(title)
@@ -523,20 +523,20 @@ func (a *app) copilotSettingsView(c *ui.Context, tx locales.Messages) {
 		if errors.Is(a.loginErr, errCopilotSecureStorage) || errors.Is(a.loginErr, errCopilotAuthorizationURL) || errors.Is(a.loginErr, errCopilotInput) {
 			summary = generationDiagnostic(tx, a.loginErr)
 		}
-		ui.Text(c, summary).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+		ui.Text(c, summary).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 		boundedGenerationError(c.Key("login-error"), tx, a.loginErr, &a.loginErrorOpen)
 	} else if a.loginNotice != "" {
 		message := tx.CopilotLoginCancelled()
 		if a.loginNotice == "completed" {
 			message = tx.CopilotLoginCompleted()
 		}
-		ui.Text(c, message).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+		ui.Text(c, message).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 	}
 	if a.copilotLoading {
-		ui.Text(c, tx.CopilotLoading()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
+		ui.Text(c, tx.CopilotLoading()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 	}
 	if a.copilotErr != nil {
-		ui.Text(c, tx.CopilotAccountsFailed()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+		ui.Text(c, tx.CopilotAccountsFailed()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 		boundedGenerationError(c.Key("accounts-error"), tx, a.copilotErr, &a.copilotErrorOpen)
 	}
 	if a.copilotStatus != nil && !errors.Is(a.loginErr, errCopilotSecureStorage) {
@@ -544,9 +544,9 @@ func (a *app) copilotSettingsView(c *ui.Context, tx locales.Messages) {
 		if a.copilotStatus.IsAuthenticated {
 			message = tx.CopilotSignedIn()
 		}
-		ui.Text(c, message).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, message).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		if a.copilotStatus.CopilotPlan != nil {
-			ui.Text(c, tx.CopilotPlan(*a.copilotStatus.CopilotPlan)).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+			ui.Text(c, tx.CopilotPlan(*a.copilotStatus.CopilotPlan)).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 		}
 	}
 	accounts := a.copilotAccounts
@@ -557,7 +557,7 @@ func (a *app) copilotSettingsView(c *ui.Context, tx locales.Messages) {
 		ui.Row(c).Height(64).MinWidth(0).Padding(4).Gap(8).Children(func() {
 			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Tooltip(account.Login + " · " + account.Host).Children(func() {
 				ui.Text(c, account.Login).SingleLine().FontWeight(500)
-				ui.Text(c, account.Host).SingleLine().FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+				ui.Text(c, account.Host).SingleLine().FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 			})
 			quietButton(c.Key("account-models"), tx.ProviderModels(), "file-text").Label(tx.CopilotAccountModels(account.Login)).
 				Disabled(a.configurationLocked()).OnClick(func() {
@@ -569,7 +569,7 @@ func (a *app) copilotSettingsView(c *ui.Context, tx locales.Messages) {
 		})
 	}).Grow(1).MinHeight(0).FillWidth().Gap(4).Label(tx.CopilotSettings())
 	if !a.copilotLoading && a.copilotErr == nil && a.copilotStatus != nil && len(accounts) == 0 {
-		ui.Text(c, tx.CopilotNoAccounts()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, tx.CopilotNoAccounts()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	}
 }
 
@@ -583,7 +583,7 @@ func (a *app) copilotModelsSettingsView(c *ui.Context, tx locales.Messages) {
 		}
 	}
 	settingsTitle(c, tx.CopilotAccountModels(login))
-	ui.Text(c, tx.ModelSelectionHint()).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+	ui.Text(c, tx.ModelSelectionHint()).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	quietButton(c.Key("fetch-copilot-models"), tx.FetchModels(), "refresh-cw").AlignSelf(ui.Start).Disabled(a.configurationLocked()).
 		OnClick(func() { a.refreshCopilotModels(a.copilotAccountID) })
 	if a.generationConfig != nil {
@@ -593,7 +593,7 @@ func (a *app) copilotModelsSettingsView(c *ui.Context, tx locales.Messages) {
 			}
 		}
 	}
-	ui.TextInput(c.Key("copilot-model-search"), &a.copilotSearch).FillWidth().MinHeight(40).Label(tx.SearchModels()).Placeholder(tx.SearchModels())
+	ui.TextInput(c.Key("copilot-model-search"), &a.copilotSearch).FillWidth().MinHeight(actionHeight).Label(tx.SearchModels()).Placeholder(tx.SearchModels())
 	filtered := filteredModels(models, a.copilotSearch)
 	id := a.copilotAccountID
 	a.modelCatalogView(c, tx, filtered, a.copilotModelList.list(), func(model string, enabled bool) { a.setCopilotModelEnabled(id, model, enabled) })
@@ -602,7 +602,7 @@ func (a *app) copilotModelsSettingsView(c *ui.Context, tx locales.Messages) {
 		if len(models) == 0 {
 			message = tx.CopilotNoModels()
 		}
-		ui.Text(c, message).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().TextMuted)
+		ui.Text(c, message).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted)
 	}
 }
 
@@ -615,7 +615,7 @@ func (a *app) copilotLoginView(c *ui.Context, tx locales.Messages) {
 		a.copilotLoginAccountsList.Selected, a.copilotLoginAccountsList.Label = nil, nil
 		ui.List(c.Key("login-account-choices"), &a.copilotLoginAccountsList, len(accounts), func(i int) {
 			account := accounts[i]
-			button := ui.ButtonBase(c).Height(56).FillWidth().Padding(8, 10).Gap(12).Label(tx.CopilotUseAccount(account.Login)).Disabled(a.loginBusy)
+			button := ui.ButtonBase(c).Height(56).FillWidth().Padding(8, 12).Gap(12).Label(tx.CopilotUseAccount(account.Login)).Disabled(a.loginBusy)
 			quietSurface(c, button).Children(func() {
 				ui.Text(c, account.Login).SingleLine().Grow(1).MinWidth(0)
 				ui.Text(c, account.Host).SingleLine().TextColor(c.Theme().TextMuted)
@@ -629,7 +629,7 @@ func (a *app) copilotLoginView(c *ui.Context, tx locales.Messages) {
 		}
 		ui.Text(c, message).TextColor(c.Theme().TextMuted).Role(ui.RoleStatus)
 		if a.loginStep != nil && a.loginStep.Kind == "open-url" && a.loginErr != nil {
-			ui.Text(c, generationDiagnostic(tx, a.loginErr)).FontSize(c.Theme().Rem(14.0 / 15)).TextColor(c.Theme().Danger)
+			ui.Text(c, generationDiagnostic(tx, a.loginErr)).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().Danger)
 			quietButton(c.Key("open-copilot-browser"), tx.CopilotOpenBrowser(), "arrow-up-right").AlignSelf(ui.Start).
 				Disabled(a.loginBusy).OnClick(a.openCopilotAuthorization)
 		}

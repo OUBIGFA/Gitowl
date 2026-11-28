@@ -400,7 +400,7 @@ func renderNativeDialog(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 			panel.Invisible()
 		}
 		ui.Row(c).FillWidth().Shrink(0).AlignItems(ui.Center).Padding(0, 0, 12, 0).BorderWidth(0, 0, 1, 0).BorderColor(hairline).Children(func() {
-			ui.Text(c, title).FontSize(c.Theme().Rem(22.0 / 15)).FontWeight(500).Role(ui.RoleHeading).Level(1).Grow(1)
+			ui.Text(c, title).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Role(ui.RoleHeading).Level(1).Grow(1)
 			if navigation != nil {
 				canClose := slices.ContainsFunc(popup.Actions, func(action backend.KernelDialogAction) bool {
 					return !action.Disabled && (action.ID == "cancel" || action.ID == "close" || action.ID == "done")
@@ -415,7 +415,7 @@ func renderNativeDialog(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 					Padding(0, 16, 0, 0).BorderWidth(0, 1, 0, 0).BorderColor(hairline).Gap(4).Children(func() {
 					for _, choice := range navigation.Choices {
 						label := nativeDialogChoiceLabel(c.Locale(), choice.Label)
-						button := quietButton(c.Key(choice.ID), label, settingsNavigationIcon(popup.Type, choice.ID)).MinHeight(36).FillWidth().Justify(ui.Start).
+						button := quietButton(c.Key(choice.ID), label, settingsNavigationIcon(popup.Type, choice.ID)).MinHeight(controlHeight).FillWidth().Justify(ui.Start).
 							Disabled(form.busy || navigation.Disabled || choice.Disabled)
 						if form.section == "" && form.values[navigation.ID].text == choice.ID {
 							button.Background(c.Theme().SurfacePressed).Value(tx.CurrentPage())
@@ -435,7 +435,7 @@ func renderNativeDialog(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 						})
 					}
 					for _, section := range form.sections {
-						button := quietButton(c.Key(section.id), section.label, settingsNavigationIcon(popup.Type, section.id)).MinHeight(36).FillWidth().Justify(ui.Start).Disabled(form.busy)
+						button := quietButton(c.Key(section.id), section.label, settingsNavigationIcon(popup.Type, section.id)).MinHeight(controlHeight).FillWidth().Justify(ui.Start).Disabled(form.busy)
 						if form.section == section.id {
 							button.Background(c.Theme().SurfacePressed).Value(tx.CurrentPage())
 						}
@@ -545,7 +545,7 @@ func renderNativeDialogButton(c *ui.Context, action backend.KernelDialogAction, 
 	} else {
 		button = ui.Button(c, label)
 	}
-	button.MinHeight(40).Padding(8, 16).FontWeight(500).Disabled(busy || action.Disabled)
+	button.MinHeight(actionHeight).Padding(8, 16).FontWeight(500).Disabled(busy || action.Disabled)
 	if action.Destructive {
 		button.TextColor(workspaceDestructiveText(c, action.Primary))
 	}
@@ -603,7 +603,7 @@ func renderNativeDialogField(c *ui.Context, field backend.KernelDialogField, for
 					for _, choice := range field.Choices {
 						ui.Column(c.Key(choice.ID)).Width(max(112, size+24)).Gap(8).Padding(8).AlignItems(ui.Center).Tooltip(choice.Label).Children(func() {
 							ui.Icon(c, nativeOcticons()[choice.ID]).FontSize(size).Label(choice.Label)
-							ui.Text(c, choice.Label).FontSize(c.Theme().Rem(14.0 / 15)).SingleLine().FillWidth().TextAlign(ui.Center)
+							ui.Text(c, choice.Label).FontSize(c.Theme().Rem(textSecondary / textBody)).SingleLine().FillWidth().TextAlign(ui.Center)
 						})
 					}
 				})
@@ -629,7 +629,7 @@ func renderNativeDialogField(c *ui.Context, field backend.KernelDialogField, for
 			if field.Sensitive {
 				inputContext = c.Key(form.secretEpoch)
 			}
-			input := ui.TextInput(inputContext, &value.text).MinHeight(40).FillWidth().ReadOnly(field.ReadOnly).Disabled(disabled).Placeholder(field.Placeholder).OnChange(changed)
+			input := ui.TextInput(inputContext, &value.text).MinHeight(actionHeight).FillWidth().ReadOnly(field.ReadOnly).Disabled(disabled).Placeholder(field.Placeholder).OnChange(changed)
 			if field.Sensitive {
 				input.Password()
 			}
@@ -642,7 +642,7 @@ func renderNativeDialogField(c *ui.Context, field backend.KernelDialogField, for
 // say why beside the field instead of leaving a silently unavailable action.
 func nativeRequiredEmptyHint(c *ui.Context, field backend.KernelDialogField, text string) {
 	if field.Required && !field.ReadOnly && strings.TrimSpace(text) == "" {
-		ui.Text(c.Key("required-empty"), locales.In(c.Locale()).RequiredFieldEmpty()).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(14.0 / 15)).Role(ui.RoleStatus)
+		ui.Text(c.Key("required-empty"), locales.In(c.Locale()).RequiredFieldEmpty()).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(textSecondary / textBody)).Role(ui.RoleStatus)
 	}
 }
 
@@ -655,7 +655,7 @@ func renderNativeDialogSelect(c *ui.Context, field backend.KernelDialogField, va
 		}
 	}
 	selectBox := ui.SelectBase(c, value)
-	trigger := selectBox.Trigger.MinHeight(40).MinWidth(0).FillWidth().Padding(8, 10).Gap(8).Radius(radiusControl).
+	trigger := selectBox.Trigger.MinHeight(actionHeight).MinWidth(0).FillWidth().Padding(8, 12).Gap(8).Radius(radiusControl).
 		Border(1, c.Theme().Border).Background(c.Theme().Surface).Label(label).Value(shown).Disabled(disabled)
 	trigger.Children(func() {
 		ui.Text(c, shown).SingleLine().Grow(1).MinWidth(0)
@@ -663,10 +663,10 @@ func renderNativeDialogSelect(c *ui.Context, field backend.KernelDialogField, va
 	})
 	selectBox.Popup(func(panel ui.Element) {
 		panel.Margin(4, 0, 0, 0).Padding(4).Radius(radiusControl).Background(c.Theme().Surface).Border(1, c.Theme().Border)
-		ui.Scroll(c).Height(min(280, float32(len(field.Choices)*42))).FillWidth().Gap(2).Children(func() {
+		ui.Scroll(c).Height(min(280, float32(len(field.Choices)*42))).FillWidth().Gap(4).Children(func() {
 			for _, choice := range field.Choices {
 				text := nativeDialogChoiceLabel(c.Locale(), choice.Label)
-				item := selectBox.Item(choice.ID).MinHeight(40).Padding(8, 10).Radius(radiusInner).Label(text).Disabled(choice.Disabled)
+				item := selectBox.Item(choice.ID).MinHeight(actionHeight).Padding(8, 12).Radius(radiusInner).Label(text).Disabled(choice.Disabled)
 				if item.Highlighted() {
 					item.Background(c.Theme().SurfacePressed)
 				}
