@@ -14,6 +14,30 @@ import (
 const nativeRefreshDelay = 200 * time.Millisecond
 const nativeRefreshMaxDelay = 8 * time.Second
 
+// A new project selection may interrupt presentation reads, never a Git write.
+// Register/clear while holding the state lock; cancellation uses a separate lock
+// so a slow filesystem/Git read cannot prevent its own interruption.
+func (n *NativeOwner) readContext(ctx context.Context) (context.Context, func()) {
+	ctx, cancel := context.WithCancel(ctx)
+	n.readMu.Lock()
+	n.readCancel = cancel
+	n.readMu.Unlock()
+	return ctx, func() {
+		n.readMu.Lock()
+		n.readCancel = nil
+		n.readMu.Unlock()
+		cancel()
+	}
+}
+
+func (n *NativeOwner) interruptRead() {
+	n.readMu.Lock()
+	defer n.readMu.Unlock()
+	if n.readCancel != nil {
+		n.readCancel()
+	}
+}
+
 // The selected repository alone owns active recursive watchers. The toolkit's
 // hints mode uses OS notifications without caching/stating every file in a tree.
 // Git determines actual changes; repeated no-change events back off, and a
@@ -135,7 +159,9 @@ func (n *NativeOwner) watchRepository() {
 						metadata = false
 					}
 				}
-				changed, err := n.refreshAndPublish(ctx, metadata)
+				readCtx, finish := n.readContext(ctx)
+				changed, err := n.refreshAndPublish(readCtx, metadata)
+				finish()
 				metadata = false
 				calibrate = false
 				if err != nil && !errors.Is(err, context.Canceled) {

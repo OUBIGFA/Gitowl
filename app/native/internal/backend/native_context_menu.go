@@ -153,7 +153,11 @@ func (n *NativeOwner) workspaceMenuCommand(ctx context.Context, data json.RawMes
 				paths = append(paths, file.Path)
 			}
 		}
-		identity := n.status.Fingerprint
+		guard, err := n.current.StatusWithContent(ctx)
+		if err != nil {
+			return err
+		}
+		identity := guard.Fingerprint
 		n.confirm("workspace.discardConfirm", strings.Join(paths, "\n"), func(ctx context.Context) error { return n.discardFiles(ctx, identity, paths) })
 	case "workspace.ignoreFile":
 		if strings.ContainsAny(id, "\r\n") {
@@ -218,7 +222,7 @@ func (n *NativeOwner) workspaceMenuCommand(ctx context.Context, data json.RawMes
 }
 
 func (n *NativeOwner) discardFiles(ctx context.Context, identity string, paths []string) error {
-	status, err := n.current.Status(ctx)
+	status, err := n.current.StatusWithContent(ctx)
 	if err != nil {
 		return err
 	}

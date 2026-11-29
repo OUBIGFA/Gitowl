@@ -62,6 +62,7 @@ type app struct {
 	coreProjectCursor         int
 	coreProjectPaths          string
 	coreHistoryExhausted      bool
+	coreSelectCancel          context.CancelFunc
 	corePopupForm             kernelPopupForm
 	coreDialogForms           map[int]*nativeDialogForm
 	preferencesGeometry       preferenceGeometryCache

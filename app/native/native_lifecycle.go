@@ -124,7 +124,7 @@ func (a *app) handleBeforeQuit(event *mygo.QuitEvent) {
 // quitBlocked reports work whose result a quit could abandon: a version save,
 // queued presentation work, or an admitted kernel call still awaiting reply.
 func (a *app) quitBlocked() bool {
-	return a.savingVersion || a.core != nil && (a.corePending != 0 || a.core.CriticalInFlight() != 0)
+	return a.notebook.saving > 0 || a.savingVersion || a.core != nil && (a.corePending != 0 || a.core.CriticalInFlight() != 0)
 }
 
 // deferQuit replaces a refused quit with a pending one. Under load there is

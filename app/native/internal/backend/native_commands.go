@@ -80,6 +80,9 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	ctx, cancel := context.WithCancel(ctx)
 	stop := context.AfterFunc(n.ctx, cancel)
 	defer func() { stop(); cancel() }()
+	if command.Name == "repository.select" {
+		n.interruptRead()
+	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	if n.closed {
@@ -87,6 +90,12 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	}
 	if err := ctx.Err(); err != nil {
 		return KernelResult{}, err
+	}
+	readOnly := slices.Contains([]string{"repository.select", "repository.refresh", "repository.refreshChanges", "repository.files.select", "repository.section", "history.loadNext", "history.select", "history.file.select", "history.summaries"}, command.Name)
+	if readOnly {
+		var finish func()
+		ctx, finish = n.readContext(ctx)
+		defer finish()
 	}
 	if command.Name != "repository.select" && command.Name != "repository.missing" && command.Name != "repository.menu" && command.Repository.Path != "" && (n.state.Selected == nil || command.Repository != n.state.Selected.Repository.KernelRepositoryReference) {
 		return KernelResult{}, errors.New("repository selection changed")
@@ -137,8 +146,13 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 			}
 		}
 		n.state.RepositoryFilter = &KernelRepositoryFilter{Text: command.Text, Paths: paths}
-	case "repository.refresh", "repository.refreshChanges":
+	case "repository.refresh":
 		_, err = n.refresh(ctx, true)
+	case "repository.refreshChanges":
+		// The refresh owns its publication. An unchanged list must not rebuild
+		// thousands of context menus through the generic command tail.
+		_, err = n.refreshAndPublish(ctx, false)
+		return KernelResult{Snapshot: n.snapshot()}, err
 	case "repository.section":
 		n.state.Selected.Section = command.Section
 		if command.Section == "history" {
@@ -205,14 +219,17 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	case "repository.commit":
 		result, err = n.commitIncluded(ctx, command.Context)
 	case "repository.fetch", "repository.pull", "repository.push":
+		repository := n.current
 		operation := strings.TrimPrefix(command.Name, "repository.")
 		args := []string{operation}
 		if operation == "fetch" {
 			args = []string{"-c", "fetch.followRemoteHEAD=always", "fetch"}
 		}
 		err = n.runRemote(ctx, args...)
-		_, refreshErr := n.refresh(ctx, true)
-		err = errors.Join(err, refreshErr)
+		if !n.closed && n.current == repository && ctx.Err() == nil {
+			_, refreshErr := n.refresh(ctx, true)
+			err = errors.Join(err, refreshErr)
+		}
 	case "presentation.resizable-focus", "presentation.repository-list-focused", "presentation.commit-message-focused":
 		n.state.FocusCommitMessage = false
 	case "welcome.advance":
@@ -283,6 +300,13 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 		err = n.includeLines(command)
 	default:
 		err = fmt.Errorf("unknown native command: %s", command.Name)
+	}
+	if n.closed {
+		return KernelResult{Snapshot: n.snapshot()}, errors.Join(err, ctx.Err())
+	}
+	if readOnly && ctx.Err() != nil {
+		// Do not publish a partially completed obsolete selection/preview.
+		return KernelResult{Snapshot: n.snapshot()}, ctx.Err()
 	}
 	if n.state.Selected != nil {
 		n.updateInclusions()

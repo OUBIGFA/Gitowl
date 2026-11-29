@@ -63,6 +63,7 @@ type notebookDocument struct {
 	richRevision     uint64
 	observedRevision uint64
 	modified         bool
+	saving           bool
 	encoding         notebookEncoding
 	crlf             bool
 }
@@ -183,17 +184,30 @@ func (d *notebookDocument) save() error {
 	if !d.dirty() {
 		return nil
 	}
-	root, err := notebookFileRoot(d.root, d.name)
+	data := d.bytes()
+	if err := writeNotebookFile(d.root, d.name, d.original, data); err != nil {
+		return err
+	}
+	d.original = data
+	d.modified = false
+	d.observedRevision = d.revision()
+	return nil
+}
+
+// The UI snapshots the bytes before dispatching this atomic, conflict-checked
+// write. No editor buffer is accessed by the disk worker.
+func writeNotebookFile(project, name string, original, data []byte) error {
+	root, err := notebookFileRoot(project, name)
 	if err != nil {
 		return err
 	}
 	defer root.Close()
-	data := d.bytes()
-	info, err := root.Stat(d.name)
+
+	info, err := root.Stat(name)
 	if err != nil {
 		return err
 	}
-	tmp := filepath.Join(filepath.Dir(d.name), ".gitowl-"+rand.Text()+".tmp")
+	tmp := filepath.Join(filepath.Dir(name), ".gitowl-"+rand.Text()+".tmp")
 	f, err := root.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, info.Mode().Perm())
 	if err != nil {
 		return err
@@ -207,21 +221,18 @@ func (d *notebookDocument) save() error {
 	// An already-open buffer may grow past the opening limit while edited.
 	// Compare against its last saved size so subsequent saves still work;
 	// reading one extra byte is enough to reject externally enlarged files.
-	current, err := readNotebookFile(root, d.name, int64(len(d.original)))
+	current, err := readNotebookFile(root, name, int64(len(original)))
 	if errors.Is(err, errNotebookTooLarge) {
-		return fmt.Errorf("%w: %s", errNotebookConflict, d.name)
+		return fmt.Errorf("%w: %s", errNotebookConflict, name)
 	}
 	if err != nil {
 		return err
 	}
-	if !bytes.Equal(current, d.original) {
-		return fmt.Errorf("%w: %s", errNotebookConflict, d.name)
+	if !bytes.Equal(current, original) {
+		return fmt.Errorf("%w: %s", errNotebookConflict, name)
 	}
-	if err = root.Rename(tmp, d.name); err != nil {
+	if err = root.Rename(tmp, name); err != nil {
 		return err
 	}
-	d.original = data
-	d.modified = false
-	d.observedRevision = d.revision()
 	return nil
 }

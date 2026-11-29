@@ -11,8 +11,11 @@ import (
 	"io"
 	"net"
 	"os"
+	"slices"
 	"strings"
 	"time"
+
+	"github.com/OUBIGFA/Gitowl/app/native/internal/gitcli"
 )
 
 type askpassRequest struct{ Token, Prompt string }
@@ -57,6 +60,25 @@ func (n *NativeOwner) runRemote(ctx context.Context, args ...string) error {
 	if n.current == nil {
 		return errors.New("no repository selected")
 	}
+	repository := n.current
+	background := slices.Contains(args, "fetch")
+	if background {
+		if n.fetching[repository] {
+			return errors.New("this repository is already fetching")
+		}
+		if n.fetching == nil {
+			n.fetching = make(map[*gitcli.Repository]bool)
+		}
+		n.fetching[repository] = true
+		n.remoteWorkers.Add(1)
+		defer func() {
+			delete(n.fetching, repository)
+			if n.current == repository && n.state.Selected != nil {
+				n.state.Selected.RemoteInProgress = false
+			}
+			n.remoteWorkers.Done()
+		}()
+	}
 	if len(args) == 1 && args[0] == "push" {
 		remotes, err := n.current.Run(ctx, nil, "remote")
 		if err != nil {
@@ -77,8 +99,8 @@ func (n *NativeOwner) runRemote(ctx context.Context, args ...string) error {
 	if err != nil {
 		return err
 	}
-	return n.withGitAskpass(ctx, env, func(ctx context.Context, env []string) error {
-		_, err := n.current.RunWithEnvironment(ctx, env, args...)
+	return n.gitAskpass(ctx, env, background, func(ctx context.Context, env []string) error {
+		_, err := repository.RunWithEnvironment(ctx, env, args...)
 		return err
 	})
 }
@@ -105,6 +127,12 @@ func (n *NativeOwner) remoteForm(ctx context.Context) error {
 }
 
 func (n *NativeOwner) withGitAskpass(ctx context.Context, environment []string, run func(context.Context, []string) error) error {
+	return n.gitAskpass(ctx, environment, false, run)
+}
+
+// Fetch changes refs, not working files. Its transport must not own the global
+// presentation lock. Pull/push/commit retain their established write boundary.
+func (n *NativeOwner) gitAskpass(ctx context.Context, environment []string, background bool, run func(context.Context, []string) error) error {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -153,20 +181,34 @@ func (n *NativeOwner) withGitAskpass(ctx context.Context, environment []string, 
 	environment = append(append([]string{}, environment...), "GIT_ASKPASS="+executable, "SSH_ASKPASS="+executable, "SSH_ASKPASS_REQUIRE=force", "GIT_TERMINAL_PROMPT=0", "GITOWL_ASKPASS_ADDRESS="+listener.Addr().String(), "GITOWL_ASKPASS_TOKEN="+token)
 	finished := make(chan error, 1)
 	go func() { finished <- run(operation, environment) }()
-	if n.state.Selected != nil {
-		n.state.Selected.RemoteInProgress = true
+	selected := n.state.Selected
+	if selected != nil {
+		selected.RemoteInProgress = true
 	}
 	n.publish()
 	defer func() {
-		if n.state.Selected != nil {
-			n.state.Selected.RemoteInProgress = false
+		if selected != nil {
+			selected.RemoteInProgress = false
 		}
 	}()
 	for {
+		if background {
+			n.mu.Unlock()
+		}
 		select {
 		case err := <-finished:
+			if background {
+				n.mu.Lock()
+			}
 			return err
 		case call := <-calls:
+			if background {
+				n.mu.Lock()
+			}
+			if n.closed {
+				call.answer <- askpassResponse{Error: "Git authentication was cancelled"}
+				continue
+			}
 			value, err := n.promptGit(operation, call.prompt)
 			response := askpassResponse{Answer: value}
 			if err != nil {

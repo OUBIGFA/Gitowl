@@ -91,11 +91,14 @@ func (n *NativeOwner) executeMenu(ctx context.Context, id string) error {
 	case "merge-branch":
 		n.form("MergeBranch", "repositoryDialog.MergeBranch", []KernelDialogField{nativeField("name", "repositoryDialog.name", "")})
 	case "fetch", "pull", "push":
+		repository := n.current
 		err := n.runRemote(ctx, id)
 		if err != nil {
 			return err
 		}
-		_, err = n.refresh(ctx, true)
+		if !n.closed && n.current == repository && ctx.Err() == nil {
+			_, err = n.refresh(ctx, true)
+		}
 		return err
 	case "refresh":
 		_, err := n.refresh(ctx, true)

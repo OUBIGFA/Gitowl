@@ -99,13 +99,31 @@ func TestNativeProjectSelectionDoesNotWaitForPreviousRepositoryMetadata(t *testi
 			Section:    "changes", Files: []backend.KernelFile{}, History: []backend.Commit{},
 		},
 	}
-	transport.reply(t, secondRequest, snapshot)
-	if a.repo == nil || a.repo.Path != second.Path || a.corePending != 1 {
-		t.Fatal("the second selection was not displayed while the first was pending")
+	if err := json.NewEncoder(transport.output).Encode(map[string]any{"jsonrpc": "2.0", "id": secondRequest.ID, "result": backend.KernelResult{Snapshot: snapshot}}); err != nil {
+		t.Fatal(err)
 	}
+	deadline := time.After(5 * time.Second)
+	for a.corePending > 0 {
+		select {
+		case update := <-transport.updates:
+			update()
+		case <-deadline:
+			t.Fatal("latest selection or canceled request did not settle")
+		}
+	}
+	if a.repo == nil || a.repo.Path != second.Path {
+		t.Fatal("latest project was not selected")
+	}
+	// The canceled transport may still deliver a response; it must have no UI owner.
 	snapshot.Revision = 3
-	transport.reply(t, firstRequest, snapshot)
-	if a.repo.Path != second.Path || a.corePending != 0 {
-		t.Fatal("an older completion replaced the current original selection")
+	snapshot.Selected.Repository.KernelRepositoryReference = first
+	if err := json.NewEncoder(transport.output).Encode(map[string]any{"jsonrpc": "2.0", "id": firstRequest.ID, "result": backend.KernelResult{Snapshot: snapshot}}); err != nil {
+		t.Fatal(err)
+	}
+	for len(transport.updates) > 0 {
+		(<-transport.updates)()
+	}
+	if a.repo.Path != second.Path {
+		t.Fatal("late canceled response replaced current project")
 	}
 }

@@ -40,6 +40,7 @@ func designEvidenceApp(t *testing.T, now time.Time, section string) *app {
 	t.Helper()
 	a := newApp(nil, nil)
 	t.Cleanup(a.close)
+	prepareDesignNotebookUpdates(t, a)
 	a.core, a.coreQueue = &backend.Kernel{}, make(chan nativeOperation, 64)
 	a.ready, a.commitCapable, a.historyLoaded, a.historyMore = true, true, true, true
 	a.tab = changesTab
@@ -162,6 +163,7 @@ func designEvidenceTester(a *app, width, height int, locale string, dark bool) *
 	tt.SetLocale(locale)
 	tt.SetDark(dark)
 	tt.Advance(time.Second)
+	settleDesignNotebook(a, tt)
 	return tt
 }
 

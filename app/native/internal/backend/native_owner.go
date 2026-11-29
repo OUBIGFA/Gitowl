@@ -36,6 +36,10 @@ type NativeOwner struct {
 	closed              bool
 	watchCancel         context.CancelFunc
 	watchError          error
+	fetching            map[*gitcli.Repository]bool
+	remoteWorkers       sync.WaitGroup
+	readMu              sync.Mutex
+	readCancel          context.CancelFunc
 	interactionMu       sync.Mutex
 	interactionID       int
 	answers             map[int]chan nativeAnswer
@@ -174,11 +178,18 @@ func (n *NativeOwner) snapshot() KernelSnapshot { return *n.published.Load() }
 func (n *NativeOwner) close() error {
 	n.cancel()
 	n.mu.Lock()
-	defer n.mu.Unlock()
 	if n.closed {
+		n.mu.Unlock()
+		<-n.done
 		return nil
 	}
 	n.closed = true
+	// Fetch releases the state lock during transport. Drain it before closing
+	// storage; workers reacquire the lock to finish, so never wait under it.
+	n.mu.Unlock()
+	n.remoteWorkers.Wait()
+	n.mu.Lock()
+	defer n.mu.Unlock()
 	err := n.store.Close()
 	n.media.clear()
 	n.httpClient.CloseIdleConnections()

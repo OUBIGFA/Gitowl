@@ -51,6 +51,13 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 		_, err := n.refresh(ctx, false)
 		return err
 	}
+	// An interrupted initial load must reopen on retry, including its draft and
+	// watchers, instead of treating a half-loaded selection as ready.
+	defer func() {
+		if ctx.Err() != nil && n.state.Selected != nil && n.state.Selected.Repository.KernelRepositoryReference == reference {
+			n.current = nil
+		}
+	}()
 	n.confirmAction = nil
 	if popup := n.state.CurrentPopup; popup != nil && (popup.Type == "NativeConfirm" || popup.Type == "NativeRecovery") {
 		n.state.CurrentPopup = nil
@@ -68,6 +75,9 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 	}
 	r, err := n.git.Open(ctx, reference.Path)
 	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		if n.watchCancel != nil {
 			n.watchCancel()
 		}
@@ -90,6 +100,7 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 	n.include = make(map[string]bool)
 	n.partial = make(map[string]nativePartialSelection)
 	n.state.Selected = &KernelSelected{Repository: *selected, Section: "changes", Files: []KernelFile{}, SelectedFileIDs: []string{}, History: []Commit{}, HistorySelection: []string{}, HistoryFiles: []KernelFile{}, CommitView: &KernelCommitView{Mode: "manual", CoAuthorsAvailable: true, ShowSkipHooks: true, Assisted: KernelAssistedState{Kind: "idle"}}}
+	n.state.Selected.RemoteInProgress = n.fetching[r]
 	n.state.Workspace = &KernelWorkspace{Repository: &reference, Navigation: "", CheckMarks: true, Branches: []KernelWorkspaceBranchGroup{}, Worktrees: []KernelWorkspaceWorktree{}, Menus: []KernelWorkspaceMenu{}, VisibleFileIDs: []string{}, Compare: KernelWorkspaceCompare{Mode: "history", Operation: "merge"}}
 	draft, err := n.store.Get(ctx, "draft:"+reference.Path)
 	if err != nil {
@@ -133,6 +144,11 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 	}
 	changed = status.Fingerprint != n.status.Fingerprint
 	if !changed && !full {
+		// An editor can preserve size and mtime. Only the visible worktree
+		// preview needs a byte-accurate recheck; never hash every changed asset.
+		if selected := n.state.Selected; selected.Section == "changes" && len(selected.SelectedFileIDs) > 0 {
+			return true, n.selectDiff(ctx, selected.SelectedFileIDs[0], false)
+		}
 		return false, nil
 	}
 	before := n.status

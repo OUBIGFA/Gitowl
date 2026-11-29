@@ -127,6 +127,7 @@ func TestNotebookLinkUsesNativeBrowser(t *testing.T) {
 	var opened string
 	a.openExternal = func(url string) error { opened = url; return nil }
 	a.openNote("links.md")
+	settleDesignNotebook(a, nil)
 	tt := designEvidenceTester(a, 1180, 760, "en", false)
 	a.notes().current.rich.SetSelection(8, 8)
 	a.notes().current.rich.EditLink()
@@ -149,6 +150,7 @@ func TestNotebookLinksStayWithinFileAndURLBoundaries(t *testing.T) {
 	var opened []string
 	a.openExternal = func(url string) error { opened = append(opened, url); return nil }
 	a.openNotebookLink(d, "../linked%20note.md")
+	settleDesignNotebook(a, nil)
 	if a.notebook.err != nil || a.notes().current.name != "linked note.md" {
 		t.Fatalf("relative project link: %v", a.notebook.err)
 	}
@@ -192,6 +194,7 @@ func TestNotebookTreeSortControls(t *testing.T) {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
+		settleDesignNotebook(a, tt)
 	}
 	click("notes")
 	check := func(files ...string) {
@@ -233,11 +236,13 @@ func TestNotebookWebImageLoadsAndRetriesInEditor(t *testing.T) {
 	a.repo.Path = t.TempDir()
 	updates := make(chan func(), 8)
 	a.update = func(fn func()) { updates <- fn }
+	designNotebookUpdates.Store(a, updates)
 	name := "A long notebook file with multiple headings and an embedded image.md"
 	if err := os.WriteFile(filepath.Join(a.repo.Path, name), []byte("# Review\n\n![picture]("+src+")\n\n## Details\n\nA second section."), 0600); err != nil {
 		t.Fatal(err)
 	}
 	a.openNote(name)
+	settleDesignNotebook(a, nil)
 	tt := designEvidenceTester(a, 1180, 760, "en", false)
 	advance := func() {
 		t.Helper()
@@ -300,6 +305,7 @@ func TestNotebookSearchLayout(t *testing.T) {
 				t.Fatal(err)
 			}
 			a.openNote(doc)
+			settleDesignNotebook(a, nil)
 			n := &a.notebook
 			n.searchOpen = true
 			n.search = notebookSearch{mode: "files", root: a.repo.Path, results: []string{".gitignore", doc, "settings/plugins.json"}}
@@ -323,6 +329,7 @@ func TestNotebookSearchLayout(t *testing.T) {
 				t.Fatal("Down did not select the next search result")
 			}
 			tt.Key(0, ui.KeyEnter)
+			settleDesignNotebook(a, tt)
 			if n.searchOpen || n.err != nil {
 				t.Fatalf("Enter did not open the chosen file: %v", n.err)
 			}
@@ -368,9 +375,11 @@ func TestNotebookWorkspaceOpensFilesAndSwitchesModes(t *testing.T) {
 			if err := tt.Click("notes"); err != nil {
 				t.Fatal(err)
 			}
+			settleDesignNotebook(a, tt)
 			if err := tt.Click("Guide.md"); err != nil {
 				t.Fatal(err)
 			}
+			settleDesignNotebook(a, tt)
 			if a.notes().current == nil || a.notes().current.rich == nil {
 				t.Fatal("Markdown did not open in writing mode")
 			}
@@ -395,6 +404,7 @@ func TestNotebookWorkspaceOpensFilesAndSwitchesModes(t *testing.T) {
 			if err := tt.Click("main.go"); err != nil {
 				t.Fatal(err)
 			}
+			settleDesignNotebook(a, tt)
 			if a.notes().current.name != "main.go" || len(a.notes().docs) != 2 {
 				t.Fatal("file tree did not retain both tabs")
 			}

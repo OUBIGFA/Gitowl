@@ -27,6 +27,16 @@ type Status struct {
 // Porcelain v2 -z is Git's documented stable machine format; NUL framing keeps
 // tabs, Unicode and newlines in file names out of the parser's field grammar.
 func (r *Repository) Status(ctx context.Context) (Status, error) {
+	return r.status(ctx, false)
+}
+
+// StatusWithContent is reserved for explicit confirmation/generation guards.
+// Ordinary status lists must not read every changed file's contents.
+func (r *Repository) StatusWithContent(ctx context.Context) (Status, error) {
+	return r.status(ctx, true)
+}
+
+func (r *Repository) status(ctx context.Context, content bool) (Status, error) {
 	var state Status
 	state.Files = []File{}
 	data, err := r.Run(ctx, nil, "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all")
@@ -102,9 +112,13 @@ func (r *Repository) Status(ctx context.Context) (Status, error) {
 	hash := sha256.New()
 	hash.Write(data)
 	hash.Write([]byte(state.Operation))
-	// Status codes alone do not detect edits to an already-modified file. Include
-	// actual file bytes for changed regular files, never cache mutable work files.
+	// Status codes alone do not detect edits to an already-modified file. Use
+	// filesystem metadata for list invalidation, not a second full content scan
+	// after Git. Previews and destructive actions independently read actual bytes.
 	for _, file := range state.Files {
+		if err := ctx.Err(); err != nil {
+			return state, err
+		}
 		if file.Submodule != "" && file.Submodule[0] == 'S' {
 			continue
 		}
@@ -117,11 +131,14 @@ func (r *Repository) Status(ctx context.Context) (Status, error) {
 			return state, err
 		}
 		if info.Mode().IsRegular() {
-			sum, err := fileDigest(path)
-			if err != nil {
-				return state, err
+			fmt.Fprintf(hash, "%d:%d:%d\x00", info.Size(), info.ModTime().UnixNano(), info.Mode())
+			if content {
+				sum, err := fileDigest(ctx, path)
+				if err != nil {
+					return state, err
+				}
+				hash.Write(sum)
 			}
-			hash.Write(sum)
 		} else if info.Mode()&os.ModeSymlink != 0 {
 			target, err := os.Readlink(path)
 			if err != nil {

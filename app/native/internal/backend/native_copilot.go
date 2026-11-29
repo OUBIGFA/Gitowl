@@ -175,7 +175,7 @@ func (n *NativeOwner) generateMessage(ctx context.Context) error {
 	}
 	selected := n.state.Selected
 	before := selected.Message
-	beforeStatus, err := n.current.Status(ctx)
+	beforeStatus, err := n.current.StatusWithContent(ctx)
 	if err != nil {
 		return err
 	}
@@ -260,7 +260,7 @@ func (n *NativeOwner) generateMessage(ctx context.Context) error {
 	if selected.Message != before {
 		return errors.New("the commit draft changed during generation")
 	}
-	afterStatus, err := n.current.Status(ctx)
+	afterStatus, err := n.current.StatusWithContent(ctx)
 	if err != nil {
 		return err
 	}

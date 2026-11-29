@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"reflect"
 	"strings"
@@ -205,6 +206,10 @@ func (a *app) applyCoreSnapshot(snapshot backend.KernelSnapshot) {
 		a.lastSavedSHA, a.saveErr = "", nil
 	}
 	a.repo = &backend.Repository{ID: selected.Repository.ID, Path: selected.Repository.Path, Name: selected.Repository.Name}
+	if changedRepository && a.update != nil {
+		p := a.notes()
+		a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, p.descending)
+	}
 	if selected.Repository.Alias != nil {
 		a.repo.Name = *selected.Repository.Alias
 	}
@@ -406,10 +411,20 @@ func (a *app) openCoreRepository(path string) {
 }
 
 func (a *app) selectCoreRepository(reference backend.KernelRepositoryReference) {
+	if a.coreSelectCancel != nil {
+		a.coreSelectCancel()
+	}
+	a.openSeq++
 	seq := a.openSeq
-	core, ctx := a.core, a.ctx
+	ctx, cancel := context.WithCancel(a.ctx)
+	a.coreSelectCancel = cancel
+	core := a.core
+	a.opening, a.openErr = true, nil
 	a.runCoreTask(
-		func() (backend.KernelResult, error) { return core.SelectRepository(ctx, reference) },
+		func() (backend.KernelResult, error) {
+			defer cancel()
+			return core.SelectRepository(ctx, reference)
+		},
 		func(_ backend.KernelResult, err error) {
 			if seq != a.openSeq {
 				return
@@ -454,6 +469,13 @@ func (a *app) refreshCore() {
 	core, ctx := a.core, a.ctx
 	a.loadingStatus, a.statusErr = true, nil
 	a.runCoreTask(func() (backend.KernelResult, error) { return core.RefreshRepository(ctx, ref) }, func(_ backend.KernelResult, err error) {
+		if current, ok := a.coreReference(); !ok || current != ref {
+			return
+		}
+		if errors.Is(err, context.Canceled) {
+			a.loadingStatus = false
+			return
+		}
 		a.loadingStatus, a.statusErr = false, err
 		a.coreHistoryExhausted = false
 	})
@@ -687,7 +709,12 @@ func (a *app) coreRemoteAction(name string) {
 		default:
 			return backend.KernelResult{}, errors.New("unknown native remote action; no operation was sent")
 		}
-	}, func(_ backend.KernelResult, err error) { a.coreRemotePending, a.statusErr = false, err })
+	}, func(_ backend.KernelResult, err error) {
+		a.coreRemotePending = false
+		if current, ok := a.coreReference(); ok && current == ref {
+			a.statusErr = err
+		}
+	})
 }
 
 func (a *app) replyCorePopup(reply backend.KernelPopupReply) {

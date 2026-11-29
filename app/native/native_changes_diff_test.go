@@ -24,6 +24,7 @@ func TestHistoryDiffUsesEditorPaneBesideTimeline(test *testing.T) {
 					application.core = backend.NewKernel(stdout, stdin, nil)
 					updates := make(chan func(), 32)
 					application.update = func(update func()) { updates <- update }
+					designNotebookUpdates.Store(application, updates)
 					go io.Copy(io.Discard, input)
 					test.Cleanup(func() { application.close(); input.Close(); stdin.Close(); stdout.Close(); output.Close() })
 					application.tab, application.reviewingFile, application.changeIndex, application.commitIndex, application.commitFileIndex = historyTab, false, 2, 0, 0
@@ -100,6 +101,7 @@ func TestChangesDiffPanelKeepsFilesDraftAndNativeEditingAcrossLayouts(t *testing
 					a.core = backend.NewKernel(stdout, stdin, nil)
 					updates := make(chan func(), 32)
 					a.update = func(fn func()) { updates <- fn }
+					designNotebookUpdates.Store(a, updates)
 					go io.Copy(io.Discard, input)
 					t.Cleanup(func() { a.close(); input.Close(); stdin.Close(); stdout.Close(); output.Close() })
 					a.reviewingFile = false

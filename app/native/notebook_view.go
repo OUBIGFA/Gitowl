@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -28,12 +31,19 @@ type notebookProject struct {
 	expanded               map[string]bool
 	rows                   []notebookNode
 	list                   nativeListState
+	treeGeneration         uint64
+	treeCancel             context.CancelFunc
+	treeLoading            bool
+	treeInitialized        bool
+	openGeneration         uint64
+	opening                bool
 }
 type notebookWorkspace struct {
 	projects                                                    map[string]*notebookProject
 	projectPicker, searchOpen, outline, quitPrompt, discardQuit bool
 	closing                                                     *notebookDocument
 	err                                                         error
+	saving                                                      int
 	width                                                       float32
 	// inspector is the right pane's remembered width, zero for the default
 	// share; shown and total are what the last frame laid out, so a divider
@@ -51,11 +61,14 @@ func (a *app) notes() *notebookProject {
 	if p == nil {
 		p = &notebookProject{expanded: map[string]bool{".": true}}
 		a.notebook.projects[root] = p
-		a.notebook.err = p.load(root)
 	}
 	return p
 }
 func (p *notebookProject) load(root string) error {
+	return p.loadContext(context.Background(), root)
+}
+
+func (p *notebookProject) loadContext(ctx context.Context, root string) error {
 	tree, err := os.OpenRoot(root)
 	if err != nil {
 		return err
@@ -64,6 +77,9 @@ func (p *notebookProject) load(root string) error {
 	var rows []notebookNode
 	var visit func(string, int) error
 	visit = func(parent string, depth int) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		f, err := tree.Open(parent)
 		if err != nil {
 			return err
@@ -81,6 +97,9 @@ func (p *notebookProject) load(root string) error {
 		}
 		children := make([]entry, 0, len(entries))
 		for _, item := range entries {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			if strings.EqualFold(item.Name(), ".git") || item.Type()&os.ModeSymlink != 0 {
 				continue
 			}
@@ -130,34 +149,71 @@ func (p *notebookProject) load(root string) error {
 	return nil
 }
 
-// A failed directory read keeps the previously displayed order and controls.
-func (p *notebookProject) changeOrder(root string, byTime, descending bool) error {
-	oldTime, oldDescending := p.sortByTime, p.descending
-	p.sortByTime, p.descending = byTime, descending
-	if err := p.load(root); err != nil {
-		p.sortByTime, p.descending = oldTime, oldDescending
-		return err
+// Filesystem traversal and sorting run off the UI thread. A newer expand/sort
+// request replaces the pending result, while failures retain the current tree.
+func (a *app) reloadNotebookTree(p *notebookProject, root string, byTime, descending bool) {
+	if p.treeCancel != nil {
+		p.treeCancel()
 	}
-	return nil
+	ctx, cancel := context.WithCancel(a.ctx)
+	p.treeCancel = cancel
+	p.treeGeneration++
+	generation := p.treeGeneration
+	p.treeLoading = true
+	p.treeInitialized = true
+	input := notebookProject{expanded: maps.Clone(p.expanded), sortByTime: byTime, descending: descending}
+	go func() {
+		defer cancel()
+		err := input.loadContext(ctx, root)
+		a.update(func() {
+			if a.closed || p.treeGeneration != generation {
+				return
+			}
+			p.treeLoading = false
+			if err == nil {
+				p.rows, p.sortByTime, p.descending = input.rows, byTime, descending
+			}
+			if a.repo != nil && a.repo.Path == root {
+				a.notebook.err = err
+			}
+		})
+	}()
 }
 
 func (a *app) openNote(name string) {
 	p := a.notes()
+	p.openGeneration++
+	generation := p.openGeneration
 	for _, d := range p.docs {
 		if d.name == name {
 			p.current = d
+			p.opening = false
 			a.backFromReview()
 			a.notebook.err = nil
 			return
 		}
 	}
-	d, err := openNotebookDocument(a.repo.Path, name)
-	a.notebook.err = err
-	if err == nil {
-		p.docs = append(p.docs, d)
-		p.current = d
-		a.backFromReview()
-	}
+	root := a.repo.Path
+	p.opening = true
+	go func() {
+		d, err := openNotebookDocument(root, name)
+		a.update(func() {
+			if a.closed || p.openGeneration != generation {
+				return
+			}
+			p.opening = false
+			if err == nil {
+				p.docs = append(p.docs, d)
+				p.current = d
+			}
+			if a.repo != nil && a.repo.Path == root {
+				a.notebook.err = err
+				if err == nil {
+					a.backFromReview()
+				}
+			}
+		})
+	}()
 }
 func (p *notebookProject) close(d *notebookDocument) {
 	if i := slices.Index(p.docs, d); i >= 0 {
@@ -173,14 +229,50 @@ func (p *notebookProject) close(d *notebookDocument) {
 		}
 	}
 }
-func (a *app) saveNote(d *notebookDocument) bool {
-	if d == nil {
-		return false
+func (a *app) saveNote(d *notebookDocument) { a.saveNoteThen(d, nil) }
+
+func (a *app) saveNoteThen(d *notebookDocument, complete func(bool)) {
+	if d == nil || d.saving {
+		return
 	}
-	a.notebook.err = d.save()
-	if a.notebook.err != nil {
-		return false
+	if !d.dirty() {
+		if complete != nil {
+			complete(true)
+		}
+		return
 	}
+	data, original := d.bytes(), d.original
+	root, name := d.root, d.name
+	d.saving = true
+	a.notebook.saving++
+	a.notebook.err = nil
+	go func() {
+		err := writeNotebookFile(root, name, original, data)
+		a.update(func() {
+			d.saving = false
+			a.notebook.saving--
+			if a.closed {
+				return
+			}
+			if err != nil {
+				a.notebook.err = err
+			}
+			if err == nil {
+				d.original = data
+				// Switching editor modes replaces its revision counter. Compare
+				// the current buffer with the saved snapshot across that boundary.
+				d.modified = !bytes.Equal(d.bytes(), data)
+				d.observedRevision = d.revision()
+				a.noteSaved(d)
+			}
+			if complete != nil {
+				complete(err == nil && !d.dirty())
+			}
+		})
+	}()
+}
+
+func (a *app) noteSaved(d *notebookDocument) {
 	if ref, ok := a.coreReference(); ok && ref.Path == d.root {
 		core, ctx := a.core, a.ctx
 		a.runCoreTask(func() (backend.KernelResult, error) { return core.RefreshChanges(ctx, ref) }, func(_ backend.KernelResult, err error) {
@@ -190,9 +282,8 @@ func (a *app) saveNote(d *notebookDocument) bool {
 		})
 	}
 	if project := a.notebook.projects[d.root]; project != nil && project.sortByTime {
-		a.notebook.err = project.load(d.root)
+		a.reloadNotebookTree(project, d.root, project.sortByTime, project.descending)
 	}
-	return true
 }
 func bookLabel(c *ui.Context, key string) string {
 	return locales.Catalog.Format(c.Locale(), "editor"+key, nil)
@@ -200,6 +291,9 @@ func bookLabel(c *ui.Context, key string) string {
 
 func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	p := a.notes()
+	if !p.treeInitialized && a.update != nil {
+		a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, p.descending)
+	}
 	n := &a.notebook
 	picker := notebookPathButton(c.Key("project-picker"), a.repo.Name, "chevron-down", a.repo.Path).FillWidth().Height(controlHeight).OnClick(func() { n.projectPicker = !n.projectPicker })
 	if ref, ok := a.coreReference(); ok {
@@ -214,9 +308,13 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 	}
 	tools := ui.Row(c).FillWidth().MinHeight(controlHeight).Padding(8, 0, 4, 8).Margin(12, 0, 0, 0).AlignItems(ui.Center).Gap(4)
 	tools.Children(func() {
-		ui.Text(c, bookLabel(c, "Files")).Grow(1).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(500).TextColor(c.Theme().TextMuted)
+		label := bookLabel(c, "Files")
+		if p.treeLoading {
+			label = tx.PopupWorking()
+		}
+		ui.Text(c, label).Busy(p.treeLoading).Grow(1).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(500).TextColor(c.Theme().TextMuted)
 		notebookIcon(c, "find-files", bookLabel(c, "Search"), "search", func() { a.startNotebookSearch("files", "") })
-		revealContextAction(tools, notebookIcon(c, "reload-tree", tx.Refresh(), "refresh-cw", func() { n.err = p.load(a.repo.Path) }))
+		revealContextAction(tools, notebookIcon(c, "reload-tree", tx.Refresh(), "refresh-cw", func() { a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, p.descending) }))
 	})
 	ui.Row(c.Key("tree-sort")).FillWidth().Height(34).Margin(0, 0, 4, 0).AlignItems(ui.Center).Gap(8).Children(func() {
 		method := 0
@@ -224,7 +322,7 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 			method = 1
 		}
 		ui.Segmented(c.Key("method"), &method, bookLabel(c, "SortName"), bookLabel(c, "SortTime")).Label(bookLabel(c, "Sort")).OnChange(func() {
-			n.err = p.changeOrder(a.repo.Path, method == 1, method == 1)
+			a.reloadNotebookTree(p, a.repo.Path, method == 1, method == 1)
 		})
 		ui.Spacer(c)
 		label, icon := "Ascending", "arrow-up"
@@ -232,7 +330,7 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 			label, icon = "Descending", "arrow-down"
 		}
 		notebookIcon(c, "reverse", bookLabel(c, label), icon, func() {
-			n.err = p.changeOrder(a.repo.Path, p.sortByTime, !p.descending)
+			a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, !p.descending)
 		})
 	})
 	status := map[string]string{}
@@ -271,7 +369,7 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 		}).OnClick(func() {
 			if row.folder {
 				p.expanded[row.name] = !p.expanded[row.name]
-				n.err = p.load(a.repo.Path)
+				a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, p.descending)
 			} else {
 				a.openNote(row.name)
 			}
@@ -328,7 +426,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 							if p.current == d && !a.reviewingFile {
 								tab.Background(colors.selected).FontWeight(500)
 							}
-							tab.OnClick(func() { p.current = d; a.backFromReview() })
+							tab.OnClick(func() { a.openNote(d.name) })
 						}
 						if !a.reviewingFile {
 							a.workspaceDiffToggle(c, tx)
@@ -363,7 +461,11 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			}
 			if d == nil {
 				ui.Spacer(c)
-				ui.Text(c, bookLabel(c, "Choose")).TextColor(c.Theme().TextMuted).AlignSelf(ui.Center)
+				label := bookLabel(c, "Choose")
+				if p.opening {
+					label = tx.PopupWorking()
+				}
+				ui.Text(c, label).Busy(p.opening).TextColor(c.Theme().TextMuted).AlignSelf(ui.Center)
 				ui.Spacer(c)
 				return
 			}
@@ -384,9 +486,9 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 					}
 					quietButton(c.Key("note-mode"), bookLabel(c, key), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).OnClick(d.switchMode)
 				}
-				quietButton(c.Key("save-note"), bookLabel(c, "Save"), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Disabled(!d.dirty()).OnClick(func() { a.saveNote(d) })
+				quietButton(c.Key("save-note"), bookLabel(c, "Save"), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Disabled(d.saving || !d.dirty()).OnClick(func() { a.saveNote(d) })
 				revealContextAction(tools, notebookIcon(c, "close-note", bookLabel(c, "Close"), "x", func() {
-					if d.dirty() {
+					if d.saving || d.dirty() {
 						n.closing = d
 					} else {
 						p.close(d)
@@ -454,7 +556,7 @@ func (a *app) notebookDialogs(c *ui.Context) {
 		}
 		ui.Row(c).Gap(8).Children(func() {
 			quietButton(c, bookLabel(c, "Cancel"), "").OnClick(func() { open = false })
-			quietButton(c, bookLabel(c, "Discard"), "").OnClick(func() {
+			quietButton(c, bookLabel(c, "Discard"), "").Disabled(n.saving > 0).OnClick(func() {
 				if n.quitPrompt {
 					n.discardQuit = true
 					open = false
@@ -466,23 +568,16 @@ func (a *app) notebookDialogs(c *ui.Context) {
 					open = false
 				}
 			})
-			quietButton(c, bookLabel(c, "Save"), "").OnClick(func() {
+			quietButton(c, bookLabel(c, "Save"), "").Disabled(n.saving > 0).OnClick(func() {
 				if n.quitPrompt {
-					for _, p := range n.projects {
-						for _, d := range p.docs {
-							if d.dirty() && !a.saveNote(d) {
-								open = false
-								return
-							}
+					a.saveNotesBeforeQuit()
+				} else if d := n.closing; d != nil {
+					a.saveNoteThen(d, func(saved bool) {
+						if saved && n.closing == d {
+							n.projects[d.root].close(d)
+							n.closing = nil
 						}
-					}
-					open = false
-					if a.requestQuit != nil {
-						a.requestQuit()
-					}
-				} else if n.closing != nil && a.saveNote(n.closing) {
-					n.projects[n.closing.root].close(n.closing)
-					open = false
+					})
 				}
 			})
 		})
@@ -490,5 +585,37 @@ func (a *app) notebookDialogs(c *ui.Context) {
 	if !open {
 		n.closing = nil
 		n.quitPrompt = false
+	}
+}
+
+// Finish all requested saves before attempting quit. A failed write or edits
+// made during a save keep the dialog and buffers available for correction.
+func (a *app) saveNotesBeforeQuit() {
+	var documents []*notebookDocument
+	for _, p := range a.notebook.projects {
+		for _, d := range p.docs {
+			if d.dirty() {
+				documents = append(documents, d)
+			}
+		}
+	}
+	remaining, failed := len(documents), false
+	finish := func(saved bool) {
+		failed = failed || !saved
+		remaining--
+		if remaining == 0 && !failed && a.notebook.quitPrompt {
+			a.notebook.quitPrompt = false
+			if a.requestQuit != nil {
+				a.requestQuit()
+			}
+		}
+	}
+	if remaining == 0 {
+		remaining = 1
+		finish(true)
+		return
+	}
+	for _, d := range documents {
+		a.saveNoteThen(d, finish)
 	}
 }
