@@ -20,6 +20,9 @@ import (
 // Child invocations use the production helper functions, so Git really spawns
 // and communicates with an executable instead of a mocked credential callback.
 func TestMain(m *testing.M) {
+	if runHistoryStatisticsTestGit() {
+		return
+	}
 	if len(os.Args) > 2 && os.Args[1] == "--gitowl-test-fsmonitor" {
 		response, err := http.Get(os.Args[2])
 		if err != nil {

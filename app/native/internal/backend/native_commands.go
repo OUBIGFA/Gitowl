@@ -91,7 +91,7 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	if err := ctx.Err(); err != nil {
 		return KernelResult{}, err
 	}
-	readOnly := slices.Contains([]string{"repository.select", "repository.refresh", "repository.refreshChanges", "repository.files.select", "repository.section", "history.loadNext", "history.select", "history.file.select", "history.summaries"}, command.Name)
+	readOnly := slices.Contains([]string{"repository.select", "repository.refresh", "repository.refreshChanges", "repository.files.select", "repository.section", "history.loadNext", "history.select", "history.file.select"}, command.Name)
 	if readOnly {
 		var finish func()
 		ctx, finish = n.readContext(ctx)
@@ -103,6 +103,12 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	result := KernelResult{}
 	if n.state.Selected == nil && (strings.HasPrefix(command.Name, "history.") || strings.HasPrefix(command.Name, "commit.") || command.Name == "workspace.action" || strings.HasPrefix(command.Name, "repository.") && command.Name != "repository.select" && command.Name != "repository.missing" && command.Name != "repository.menu") {
 		return result, errors.New("no repository selected")
+	}
+	if command.Name == "history.summaries" {
+		return n.historySummaries(ctx, command.SHAs)
+	}
+	if slices.Contains([]string{"repository.select", "repository.files.select", "repository.section", "history.file.select"}, command.Name) && n.summaryCancel != nil {
+		n.summaryCancel()
 	}
 	switch command.Name {
 	case "imageDiff.type":
@@ -166,15 +172,6 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	case "history.file.select":
 		n.state.Selected.HistoryFileID = &command.FileID
 		err = n.selectDiff(ctx, command.FileID, true)
-	case "history.summaries":
-		for _, sha := range command.SHAs {
-			var count, added, deleted int
-			count, added, deleted, err = n.current.Summary(ctx, sha)
-			if err != nil {
-				break
-			}
-			result.HistorySummaries = append(result.HistorySummaries, KernelHistorySummary{sha, count, added, deleted})
-		}
 	case "repository.files.select":
 		n.state.Selected.SelectedFileIDs = command.FileIDs
 		if len(command.FileIDs) > 0 {

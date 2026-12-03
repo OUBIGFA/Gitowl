@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"path"
 	"slices"
@@ -469,6 +471,11 @@ func (a *app) loadVisibleHistorySummaries() {
 			a.workspaceHistorySummaryLoading = false
 			current, valid := a.coreReference()
 			if !valid || current != ref {
+				return
+			}
+			// User selections preempt background statistics. Retry the still
+			// visible rows on the next frame instead of displaying a failure.
+			if errors.Is(err, context.Canceled) {
 				return
 			}
 			a.workspaceHistorySummaryError = err

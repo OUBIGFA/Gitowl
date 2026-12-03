@@ -2,6 +2,18 @@
 
 当前运行边界见 [Go 后台说明](native-backend.md)，模块与测量入口见 [架构说明](architecture.md)。下文按日期保留历史结果；早期 Electron/Node 数值不能直接用于当前 Go 版本。
 
+## 2026-12-04 历史统计与交互响应
+
+可见历史行原本最多逐条启动 32 个 `git show --numstat`，并在读取期间持有业务锁。当前只把缓存缺失的提交 ID 通过 `--stdin` 交给一次 Git 调用，按 NUL 分隔的提交与路径记录拆分结果。根提交、第一父 merge、空提交、重命名、二进制和浅克隆统计继续由 Git 决定。每个提交沿用同一 32 MiB 对象缓存和并发读取合并，不另存长期批次副本。
+
+统计读取在锁外执行；新提交、文件或仓库选择以及新统计请求取消旧统计。工作台的提交选择和普通命令使用同一取消边界。草稿编辑可在统计进行时保存，统计本身不发布状态快照；完成时校验仓库、请求代次及取消状态。界面将主动取消视为过期工作，下次绘制可重新读取可见行。关闭后台会等待已取消统计退出。
+
+参考 GitHalo 固定修订 [`7c81e712`](https://github.com/chobitsX/githalo/blob/7c81e7128d0e1441f29522a2a0266d003e84b39a/client/src/history.rs) 的批量命令思路和 [可见详情与预取分离](https://github.com/chobitsX/githalo/blob/7c81e7128d0e1441f29522a2a0266d003e84b39a/client/src/workspace/runtime.rs)，命令格式核对 [Git show 官方文档](https://git-scm.com/docs/git-show)。未复制 GitHalo 源码、引入 Rust/GPUI 或新增依赖。
+
+`BenchmarkNativeHistoryStatistics` 使用同一隔离真实仓库的 32 次单文件提交，随包 Git 2.56.0.windows.4，Windows x64。缓存未命中的旧逐条路径本次自适应样本为 5298.4 ms/op、32 Git/op、3,307,976 B/op；批量路径为 118.4 ms/op、1 Git/op、164,310 B/op；全部缓存命中为 0.0209 ms/op、0 Git/op。三个子基准分别采样 1、9、63,001 次；不把不同采样次数和本机负载下的时间比例当作稳定收益，也不代表整页绘制或启动时间。固定回归另外约束 32 个冷统计只启动一次 Git，重复读取启动零次。
+
+复现：`npm run test:kernel -- --package ./internal/backend --run Benchmark --bench BenchmarkNativeHistoryStatistics`。回归使用真实 Git、SQLite 和受控延迟的 Git 进程入口验证选提交、选文件、切仓、新统计、草稿和关闭；Git 层覆盖缓存混合、请求乱序/重复、并发合并、缺失对象、取消和完整记录校验。原始日志位于本地 `output/reports/history-statistics-20261203/`。启动恢复和整份状态复制不属于此次改动。
+
 ## 2026-11-29 文件交互等待链
 
 本轮检查生产 Go 路径，使用隔离仓库，没有修改用户仓库配置或操作已安装程序。

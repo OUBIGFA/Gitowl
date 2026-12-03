@@ -8,6 +8,42 @@ import (
 	"github.com/OUBIGFA/Gitowl/app/native/internal/gitcli"
 )
 
+// Statistics decorate history rows and never own presentation state. Keep the
+// repository and request identity under mu, then let visible work proceed while
+// Git runs. Shutdown drains these readers before releasing owned resources.
+func (n *NativeOwner) historySummaries(ctx context.Context, shas []string) (KernelResult, error) {
+	if n.summaryCancel != nil {
+		n.summaryCancel()
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	n.summaryCancel = cancel
+	n.summaryGeneration++
+	generation, repository := n.summaryGeneration, n.current
+	n.summaryWorkers.Add(1)
+	defer n.summaryWorkers.Done()
+	defer cancel()
+	n.mu.Unlock()
+	summaries, err := repository.Summaries(ctx, shas)
+	n.mu.Lock()
+	if generation == n.summaryGeneration {
+		n.summaryCancel = nil
+	}
+	result := KernelResult{Snapshot: n.snapshot()}
+	if n.closed || repository != n.current || generation != n.summaryGeneration {
+		return result, context.Canceled
+	}
+	if ctx.Err() != nil {
+		return result, ctx.Err()
+	}
+	if err != nil {
+		return result, err
+	}
+	for _, summary := range summaries {
+		result.HistorySummaries = append(result.HistorySummaries, KernelHistorySummary{summary.ID, summary.Files, summary.Added, summary.Deleted})
+	}
+	return result, nil
+}
+
 func (n *NativeOwner) history(ctx context.Context, skip int) error {
 	if n.status.Head == "" {
 		n.state.Selected.History = []Commit{}
@@ -34,6 +70,10 @@ func (n *NativeOwner) history(ctx context.Context, skip int) error {
 	return nil
 }
 func (n *NativeOwner) historyFiles(ctx context.Context) error {
+	// Both the typed command and the native workspace action reach this path.
+	if n.summaryCancel != nil {
+		n.summaryCancel()
+	}
 	s := n.state.Selected
 	s.HistoryFiles = []KernelFile{}
 	s.HistoryFileID = nil

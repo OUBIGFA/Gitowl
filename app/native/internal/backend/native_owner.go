@@ -38,6 +38,9 @@ type NativeOwner struct {
 	watchError          error
 	fetching            map[*gitcli.Repository]bool
 	remoteWorkers       sync.WaitGroup
+	summaryWorkers      sync.WaitGroup
+	summaryCancel       context.CancelFunc
+	summaryGeneration   uint64
 	readMu              sync.Mutex
 	readCancel          context.CancelFunc
 	interactionMu       sync.Mutex
@@ -184,10 +187,11 @@ func (n *NativeOwner) close() error {
 		return nil
 	}
 	n.closed = true
-	// Fetch releases the state lock during transport. Drain it before closing
-	// storage; workers reacquire the lock to finish, so never wait under it.
+	// Fetch and history statistics release the state lock during I/O. Drain
+	// them before closing storage; never wait under the lock they need to finish.
 	n.mu.Unlock()
 	n.remoteWorkers.Wait()
+	n.summaryWorkers.Wait()
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	err := n.store.Close()

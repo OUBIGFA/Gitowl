@@ -165,7 +165,7 @@ func (r *Repository) SummaryBetween(ctx context.Context, base, commit string) (i
 	if !objectID(commit) || base != "" && !objectID(base) {
 		return 0, 0, 0, errors.New("a full commit object ID is required")
 	}
-	data, err := r.engine.load(ctx, "summary\x00"+r.CommonDir+"\x00"+base+"\x00"+commit, func() ([]byte, error) {
+	data, err := r.engine.load(ctx, r.summaryKey(base, commit), func() ([]byte, error) {
 		if base != "" {
 			return r.Run(ctx, nil, "diff", "--numstat", "-z", base, commit, "--")
 		}
@@ -174,25 +174,5 @@ func (r *Repository) SummaryBetween(ctx context.Context, base, commit string) (i
 	if err != nil {
 		return 0, 0, 0, err
 	}
-	count, added, deleted := 0, 0, 0
-	parts := strings.Split(string(data), "\x00")
-	for i := 0; i < len(parts)-1; i++ {
-		line := parts[i]
-		if line == "" {
-			continue
-		}
-		fields := strings.SplitN(line, "\t", 3)
-		if len(fields) != 3 {
-			return 0, 0, 0, errors.New("invalid numstat")
-		}
-		count++
-		a, _ := strconv.Atoi(fields[0])
-		d, _ := strconv.Atoi(fields[1])
-		added += a
-		deleted += d
-		if fields[2] == "" {
-			i += 2
-		}
-	}
-	return count, added, deleted, nil
+	return parseSummary(data)
 }
