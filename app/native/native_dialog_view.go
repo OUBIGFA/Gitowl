@@ -388,67 +388,124 @@ func renderNativeDialog(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 		ID   int
 	}{"native-dialog", *popup.ID}), &open, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.3))
-		hairline := c.Theme().Background.Mix(c.Theme().Text, 0.10)
-		if c.Preferences().HighContrast {
-			hairline = c.Theme().Border
-		}
-		panel.Width(preferences.width).Height(preferences.height).Padding(24).Gap(16).Radius(radiusSurface).
-			Border(1, c.Theme().Border).Background(c.Theme().Background).Clip().Label(title)
+		colors := workspaceColorsFor(c)
+		workspaceDialogChrome(c, panel).Width(preferences.width).Height(preferences.height).Clip().Label(title)
 		if !form.presentedLayout.measured && form.err == nil && (popup.Error == nil || *popup.Error == "") && form.copilotRuntime == nil {
 			// Cold layout and the original load finish before the first paint.
 			// The backdrop still owns modality and Escape; only the panel waits.
 			panel.Invisible()
 		}
-		ui.Row(c).FillWidth().Shrink(0).AlignItems(ui.Center).Padding(0, 0, 12, 0).BorderWidth(0, 0, 1, 0).BorderColor(hairline).Children(func() {
-			ui.Text(c, title).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Role(ui.RoleHeading).Level(1).Grow(1)
-			if navigation != nil {
-				canClose := slices.ContainsFunc(popup.Actions, func(action backend.KernelDialogAction) bool {
-					return !action.Disabled && (action.ID == "cancel" || action.ID == "close" || action.ID == "done")
-				})
-				iconButton(c.Key("close-preferences"), tx.Close(), "x").Disabled(form.busy || !canClose).OnClick(dismiss)
-			}
-		})
-		renderCopilotRuntimeNotice(c, form.copilotRuntime, form.cancelCopilotDownload)
-		ui.Row(c.Key("dialog-body")).Grow(1).MinHeight(0).FillWidth().AlignItems(ui.Stretch).Gap(24).Children(func() {
-			if navigation != nil {
-				ui.Column(c.Key("dialog-navigation")).Width(preferences.navigation).Shrink(0).FillHeight().
-					Padding(0, 16, 0, 0).BorderWidth(0, 1, 0, 0).BorderColor(hairline).Gap(4).Children(func() {
-					for _, choice := range navigation.Choices {
-						label := nativeDialogChoiceLabel(c.Locale(), choice.Label)
-						button := quietButton(c.Key(choice.ID), label, settingsNavigationIcon(popup.Type, choice.ID)).MinHeight(controlHeight).FillWidth().Justify(ui.Start).
-							Disabled(form.busy || navigation.Disabled || choice.Disabled)
-						if form.section == "" && form.values[navigation.ID].text == choice.ID {
-							button.Background(c.Theme().SurfacePressed).Value(tx.CurrentPage())
-						}
-						button.OnClick(func() {
-							form.section = ""
-							if form.values[navigation.ID].text == choice.ID {
-								return
-							}
-							form.values[navigation.ID].text = choice.ID
-							if popup.Type == "Preferences" && len(popup.LayoutPages) > 0 {
-								form.displayTab, form.pendingNavigation = choice.ID, choice.ID
-								popup = preferencePageView(originalPopup, choice.ID)
-							} else {
-								changedField(*navigation)
-							}
-						})
+		renderNavItems := func() {
+			for _, choice := range navigation.Choices {
+				label := nativeDialogChoiceLabel(c.Locale(), choice.Label)
+				button := quietButton(c.Key(choice.ID), label, settingsNavigationIcon(popup.Type, choice.ID)).MinHeight(controlHeight).FillWidth().Justify(ui.Start).
+					Disabled(form.busy || navigation.Disabled || choice.Disabled)
+				if form.section == "" && form.values[navigation.ID].text == choice.ID {
+					button.Background(colors.selected).FontWeight(500).Value(tx.CurrentPage())
+				}
+				button.OnClick(func() {
+					form.section = ""
+					if form.values[navigation.ID].text == choice.ID {
+						return
 					}
-					for _, section := range form.sections {
-						button := quietButton(c.Key(section.id), section.label, settingsNavigationIcon(popup.Type, section.id)).MinHeight(controlHeight).FillWidth().Justify(ui.Start).Disabled(form.busy)
-						if form.section == section.id {
-							button.Background(c.Theme().SurfacePressed).Value(tx.CurrentPage())
-						}
-						button.OnClick(func() { form.section = section.id })
+					form.values[navigation.ID].text = choice.ID
+					if popup.Type == "Preferences" && len(popup.LayoutPages) > 0 {
+						form.displayTab, form.pendingNavigation = choice.ID, choice.ID
+						popup = preferencePageView(originalPopup, choice.ID)
+					} else {
+						changedField(*navigation)
 					}
 				})
 			}
 			for _, section := range form.sections {
-				if section.id == form.section {
-					ui.Column(c.Key(section.id)).Grow(1).MinWidth(0).MinHeight(0).FillHeight().Gap(16).Children(func() { section.render(c) })
-					return
+				button := quietButton(c.Key(section.id), section.label, settingsNavigationIcon(popup.Type, section.id)).MinHeight(controlHeight).FillWidth().Justify(ui.Start).Disabled(form.busy)
+				if form.section == section.id {
+					button.Background(colors.selected).FontWeight(500).Value(tx.CurrentPage())
 				}
+				button.OnClick(func() { form.section = section.id })
 			}
+		}
+		renderFooter := func(padTop, padHorizontal float32) {
+			ui.Row(c.Key("dialog-footer")).Gap(8).Wrap().AlignItems(ui.Center).Justify(ui.End).FillWidth().Shrink(0).
+				Padding(padTop, padHorizontal).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
+				if form.validating() {
+					ui.Text(c, tx.PopupCheckingFields()).Role(ui.RoleStatus).TextColor(c.Theme().TextMuted).Grow(1)
+				}
+				actions := slices.Clone(popup.Actions)
+				slices.SortStableFunc(actions, func(a, b backend.KernelDialogAction) int {
+					if a.Primary != b.Primary {
+						if a.Primary {
+							return 1
+						}
+						return -1
+					}
+					return 0
+				})
+				for _, action := range actions {
+					if nativeDialogFooterAction(action) {
+						cancelAction := action.ID == "cancel" || action.ID == "close" || action.ID == "done"
+						if cancelAction {
+							renderNativeDialogButton(c.Key(action.ID), action, form.busy || close == nil, func(backend.KernelDialogAction) { dismiss() })
+						} else {
+							renderNativeDialogButton(c.Key(action.ID), action, form.busy || form.validating() || form.navigationPending || form.pendingNavigation != "" || reply == nil, send)
+						}
+					}
+				}
+			})
+		}
+		if navigation != nil {
+			panel.Padding(0).Gap(0)
+			ui.Row(c.Key("dialog-body")).Fill().AlignItems(ui.Stretch).Children(func() {
+				ui.Column(c.Key("dialog-navigation")).Width(preferences.navigation).Shrink(0).FillHeight().
+					Background(colors.rail).Padding(20, 12, 16, 12).BorderWidth(0, 1, 0, 0).BorderColor(colors.hairline).Gap(4).Children(func() {
+					ui.Text(c, title).FontSize(c.Theme().Rem(18.0 / 15)).FontWeight(600).Role(ui.RoleHeading).Level(1).Padding(0, 8, 12, 8)
+					renderNavItems()
+				})
+				ui.Column(c.Key("dialog-pane")).Grow(1).MinWidth(0).FillHeight().Background(c.Theme().Background).Children(func() {
+					ui.Row(c).FillWidth().Shrink(0).Padding(16, 20, 0, 24).AlignItems(ui.Center).Justify(ui.End).Children(func() {
+						canClose := slices.ContainsFunc(popup.Actions, func(action backend.KernelDialogAction) bool {
+							return !action.Disabled && (action.ID == "cancel" || action.ID == "close" || action.ID == "done")
+						})
+						iconButton(c.Key("close-preferences"), tx.Close(), "x").Disabled(form.busy || !canClose).OnClick(dismiss)
+					})
+					if form.copilotRuntime != nil {
+						ui.Column(c).FillWidth().Shrink(0).Padding(8, 24, 0, 24).Children(func() {
+							renderCopilotRuntimeNotice(c, form.copilotRuntime, form.cancelCopilotDownload)
+						})
+					}
+					sectionHandled := false
+					for _, section := range form.sections {
+						if section.id == form.section {
+							sectionHandled = true
+							ui.Column(c.Key(section.id)).Grow(1).MinWidth(0).MinHeight(0).FillWidth().Padding(8, 24, 20, 24).Gap(16).Children(func() { section.render(c) })
+							break
+						}
+					}
+					if !sectionHandled {
+						ui.Column(c.Key("dialog-content")).Grow(1).MinWidth(0).MinHeight(0).FillWidth().Padding(8, 24, 20, 24).Gap(16).Children(func() {
+							sendAction := send
+							if reply == nil {
+								sendAction = nil
+							}
+							renderPreferenceContent(c, popup, form, preferences, changedField, sendAction)
+						})
+					}
+					// Extension sections own their persistence (provider Save or immediate
+					// language selection). The original Save would close this view without
+					// saving its editor, so expose it only with the draft it actually saves.
+					if form.section == "" {
+						renderFooter(16, 24)
+					}
+				})
+			})
+			return
+		}
+		panel.Padding(24).Gap(16)
+		ui.Row(c).FillWidth().Shrink(0).AlignItems(ui.Center).Padding(0, 0, 12, 0).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
+			ui.Text(c, title).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Role(ui.RoleHeading).Level(1).Grow(1)
+		})
+		renderCopilotRuntimeNotice(c, form.copilotRuntime, form.cancelCopilotDownload)
+		ui.Row(c.Key("dialog-body")).Grow(1).MinHeight(0).FillWidth().AlignItems(ui.Stretch).Gap(24).Children(func() {
 			ui.Column(c.Key("dialog-content")).Grow(1).MinWidth(0).MinHeight(0).FillHeight().Gap(16).Children(func() {
 				sendAction := send
 				if reply == nil {
@@ -457,38 +514,7 @@ func renderNativeDialog(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 				renderPreferenceContent(c, popup, form, preferences, changedField, sendAction)
 			})
 		})
-		// Extension sections own their persistence (provider Save or immediate
-		// language selection). The original Save would close this view without
-		// saving its editor, so expose it only with the draft it actually saves.
-		if form.section != "" {
-			return
-		}
-		ui.Row(c.Key("dialog-footer")).Gap(8).Wrap().AlignItems(ui.Center).Justify(ui.End).FillWidth().Shrink(0).
-			Padding(12, 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(hairline).Children(func() {
-			if form.validating() {
-				ui.Text(c, tx.PopupCheckingFields()).Role(ui.RoleStatus).TextColor(c.Theme().TextMuted).Grow(1)
-			}
-			actions := slices.Clone(popup.Actions)
-			slices.SortStableFunc(actions, func(a, b backend.KernelDialogAction) int {
-				if a.Primary != b.Primary {
-					if a.Primary {
-						return 1
-					}
-					return -1
-				}
-				return 0
-			})
-			for _, action := range actions {
-				if nativeDialogFooterAction(action) {
-					cancelAction := action.ID == "cancel" || action.ID == "close" || action.ID == "done"
-					if cancelAction {
-						renderNativeDialogButton(c.Key(action.ID), action, form.busy || close == nil, func(backend.KernelDialogAction) { dismiss() })
-					} else {
-						renderNativeDialogButton(c.Key(action.ID), action, form.busy || form.validating() || form.navigationPending || form.pendingNavigation != "" || reply == nil, send)
-					}
-				}
-			}
-		})
+		renderFooter(12, 0)
 	})
 	if panel.Dismissed() {
 		dismiss()

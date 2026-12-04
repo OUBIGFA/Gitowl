@@ -39,11 +39,11 @@ func (a *app) workspaceDiffToggle(c *ui.Context, tx locales.Messages) {
 	if a.reviewingFile {
 		label, icon = tx.CollapseDiff(), "panel-left-close"
 	}
-	button := ui.ButtonBase(c.Key("toggle-diff")).Size(36, 36).Padding(8).Label(label).Tooltip(label).
+	button := ui.ButtonBase(c.Key("toggle-diff")).Size(compactHeight, compactHeight).Padding(8).Center().Label(label).Tooltip(label).
 		Expanded(a.reviewingFile).Disabled(!a.ready)
 	quietSurface(c, button).Children(func() {
 		// Reuse the registered Solar panel symbols, facing the right pane.
-		ui.Icon(c, icons[icon]).FontSize(18).Rotate(180)
+		ui.Icon(c, icons[icon]).FontSize(16).Rotate(180).TextColor(c.Theme().TextMuted)
 	}).OnClick(func() {
 		if a.reviewingFile {
 			a.backFromReview()

@@ -279,7 +279,7 @@ func onboardingAuthor(c *ui.Context, tx locales.Messages, state *backend.KernelO
 		if !form.useAccount && state.Account != nil && form.manualEmail != "" && !slices.Contains(state.Account.Emails, form.manualEmail) {
 			ui.Text(c, tx.OnboardingEmailWarning()).TextColor(c.Theme().Warning).Shrink(0)
 		}
-		ui.Column(c.Key("author-preview")).Gap(8).FillWidth().Shrink(0).Padding(16, 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Children(func() {
+		ui.Column(c.Key("author-preview")).Gap(8).FillWidth().Shrink(0).Padding(16, 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(workspaceHairline(c)).Children(func() {
 			ui.Text(c, tx.OnboardingExample()).FontWeight(500)
 			name, email := form.manualName, form.manualEmail
 			if form.useAccount && state.Account != nil {
@@ -325,8 +325,7 @@ func renderKernelSignInDialog(c *ui.Context, tx locales.Messages, popupID int, s
 		id   int
 	}{"kernel-signin", popupID}), &open, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.3))
-		panel.Width(640).MaxWidthPercent(94).Padding(24).Gap(20).
-			Radius(12).Border(1, c.Theme().Border).Background(c.Theme().Background).Clip().Label(title).FontWeight(400)
+		workspaceDialogChrome(c, panel).Width(640).MaxWidthPercent(94).Padding(24).Gap(20).Clip().Label(title).FontWeight(400)
 		if state.UnrecognizedEnterpriseServer {
 			panel.Role(ui.RoleAlertDialog)
 		}

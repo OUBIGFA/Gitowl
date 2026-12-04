@@ -44,9 +44,11 @@ func (a *app) view(c *ui.Context) {
 	if editorWorkspace {
 		headerPadding = 16
 	}
-	available := min(float32(1440), width-a.nativeRailWidth(c)) - 2*padding
+	canvasWidth := width - a.nativeRailWidth(c)
+	inlineRemote := editorWorkspace && canvasWidth-c.TitleBar().Right >= 680
+	available := min(float32(1440), canvasWidth) - 2*padding
 	if expandedDiff {
-		available = width - a.nativeRailWidth(c) - padding
+		available = canvasWidth - padding
 	}
 	a.nativeRailWidth(c)
 	// The rail's divider is MyGo's own splitter: drag, arrow keys once focused,
@@ -55,8 +57,8 @@ func (a *app) view(c *ui.Context) {
 		a.projectRail(c, tx, colors)
 	}, func() {
 		ui.Column(c.Key("workspace-canvas")).Fill().MinWidth(0).Children(func() {
-			a.workspaceTitleBar(c, tx, headerPadding)
-			if a.repo != nil {
+			a.workspaceTitleBar(c, tx, colors, headerPadding, inlineRemote)
+			if a.repo != nil && !inlineRemote {
 				a.workspaceTaskBar(c, tx, colors, headerPadding)
 			}
 			content := ui.Column(c.Key("workspace-content")).Grow(1).MinHeight(0).FillWidth()
@@ -114,12 +116,12 @@ func (a *app) view(c *ui.Context) {
 func (a *app) projectRail(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	bar := c.TitleBar()
 	ui.Column(c.Key("project-rail")).Fill().Background(colors.rail).Children(func() {
-		ui.Row(c.Key("brand-titlebar")).Height(max(48, bar.Height)).Padding(0, 16, 0, 20+bar.Left).
-			AlignItems(ui.Center).Gap(12).DragWindow().Children(func() {
+		ui.Row(c.Key("brand-titlebar")).Height(max(48, bar.Height)).Padding(0, 16, 0, 16+bar.Left).
+			AlignItems(ui.Center).Gap(8).DragWindow().Children(func() {
 			if a.logo != nil {
 				ui.Image(c, a.logo).Size(24, 24).Fit(ui.Contain).Label(tx.AppName()).Shrink(0)
 			}
-			ui.Text(c, tx.AppName()).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(500).NoWrap()
+			ui.Text(c, tx.AppName()).FontSize(c.Theme().Rem(16.0 / 15)).FontWeight(600).NoWrap()
 		})
 		ui.Column(c).Grow(1).MinHeight(0).Padding(8, 12, 0, 12).Gap(4).Children(func() {
 			quietButton(c.Key("open-repository"), tx.OpenRepository(), "plus").Height(controlHeight).Padding(4, 8).FillWidth().Justify(ui.Start).
@@ -178,7 +180,9 @@ func (a *app) reviewTabs(c *ui.Context, tx locales.Messages, colors workspaceCol
 		button := ui.ButtonBase(c.Key(nav.tab)).Height(compactHeight).Padding(4, 12).Gap(8).AlignItems(ui.Center).Label(nav.label)
 		quietSurface(c, button)
 		if a.tab == nav.tab {
-			button.Background(colors.selected).FontWeight(500).Value(tx.CurrentPage())
+			button.Background(colors.selected).TextColor(c.Theme().Text).FontWeight(600).Value(tx.CurrentPage())
+		} else {
+			button.TextColor(c.Theme().TextMuted)
 		}
 		button.Children(func() {
 			ui.Text(c, nav.label).NoWrap()
@@ -189,19 +193,26 @@ func (a *app) reviewTabs(c *ui.Context, tx locales.Messages, colors workspaceCol
 	}
 }
 
-func (a *app) workspaceTitleBar(c *ui.Context, tx locales.Messages, padding float32) {
+func (a *app) workspaceTitleBar(c *ui.Context, tx locales.Messages, colors workspaceColors, padding float32, inlineRemote bool) {
 	bar := c.TitleBar()
 	// MyGo/system owns the caption buttons. The entire otherwise quiet top
 	// band drags the window, and real controls stay clear of its reserved room.
-	ui.Row(c.Key("workspace-titlebar")).Height(max(48, bar.Height)).Shrink(0).
-		Padding(0, bar.Right+padding, 0, padding).AlignItems(ui.Center).Gap(12).DragWindow().Children(func() {
+	row := ui.Row(c.Key("workspace-titlebar")).Height(max(48, bar.Height)).Shrink(0).
+		Padding(0, bar.Right+padding, 0, padding).AlignItems(ui.Center).Gap(8).DragWindow()
+	if a.repo == nil || inlineRemote {
+		row.BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline)
+	}
+	row.Children(func() {
 		if a.repo != nil {
-			ui.Text(c, a.repo.Name).SingleLine().MinWidth(0).MaxWidth(260).Shrink(1).FontWeight(500).Tooltip(a.repo.Path)
+			ui.Text(c, a.repo.Name).SingleLine().MinWidth(0).MaxWidth(260).Shrink(1).FontWeight(600).Tooltip(a.repo.Path)
 			if a.core != nil {
+				ui.Text(c, "/").TextColor(c.Theme().TextMuted).Shrink(0)
 				a.workspaceTitleControls(c)
 			}
 			ui.Spacer(c)
-			if a.status != nil && a.core == nil {
+			if inlineRemote {
+				a.coreRemoteControls(c, tx)
+			} else if a.status != nil && a.core == nil {
 				branch := tx.NoBranch()
 				if a.status.Branch != nil {
 					branch = *a.status.Branch
@@ -209,7 +220,7 @@ func (a *app) workspaceTitleBar(c *ui.Context, tx locales.Messages, padding floa
 				anchor := ui.ButtonBase(c.Key("branch-details")).Height(compactHeight).MaxWidth(200).Shrink(1).
 					Padding(4, 8).Gap(8).Label(tx.BranchDetails()).Tooltip(branch)
 				quietSurface(c, anchor).Children(func() {
-					ui.Icon(c, icons["git-branch"]).FontSize(18).Shrink(0)
+					ui.Icon(c, icons["git-branch"]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 					ui.Text(c, branch).SingleLine().MinWidth(0).Grow(1)
 				}).OnClick(func() { a.branchDetailsOpen = !a.branchDetailsOpen })
 				ui.Popover(c.Key("branch-popover"), anchor, &a.branchDetailsOpen, func() {
@@ -342,7 +353,7 @@ func (a *app) changesOverview(c *ui.Context, tx locales.Messages, colors workspa
 		}
 		return
 	}
-	ui.Row(c).Height(34).Padding(0, 4, 0, 12).Gap(12).AlignItems(ui.Center).Margin(0, 0, 4, 0).Children(func() {
+	ui.Row(c).Height(controlHeight).Padding(0, 4, 0, 12).Gap(12).AlignItems(ui.Center).Margin(0, 0, 4, 0).Children(func() {
 		if a.commitCapable {
 			all := a.allFileCheckState()
 			// The native checkbox acts on the complete real collection, not
@@ -497,7 +508,7 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 					directory = d
 				}
 			}
-			ui.Text(c, name).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(500).SingleLine().Shrink(1).MinWidth(0).Tooltip(label).Role(ui.RoleHeading).Level(1).Label(label)
+			ui.Text(c, name).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(600).SingleLine().Shrink(1).MinWidth(0).Tooltip(label).Role(ui.RoleHeading).Level(1).Label(label)
 			if directory != "" && width >= 420 {
 				ui.Text(c, directory).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(c.Theme().TextMuted).SingleLine().Shrink(3).MinWidth(0).Tooltip(label)
 			}
@@ -528,7 +539,7 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 			if width < 760 {
 				layout = int(editor.DiffUnified)
 			}
-			control := ui.Segmented(c.Key("diff-layout"), &layout, tx.SideBySide(), tx.Unified()).Label(tx.DiffLayout()).Disabled(width < 760).OnChange(func() {
+			control := workspaceSegmented(c.Key("diff-layout"), &layout, tx.SideBySide(), tx.Unified()).Label(tx.DiffLayout()).Disabled(width < 760).OnChange(func() {
 				if a.nativeWorkspace() != nil {
 					a.workspaceAction(backend.KernelWorkspaceAction{Type: "diff.option", Option: "sideBySide", Value: layout == int(editor.DiffSplit)})
 				} else {
@@ -710,14 +721,14 @@ func (a *app) openDialog(c *ui.Context, tx locales.Messages) {
 			} {
 				label := nativeDialogLabel(c.Locale(), "repositoryDialog."+option.title)
 				item, available := nativeMenuAction(a.coreSnapshot.Menu.Items, option.action)
-				button := ui.ButtonBase(c.Key(option.action)).FillWidth().Padding(16, 12).Gap(12).Border(1, c.Theme().Border).Background(c.Theme().Surface).Label(label).Disabled(!a.ready || !available || !item.Enabled)
+				button := ui.ButtonBase(c.Key(option.action)).FillWidth().Padding(16, 12).Gap(12).Border(1, workspaceHairline(c)).Background(c.Theme().Surface).Label(label).Disabled(!a.ready || !available || !item.Enabled)
 				quietSurface(c, button).Children(func() {
-					ui.Icon(c, icons[option.icon]).FontSize(20).Shrink(0)
+					ui.Icon(c, icons[option.icon]).FontSize(20).Shrink(0).TextColor(c.Theme().TextMuted)
 					ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 						ui.Text(c, label).FontWeight(500)
 						ui.Text(c, nativeDialogLabel(c.Locale(), "repositoryDialog."+option.detail)).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(textSecondary / textBody))
 					})
-					ui.Icon(c, icons["chevron-right"]).FontSize(16).Shrink(0)
+					ui.Icon(c, icons["chevron-right"]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 				}).OnClick(func() {
 					a.cancelOpen()
 					core, ctx := a.core, a.ctx

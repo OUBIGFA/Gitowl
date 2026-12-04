@@ -57,27 +57,46 @@ func setWorkspaceTheme(c *ui.Context) workspaceColors {
 	colors := workspaceColors{rail: t.Surface, selected: t.SurfacePressed, hairline: t.Border}
 	if !c.Preferences().HighContrast {
 		if t.Dark {
-			t.Background, t.Surface = ui.Hex("#202020"), ui.Hex("#282828")
-			t.SurfaceHover, t.SurfacePressed = ui.Hex("#303030"), ui.Hex("#383838")
-			t.Border, t.Text, t.TextMuted = ui.Hex("#767676"), ui.Hex("#eeeeee"), ui.Hex("#b8b8b8")
+			t.Background, t.Surface = ui.Hex("#19191b"), ui.Hex("#222226")
+			t.SurfaceHover, t.SurfacePressed = ui.Hex("#2b2b30"), ui.Hex("#34343a")
+			t.Border, t.Text, t.TextMuted = ui.Hex("#3e3e46"), ui.Hex("#ededef"), ui.Hex("#a6a6b0")
 			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#c5b5dd"), ui.Hex("#d6c9e7"), ui.Hex("#b4a2d0"), ui.Hex("#251b32")
 			t.Selection, t.Focus = ui.RGBA(197, 181, 221, 0.24), ui.Hex("#c5b5dd")
 			t.Danger, t.Warning, t.Success = dangerOnDark, ui.Hex("#d8bd87"), ui.Hex("#a0c6aa")
-			t.Scrollbar = ui.Hex("#999999").Alpha(0.8)
-			colors = workspaceColors{rail: ui.Hex("#191919"), selected: t.SurfacePressed, hairline: ui.Hex("#505050")}
+			t.Scrollbar = ui.Hex("#8e8e96").Alpha(0.55)
+			colors = workspaceColors{rail: ui.Hex("#131315"), selected: t.SurfacePressed, hairline: ui.Hex("#2c2c32")}
 		} else {
-			t.Background, t.Surface = ui.Hex("#ffffff"), ui.Hex("#f9f9f9")
-			t.SurfaceHover, t.SurfacePressed = ui.Hex("#f0f0f0"), ui.Hex("#ededed")
-			t.Border, t.Text, t.TextMuted = ui.Hex("#949494"), ui.Hex("#181818"), ui.Hex("#6a6a6a")
+			t.Background, t.Surface = ui.Hex("#ffffff"), ui.Hex("#fafafb")
+			t.SurfaceHover, t.SurfacePressed = ui.Hex("#f0f0f3"), ui.Hex("#ececf0")
+			t.Border, t.Text, t.TextMuted = ui.Hex("#ccccd2"), ui.Hex("#181818"), ui.Hex("#6a6a6a")
 			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#4b3267"), ui.Hex("#5c417a"), ui.Hex("#39234f"), ui.Hex("#ffffff")
 			t.Selection, t.Focus = ui.RGBA(75, 50, 103, 0.16), ui.Hex("#6b4b8c")
 			t.Danger, t.Warning, t.Success = dangerOnLight, ui.Hex("#795b22"), ui.Hex("#32623f")
-			t.Scrollbar = ui.Hex("#777777").Alpha(0.8)
-			colors = workspaceColors{rail: ui.Hex("#f4f4f4"), selected: t.SurfacePressed, hairline: ui.Hex("#c4c4c4")}
+			t.Scrollbar = ui.Hex("#8e8e96").Alpha(0.55)
+			colors = workspaceColors{rail: ui.Hex("#f7f7f8"), selected: t.SurfacePressed, hairline: ui.Hex("#e0e0e5")}
 		}
 	}
 	c.SetTheme(&t)
 	return colors
+}
+
+func workspaceColorsFor(c *ui.Context) workspaceColors {
+	t := c.Theme()
+	if c.Preferences().HighContrast {
+		return workspaceColors{rail: t.Surface, selected: t.SurfacePressed, hairline: t.Border}
+	}
+	if t.Dark {
+		return workspaceColors{rail: ui.Hex("#131315"), selected: ui.Hex("#34343a"), hairline: ui.Hex("#2c2c32")}
+	}
+	return workspaceColors{rail: ui.Hex("#f7f7f8"), selected: ui.Hex("#ececf0"), hairline: ui.Hex("#e0e0e5")}
+}
+
+func workspaceHairline(c *ui.Context) ui.Color {
+	return workspaceColorsFor(c).hairline
+}
+
+func workspaceRail(c *ui.Context) ui.Color {
+	return workspaceColorsFor(c).rail
 }
 
 // MyGo uses the ordinary surface while inactive. Match each native state:

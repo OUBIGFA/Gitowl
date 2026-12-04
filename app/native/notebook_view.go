@@ -295,7 +295,7 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 		a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, p.descending)
 	}
 	n := &a.notebook
-	picker := notebookPathButton(c.Key("project-picker"), a.repo.Name, "chevron-down", a.repo.Path).FillWidth().Height(controlHeight).OnClick(func() { n.projectPicker = !n.projectPicker })
+	picker := notebookPathButton(c.Key("project-picker"), a.repo.Name, "chevron-down", a.repo.Path).FillWidth().Height(controlHeight).FontWeight(500).OnClick(func() { n.projectPicker = !n.projectPicker })
 	if ref, ok := a.coreReference(); ok {
 		picker.PopoverMenu(func(m *ui.Menu) { a.renderRepositoryMenu(m, c.Locale(), ref) })
 	}
@@ -306,7 +306,7 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 		a.coreProjectList(c, tx, colors)
 		return
 	}
-	tools := ui.Row(c).FillWidth().MinHeight(controlHeight).Padding(8, 0, 4, 8).Margin(12, 0, 0, 0).AlignItems(ui.Center).Gap(4)
+	tools := ui.Row(c).FillWidth().MinHeight(compactHeight).Padding(0, 0, 0, 8).Margin(16, 0, 4, 0).AlignItems(ui.Center).Gap(4)
 	tools.Children(func() {
 		label := bookLabel(c, "Files")
 		if p.treeLoading {
@@ -316,12 +316,12 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 		notebookIcon(c, "find-files", bookLabel(c, "Search"), "search", func() { a.startNotebookSearch("files", "") })
 		revealContextAction(tools, notebookIcon(c, "reload-tree", tx.Refresh(), "refresh-cw", func() { a.reloadNotebookTree(p, a.repo.Path, p.sortByTime, p.descending) }))
 	})
-	ui.Row(c.Key("tree-sort")).FillWidth().Height(34).Margin(0, 0, 4, 0).AlignItems(ui.Center).Gap(8).Children(func() {
+	ui.Row(c.Key("tree-sort")).FillWidth().Height(compactHeight).Margin(0, 0, 4, 0).AlignItems(ui.Center).Gap(8).Children(func() {
 		method := 0
 		if p.sortByTime {
 			method = 1
 		}
-		ui.Segmented(c.Key("method"), &method, bookLabel(c, "SortName"), bookLabel(c, "SortTime")).Label(bookLabel(c, "Sort")).OnChange(func() {
+		workspaceSegmented(c.Key("method"), &method, bookLabel(c, "SortName"), bookLabel(c, "SortTime")).Label(bookLabel(c, "Sort")).OnChange(func() {
 			a.reloadNotebookTree(p, a.repo.Path, method == 1, method == 1)
 		})
 		ui.Spacer(c)
@@ -355,13 +355,13 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 		el := ui.ButtonBase(c.Key(row.name)).Justify(ui.Start).AlignItems(ui.Center).Height(controlHeight).FillWidth().Padding(0, 8, 0, float32(8+min(7, row.depth)*16)).Gap(8).Label(label).Tooltip(row.name)
 		quietSurface(c, el)
 		if p.current != nil && p.current.name == row.name {
-			el.Background(colors.selected)
+			el.Background(colors.selected).FontWeight(500)
 		}
 		if row.folder {
 			el.Expanded(p.expanded[row.name])
 		}
 		el.Children(func() {
-			ui.Icon(c, icons[icon]).FontSize(15).Shrink(0)
+			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 			ui.Text(c, label).SingleLine().TruncateMiddle().Grow(1).MinWidth(0)
 			if kind := status[row.name]; kind != "" {
 				ui.Text(c, fileStatus(tx, kind)).SingleLine().Shrink(0).TextColor(c.Theme().TextMuted).FontSize(c.Theme().Rem(textSecondary / textBody))
@@ -382,14 +382,14 @@ func (a *app) notebookRail(c *ui.Context, tx locales.Messages, colors workspaceC
 func notebookPathButton(c *ui.Context, text, icon, fullPath string) ui.Element {
 	b := ui.ButtonBase(c).Height(compactHeight).Padding(0, 8).Gap(8).Justify(ui.Start).AlignItems(ui.Center).Clip().Label(text).Tooltip(fullPath)
 	return quietSurface(c, b).Children(func() {
-		ui.Icon(c, icons[icon]).FontSize(16).Shrink(0)
+		ui.Icon(c, icons[icon]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 		ui.Text(c, text).MinWidth(0).Shrink(1).SingleLine().TruncateMiddle()
 	})
 }
 
 func notebookIcon(c *ui.Context, id, label, icon string, action func()) ui.Element {
 	b := ui.ButtonBase(c.Key(id)).Size(compactHeight, compactHeight).Padding(8).Center().Label(label).Tooltip(label)
-	return quietSurface(c, b).Children(func() { ui.Icon(c, icons[icon]).FontSize(16) }).OnClick(action)
+	return quietSurface(c, b).Children(func() { ui.Icon(c, icons[icon]).FontSize(16).TextColor(c.Theme().TextMuted) }).OnClick(action)
 }
 func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceColors, width float32) {
 	n := &a.notebook
@@ -412,8 +412,8 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 	n.shown, n.total = n.width, width
 	ui.Split(c.Key("notebook-split"), &n.width, func() {
 		ui.Column(c.Key("note-pane")).Fill().MinWidth(0).Padding(0, 12, 0, 0).Children(func() {
-			ui.Row(c.Key("note-tabs-bar")).Height(actionHeight).FillWidth().Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
-				AlignItems(ui.Center).Children(func() {
+			ui.Row(c.Key("note-tabs-bar")).Height(44).FillWidth().Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
+				AlignItems(ui.Center).Gap(8).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				ui.ScrollHorizontal(c.Key("note-tabs")).Height(compactHeight).Grow(1).MinWidth(0).Children(func() {
 					ui.Row(c).AlignItems(ui.Center).Gap(4).Children(func() {
 						for _, d := range p.docs {
@@ -424,19 +424,21 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 							tab := notebookPathButton(c.Key(d.name), title, fileIcon(d.name, false), d.name).MaxWidth(208).
 								Role(ui.RoleTab).AccessSelected(p.current == d && !a.reviewingFile)
 							if p.current == d && !a.reviewingFile {
-								tab.Background(colors.selected).FontWeight(500)
+								tab.Background(colors.selected).TextColor(c.Theme().Text).FontWeight(600)
+							} else {
+								tab.TextColor(c.Theme().TextMuted)
 							}
 							tab.OnClick(func() { a.openNote(d.name) })
 						}
-						if !a.reviewingFile {
-							a.workspaceDiffToggle(c, tx)
-						}
 						if a.reviewingFile {
 							reviewTab := quietButton(c.Key("review-tab"), tx.Changes(), "git-branch").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).OnClick(a.backFromReview)
-							reviewTab.Background(colors.selected).FontWeight(500)
+							reviewTab.Background(colors.selected).FontWeight(600)
 						}
 					})
 				})
+				if !a.reviewingFile {
+					a.workspaceDiffToggle(c, tx)
+				}
 			})
 			if n.err != nil {
 				msg := n.err.Error()
@@ -460,13 +462,14 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 				return
 			}
 			if d == nil {
-				ui.Spacer(c)
 				label := bookLabel(c, "Choose")
 				if p.opening {
 					label = tx.PopupWorking()
 				}
-				ui.Text(c, label).Busy(p.opening).TextColor(c.Theme().TextMuted).AlignSelf(ui.Center)
-				ui.Spacer(c)
+				ui.Column(c).Grow(1).MinHeight(0).FillWidth().Center().Padding(24).Gap(12).Children(func() {
+					ui.Icon(c, icons["file-text"]).FontSize(28).TextColor(c.Theme().TextMuted.Alpha(0.7))
+					ui.Text(c, label).Busy(p.opening).TextColor(c.Theme().TextMuted)
+				})
 				return
 			}
 			tools := ui.Row(c.Key("note-tools")).MinHeight(controlHeight).FillWidth().Padding(0, 4).Margin(0, 0, 12, 0).AlignItems(ui.Center).Gap(4)
@@ -515,8 +518,8 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 		})
 	}, func() {
 		ui.Column(c.Key("review-pane")).Fill().MinWidth(0).Padding(0, 0, 0, 12).Children(func() {
-			ui.Row(c.Key("review-tabs")).FillWidth().Height(actionHeight).Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
-				AlignItems(ui.Center).Gap(4).Children(func() { a.reviewTabs(c, tx, colors) })
+			ui.Row(c.Key("review-tabs")).FillWidth().Height(44).Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
+				AlignItems(ui.Center).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() { a.reviewTabs(c, tx, colors) })
 			if a.workspaceStashView(c) {
 				return
 			}

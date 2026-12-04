@@ -299,3 +299,22 @@ func TestSettingsNavigationIconsFitEveryLanguage(t *testing.T) {
 		}
 	}
 }
+
+func TestNotebookEditorAndTabsLayout(t *testing.T) {
+	now := time.Now()
+	for _, dark := range []bool{false, true} {
+		t.Run(fmt.Sprintf("dark=%v", dark), func(t *testing.T) {
+			a := designEvidenceApp(t, now, "changes")
+			tt := designEvidenceTester(a, 1180, 760, "zh-Hans", dark)
+			a.openNote(filepath.FromSlash("budget.csv"))
+			settleDesignNotebook(a, tt)
+			a.openNote(filepath.FromSlash("docs/routes/lake-district.md"))
+			settleDesignNotebook(a, tt)
+			tt.Advance(time.Second)
+			visibleControl(t, tt, "budget.csv", 1180, 760)
+			visibleControl(t, tt, "lake-district.md", 1180, 760)
+			visibleControl(t, tt, locales.In("zh-Hans").ExpandDiff(), 1180, 760)
+			saveDesignEvidence(t, tt, fmt.Sprintf("editor-zh-Hans-1180-dark-%v.png", dark))
+		})
+	}
+}

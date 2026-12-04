@@ -96,7 +96,11 @@ func (a *app) coreRemoteControls(c *ui.Context, tx locales.Messages) {
 			quietSurface(c, button)
 		}
 		button.Children(func() {
-			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0)
+			iconColor := c.Theme().TextMuted
+			if pending {
+				iconColor = c.Theme().Accent
+			}
+			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0).TextColor(iconColor)
 			ui.Text(c, label).NoWrap()
 			if action.count > 0 {
 				color := c.Theme().TextMuted

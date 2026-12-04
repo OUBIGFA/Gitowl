@@ -26,7 +26,7 @@ func quietButton(c *ui.Context, label, icon string) ui.Element {
 	button := ui.ButtonBase(c).MinHeight(controlHeight).Padding(8, 12).Gap(8).AlignItems(ui.Center).Label(label)
 	quietSurface(c, button).Children(func() {
 		if icon != "" {
-			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0)
+			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 		}
 		ui.Text(c, label).NoWrap()
 	})
@@ -36,9 +36,55 @@ func quietButton(c *ui.Context, label, icon string) ui.Element {
 func iconButton(c *ui.Context, label, icon string) ui.Element {
 	button := ui.ButtonBase(c).Size(controlHeight, controlHeight).Padding(8).Center().Label(label).Tooltip(label)
 	quietSurface(c, button).Children(func() {
-		ui.Icon(c, icons[icon]).FontSize(16)
+		ui.Icon(c, icons[icon]).FontSize(16).TextColor(c.Theme().TextMuted)
 	})
 	return button
+}
+
+// workspaceSegmented renders a borderless, quiet segmented switch backed by
+// MyGo's native radio-group accessibility and keyboard arrow navigation.
+func workspaceSegmented(c *ui.Context, selected *int, labels ...string) ui.Element {
+	t := c.Theme()
+	parts := ui.SegmentedBase(c, selected, len(labels))
+	track := parts.Track.AlignItems(ui.Stretch).Padding(4).Gap(4).Radius(radiusControl).Background(t.SurfaceHover)
+	if c.Preferences().HighContrast {
+		track.Border(1, t.Border)
+	}
+	track.Children(func() {
+		for i, label := range labels {
+			seg := parts.Segment(i).MinHeight(24).Padding(4, 12).Radius(radiusInner).Center()
+			if i == *selected {
+				bg := t.Background
+				if t.Dark {
+					bg = t.SurfacePressed
+				}
+				seg.Background(bg).TextColor(t.Text).FontWeight(500)
+				if track.IsDisabled() {
+					seg.Border(1, t.Border)
+				}
+			} else {
+				seg.TextColor(t.TextMuted)
+				if !seg.IsDisabled() && seg.Hovered() {
+					seg.Background(t.Background.Alpha(0.5)).TextColor(t.Text)
+				}
+			}
+			seg.Children(func() { ui.Text(c, label).SingleLine() })
+		}
+	})
+	return track
+}
+
+func workspaceDialogChrome(c *ui.Context, panel ui.Element) ui.Element {
+	t := c.Theme()
+	panel.Radius(radiusSurface).Border(1, t.Border).Background(t.Background)
+	if !c.Preferences().HighContrast {
+		shadow := ui.RGBA(0, 0, 0, 0.12)
+		if t.Dark {
+			shadow = ui.RGBA(0, 0, 0, 0.36)
+		}
+		panel.Shadow(0, 8, 24, 0, shadow)
+	}
+	return panel
 }
 
 // Keep a stable hit target and keyboard order. Hiding the element or ignoring

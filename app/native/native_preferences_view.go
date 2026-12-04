@@ -91,10 +91,7 @@ func renderPreferencePage(c *ui.Context, popup *backend.KernelPopupPresentation,
 		return !slices.ContainsFunc(group.fields, func(id string) bool { _, ok := fields[id]; return ok })
 	})
 	ui.Column(c.Key("preference-page")).FillWidth().Gap(24).Shrink(0).Children(func() {
-		hairline := c.Theme().Background.Mix(c.Theme().Text, 0.10)
-		if c.Preferences().HighContrast {
-			hairline = c.Theme().Border
-		}
+		hairline := workspaceHairline(c)
 		columns := max(1, min(2, layout.columns))
 		for start := 0; start < len(groups); start += columns {
 			ui.Row(c.Key(start)).FillWidth().Gap(24).Shrink(0).AlignItems(ui.Start).Children(func() {

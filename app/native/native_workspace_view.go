@@ -67,11 +67,11 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 	}
 	branchAnchor := ui.ButtonBase(c.Key("workspace-branches")).Height(compactHeight).MaxWidth(200).Padding(4, 8).Gap(8).Label(label("branches")).Tooltip(tooltip).Disabled(disabled)
 	quietSurface(c, branchAnchor).Children(func() {
-		ui.Icon(c, icons["git-branch"]).FontSize(18).Shrink(0)
+		ui.Icon(c, icons["git-branch"]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 		if branch != "" {
 			ui.Text(c, branch).SingleLine().MinWidth(0).Grow(1)
 		}
-		ui.Icon(c, icons["chevron-down"]).FontSize(14).Shrink(0)
+		ui.Icon(c, icons["chevron-down"]).FontSize(14).Shrink(0).TextColor(c.Theme().TextMuted)
 	}).OnClick(func() { toggleWorkspaceNavigation(state, "branches", send) })
 	branchAnchor.PopoverMenu(func(m *ui.Menu) {
 		if workspace.CurrentBranchRef != nil {

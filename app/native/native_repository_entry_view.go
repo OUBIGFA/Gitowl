@@ -72,7 +72,7 @@ func renderRepositoryEntryFields(c *ui.Context, popup *backend.KernelPopupPresen
 			render("name")
 			render("description")
 			path()
-			ui.Box(c.Key("initialization-rule")).FillWidth().Height(1).Background(c.Theme().Border).Shrink(0)
+			ui.Box(c.Key("initialization-rule")).FillWidth().Height(1).Background(workspaceHairline(c)).Shrink(0)
 			render("readme")
 			pair("gitIgnore", "license")
 		case "CloneRepository":

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/OUBIGFA/Gitowl/app/native/locales"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -83,6 +84,66 @@ func TestDesignSystemReadingAndActionContrast(t *testing.T) {
 		for name, surface := range map[string]ui.Color{"normal": theme.Accent, "hover": theme.AccentHover, "pressed": theme.AccentPressed} {
 			if ratio := contrastRatio(theme.AccentText, surface); ratio < 4.5 {
 				t.Errorf("dark=%v primary/%s %.2f:1", dark, name, ratio)
+			}
+		}
+		if contrastRatio(theme.Border, theme.Background) < 1.4 {
+			t.Errorf("dark=%v border too faint against background: %.2f", dark, contrastRatio(theme.Border, theme.Background))
+		}
+		if contrastRatio(colors.hairline, theme.Background) < 1.2 {
+			t.Errorf("dark=%v hairline too faint against background: %.2f", dark, contrastRatio(colors.hairline, theme.Background))
+		}
+	}
+}
+
+func TestWorkspaceSegmentedSupportsKeyboardAndSelection(t *testing.T) {
+	selected := 0
+	changes := 0
+	tt := ui.NewTester(func(c *ui.Context) {
+		setWorkspaceTheme(c)
+		ui.Column(c).Fill().Padding(24).Children(func() {
+			workspaceSegmented(c.Key("sort"), &selected, "Name", "Modified").Label("Sort").OnChange(func() { changes++ })
+		})
+	}, 360, 120)
+	tt.Frame()
+	if _, ok := tt.AccessByRole(ui.RoleRadioGroup, "Sort"); !ok {
+		t.Fatal("segmented control missing radio group role")
+	}
+	if err := tt.Click("Modified"); err != nil {
+		t.Fatal(err)
+	}
+	if selected != 1 || changes != 1 {
+		t.Fatalf("click selection failed: selected=%d changes=%d", selected, changes)
+	}
+	tt.Key(0, ui.KeyLeft)
+	if selected != 0 || changes != 2 {
+		t.Fatalf("keyboard left arrow failed: selected=%d changes=%d", selected, changes)
+	}
+}
+
+func TestWorkspaceTitleBarResponsiveRemotePlacement(t *testing.T) {
+	now := time.Now()
+	for _, tc := range []struct {
+		width, height int
+		expectInline  bool
+	}{
+		{1180, 760, true},
+		{900, 620, false},
+	} {
+		a := designEvidenceApp(t, now, "changes")
+		tt := designEvidenceTester(a, tc.width, tc.height, "zh-Hans", false)
+		tx := locales.In("zh-Hans")
+		pull := visibleControl(t, tt, tx.PullUpdates(), tc.width, tc.height)
+		push := visibleControl(t, tt, tx.PushChanges(), tc.width, tc.height)
+		if tc.expectInline {
+			if pull.Y+pull.H > 48 || push.Y+push.H > 48 {
+				t.Fatalf("%dx%d remote controls did not merge into 48 DIP top bar: pull=%+v push=%+v", tc.width, tc.height, pull, push)
+			}
+			if push.X+push.W > float32(tc.width)-138 {
+				t.Fatalf("%dx%d push button intruded into window caption area: push=%+v", tc.width, tc.height, push)
+			}
+		} else {
+			if pull.Y < 48 {
+				t.Fatalf("%dx%d narrow window should keep remote controls below title bar: pull=%+v", tc.width, tc.height, pull)
 			}
 		}
 	}

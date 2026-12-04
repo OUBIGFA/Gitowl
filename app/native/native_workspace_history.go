@@ -189,6 +189,9 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 	listTheme := *baseTheme
 	if !c.Preferences().HighContrast {
 		selected := baseTheme.Background.Mix(baseTheme.Text, 0.045)
+		if baseTheme.Dark {
+			selected = baseTheme.Surface
+		}
 		listTheme.Accent, listTheme.InactiveAccent, listTheme.AccentText = selected, selected, baseTheme.Text
 		listTheme.SurfaceHover = baseTheme.SurfaceHover
 	}
@@ -199,7 +202,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 		if rows[i].commit < 0 {
 			// The pinned heading needs the canvas color, or records show through.
 			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(16, 4, 4, 4).Gap(12).AlignItems(ui.Center).Background(baseTheme.Background).Children(func() {
-				ui.Text(c, historyDayLabel(c, rows[i].date)).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(500).TextColor(baseTheme.TextMuted).NoWrap().Role(ui.RoleHeading).Level(2)
+				ui.Text(c, historyDayLabel(c, rows[i].date)).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(600).TextColor(baseTheme.TextMuted).NoWrap().Role(ui.RoleHeading).Level(2)
 			})
 			return
 		}
@@ -219,7 +222,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 			}
 		}
 		row.Children(func() {
-			ui.Text(c.Key("title"), commit.Summary).FillWidth().MinWidth(0).MaxLines(2).FontSize(c.Theme().Rem(16.0 / 15)).FontWeight(500).TextColor(baseTheme.Text).Tooltip(commit.Summary)
+			ui.Text(c.Key("title"), commit.Summary).FillWidth().MinWidth(0).MaxLines(2).FontSize(c.Theme().Rem(16.0 / 15)).FontWeight(600).TextColor(baseTheme.Text).Tooltip(commit.Summary)
 			ui.Row(c.Key("author")).FillWidth().MinWidth(0).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
 				authorAvatar(c, commit.AuthorName)
 				ui.Text(c, commit.AuthorName).SingleLine().Grow(1).MinWidth(56).FontSize(small).TextColor(baseTheme.Text).Tooltip(commit.AuthorName + " <" + commit.AuthorEmail + ">")
@@ -249,7 +252,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 					if !expanded {
 						text.MaxLines(2)
 					}
-					quietButton(c.Key("description-toggle"), workspaceLabel(locale, key), icon).Shrink(0).MinHeight(26).FontSize(small).Expanded(expanded).OnClick(func() {
+					quietButton(c.Key("description-toggle"), workspaceLabel(locale, key), icon).Shrink(0).MinHeight(compactHeight).FontSize(small).Expanded(expanded).OnClick(func() {
 						if expanded {
 							state.workspaceHistoryDescription = ""
 						} else {
@@ -262,7 +265,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 			// Expanded file names remain inside its group, never between two
 			// authors' records or in a disconnected details pane.
 			ui.Column(c.Key("changes")).FillWidth().Gap(8).Padding(4, 0, 0, 0).Children(func() {
-				ui.Row(c.Key("metadata")).FillWidth().MinWidth(0).MinHeight(28).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
+				ui.Row(c.Key("metadata")).FillWidth().MinWidth(0).MinHeight(compactHeight).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
 					if summary, ok := state.workspaceHistorySummaries[commit.SHA]; ok {
 						expanded := state.workspaceHistoryFilesSHA == commit.SHA
 						icon := "chevron-right"
@@ -271,9 +274,9 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 						}
 						// One control carries the commit's scope: its files and
 						// the size of its change, and opens the file list.
-						button := ui.ButtonBase(c.Key("history-file-count")).MinHeight(28).Padding(4, 4).Gap(8).Shrink(0).Label(tx.FileCount(summary.FileCount)).Description(workspaceLabel(locale, "workspace.historyFilesFor", commit.Summary)).Expanded(expanded)
+						button := ui.ButtonBase(c.Key("history-file-count")).MinHeight(compactHeight).Padding(4, 4).Gap(8).Shrink(0).Label(tx.FileCount(summary.FileCount)).Description(workspaceLabel(locale, "workspace.historyFilesFor", commit.Summary)).Expanded(expanded)
 						quietSurface(c, button).Children(func() {
-							ui.Icon(c, icons[icon]).FontSize(14).TextColor(baseTheme.TextMuted)
+							ui.Icon(c, icons[icon]).FontSize(16).TextColor(baseTheme.TextMuted)
 							ui.Text(c, tx.FileCount(summary.FileCount)).FontSize(small).TextColor(baseTheme.Text).NoWrap()
 							if summary.LinesAdded+summary.LinesDeleted > 0 {
 								changeStats(c, tx, summary.LinesAdded, summary.LinesDeleted)
@@ -303,11 +306,11 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 					if menu := workspaceMenu(workspace, "commit", commit.SHA); menu != nil {
 						for index, entry := range menu.Items {
 							if entry.LabelKey == "workspace.copySHA" {
-								button := ui.ButtonBase(c.Key("history-copy-sha")).MinHeight(28).Padding(4, 4).Gap(8).Shrink(0).
+								button := ui.ButtonBase(c.Key("history-copy-sha")).MinHeight(compactHeight).Padding(4, 4).Gap(8).Shrink(0).
 									Label(workspaceLabel(locale, entry.LabelKey)).Tooltip(commit.SHA).Description(commit.SHA).Disabled(!entry.Enabled)
 								quietSurface(c, button).Children(func() {
 									ui.Text(c, commit.ShortSHA).FontSize(small).Font(workspaceCodeFont()).TextColor(baseTheme.TextMuted).NoWrap()
-									ui.Icon(c, icons["copy"]).FontSize(14).TextColor(baseTheme.TextMuted)
+									ui.Icon(c, icons["copy"]).FontSize(16).TextColor(baseTheme.TextMuted)
 								}).OnClick(func() {
 									send(backend.KernelWorkspaceAction{Type: "menu", Target: menu.Target, Lease: menu.Lease, MenuPath: []int{index}})
 								})
@@ -421,7 +424,7 @@ func (a *app) workspaceHistoryReview(c *ui.Context) bool {
 	a.commitFilesList.list().Key = func(i int) any { return files[i].ID }
 	ui.List(c.Key("workspace-history-files"), a.commitFilesList.list(), len(files), func(i int) {
 		file := files[i]
-		button := ui.ButtonBase(c.Key(file.ID)).MinHeight(38).FillWidth().Padding(4, 8).Gap(8).AlignItems(ui.Center).Label(tx.OpenFile(file.Path)).Tooltip(file.Path).Disabled(!a.ready)
+		button := ui.ButtonBase(c.Key(file.ID)).MinHeight(controlHeight).FillWidth().Padding(4, 8).Gap(8).AlignItems(ui.Center).Label(tx.OpenFile(file.Path)).Tooltip(file.Path).Disabled(!a.ready)
 		quietSurface(c, button).Children(func() {
 			ui.Icon(c, icons[fileIcon(file.Path, file.IsSubmodule)]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 			// The name leads; its folder is context, as in the changes list.
@@ -435,7 +438,7 @@ func (a *app) workspaceHistoryReview(c *ui.Context) bool {
 			ui.Icon(c, icons["chevron-right"]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 		}).OnClick(func() { a.reviewWorkspacePath(file.Path) })
 		a.fileContextMenu(c, button, file.ID)
-	}).Height(min(c.Theme().Rem(12), float32(len(files))*38)).FillWidth().Margin(4, 0, 0, 0).Label(tx.ChangedFiles())
+	}).Height(min(c.Theme().Rem(12), float32(len(files))*controlHeight)).FillWidth().Margin(4, 0, 0, 0).Label(tx.ChangedFiles())
 	return true
 }
 

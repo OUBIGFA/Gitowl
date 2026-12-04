@@ -56,16 +56,16 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 	} // Production settings live in original Preferences.
 	if ui.DialogBase(c.Key("settings-dialog"), &a.settingsModal, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.3))
-		panel.Width(840).Height(552).MaxWidthPercent(94).MaxHeightPercent(90).Padding(0).Gap(0).
-			Radius(radiusSurface).Border(1, c.Theme().Border).Background(c.Theme().Background).Clip()
+		colors := workspaceColorsFor(c)
+		workspaceDialogChrome(c, panel).Width(840).Height(552).MaxWidthPercent(94).MaxHeightPercent(90).Padding(0).Gap(0).Clip()
 		ui.Row(c).Height(64).Shrink(0).Padding(0, 24).Gap(16).Children(func() {
 			ui.Text(c, tx.Settings()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			iconButton(c.Key("close-settings"), tx.Close(), "x").OnClick(a.closeSettings)
 		})
 		ui.Row(c).Grow(1).MinHeight(0).FillWidth().AlignItems(ui.Stretch).
-			BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Children(func() {
+			BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
 			ui.Column(c.Key("settings-rail")).Width(184).Shrink(0).FillHeight().Padding(16, 12).Gap(4).
-				Background(c.Theme().SurfaceHover).Children(func() {
+				Background(colors.rail).BorderWidth(0, 1, 0, 0).BorderColor(colors.hairline).Children(func() {
 				for _, item := range []struct {
 					page        int
 					label, icon string
@@ -74,10 +74,10 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 						Justify(ui.Start).Label(item.label)
 					quietSurface(c, button)
 					if a.settingsPage == item.page {
-						button.Background(c.Theme().SurfacePressed).FontWeight(500).Value(tx.CurrentPage())
+						button.Background(colors.selected).FontWeight(500).Value(tx.CurrentPage())
 					}
 					button.Children(func() {
-						ui.Icon(c, icons[item.icon]).FontSize(18).Shrink(0)
+						ui.Icon(c, icons[item.icon]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
 						ui.Text(c, item.label).NoWrap().Shrink(0)
 					}).OnClick(func() { a.selectSettingsPage(item.page) })
 				}
@@ -152,7 +152,7 @@ func productVersion() string {
 }
 
 func (a *app) interfaceVersionView(c *ui.Context, tx locales.Messages) {
-	ui.Row(c).Gap(16).Wrap().FillWidth().Shrink(0).Children(func() {
+	ui.Row(c).Gap(16).Padding(8, 0, 0, 0).Wrap().FillWidth().Shrink(0).Children(func() {
 		ui.Text(c, tx.ProductVersion(productVersion()))
 		ui.Text(c, tx.BuildNumber(BuildNumber)).TextColor(c.Theme().TextMuted)
 	})
@@ -446,7 +446,7 @@ func (a *app) modelCatalogView(c *ui.Context, tx locales.Messages, models []back
 			})
 			ui.Text(c, status).FontSize(c.Theme().Rem(textSecondary / textBody)).NoWrap().Shrink(0).TextColor(c.Theme().TextMuted)
 		})
-	}).Grow(1).Basis(0).MinHeight(c.Theme().Rem(10)).FillWidth().Gap(4).BorderWidth(1, 0, 0, 0).BorderColor(c.Theme().Border).Label(tx.ConfiguredModels())
+	}).Grow(1).Basis(0).MinHeight(c.Theme().Rem(10)).FillWidth().Gap(4).BorderWidth(1, 0, 0, 0).BorderColor(workspaceHairline(c)).Label(tx.ConfiguredModels())
 }
 
 func (a *app) providerDeleteDialog(c *ui.Context, tx locales.Messages) {

@@ -227,9 +227,10 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 		w, _ := preferenceTextSize(c, 0, section.label, c.Theme().FontSize)
 		navWidth, navCount = max(navWidth, w+24+settingsNavigationIconWidth(popup.Type, section.id)), navCount+1
 	}
+	titleWidth, sidebarTitleHeight := preferenceTextSize(c, 0, nativeDialogLabel(c.Locale(), popup.TitleKey), c.Theme().Rem(18.0/15))
 	if navWidth > 0 {
-		// Reserve room for the navigation rail's right padding (16) and hairline border (1).
-		navWidth += 17
+		// Reserve room for the sidebar title, rail padding (12+12) and hairline border (1).
+		navWidth = max(max(navWidth, titleWidth+16)+25, 148)
 	}
 	pages := popup.LayoutPages
 	if len(pages) == 0 {
@@ -272,11 +273,12 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 	_, lineHeight := preferenceTextSize(c, 0, "Ag", c.Theme().FontSize)
 	navHeight := max(float32(36), lineHeight+12)
 	chrome := float32(48+32+26) + max(float32(40), lineHeight+16) + max(36, titleHeight)
-	navGap := float32(0)
-	if navWidth > 0 {
-		navGap = 24
+	railHeight := float32(0)
+	if navigation != nil {
+		chrome = float32(52+28+33+2) + max(float32(40), lineHeight+16)
+		railHeight = float32(20) + sidebarTitleHeight + 12 + float32(navCount)*navHeight + float32(max(0, navCount-1)*4) + 16 + 2
 	}
-	contentWidth := max(1, availableWidth-48-navWidth-navGap)
+	contentWidth := max(1, availableWidth-48-navWidth)
 	result := preferenceLayout{navigation: navWidth}
 	bestScore := math.Inf(1)
 	allMeasured := true
@@ -312,19 +314,27 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 		// receive input or enter accessibility. Measure every real page using
 		// the production renderer; estimates above only bootstrap its first frame.
 		actualHeight, measured := float32(navCount)*navHeight+float32(max(0, navCount-1)*4), true
+		if navigation != nil {
+			actualHeight = 0
+		}
 		candidate := preferenceLayout{columnWidth: columnWidth, columns: cols}
 		pageWidth := columnWidth*float32(cols) + float32(cols-1)*24
 		noticeHeight := float32(0)
 		if form.copilotRuntime != nil {
 			// The download notice is part of dialog chrome. Measure the real
 			// control so adding it cannot clip the original dialog footer.
-			noticeWidth := pageWidth + navWidth + navGap
+			noticeWidth := pageWidth + navWidth
+			if navigation != nil {
+				noticeWidth = pageWidth
+			}
 			probe := ui.Column(c.Key(fmt.Sprintf("measure-copilot-%g-%s", noticeWidth, contentKey))).Absolute().Top(0).Left(0).Width(noticeWidth).MinHeight(1).Invisible().Shrink(0)
 			probe.Children(func() { renderCopilotRuntimeNotice(c, form.copilotRuntime, func() {}) })
 			bounds := probe.LayoutBounds()
 			if bounds.H <= 0 || math.Abs(float64(bounds.W-noticeWidth)) > 1 {
 				measured = false
 				c.Invalidate()
+			} else if navigation != nil {
+				noticeHeight = bounds.H + 8
 			} else {
 				noticeHeight = bounds.H + 16
 			}
@@ -369,7 +379,7 @@ func measurePreferencesWithin(c *ui.Context, popup *backend.KernelPopupPresentat
 			bodyHeight = actualHeight
 		}
 		allMeasured = allMeasured && measured
-		candidate = preferenceLayout{navigation: navWidth, columnWidth: columnWidth, columns: cols, measured: measured, width: 48 + navWidth + navGap + columnWidth*float32(cols) + float32(cols-1)*24, height: chrome + bodyHeight + noticeHeight}
+		candidate = preferenceLayout{navigation: navWidth, columnWidth: columnWidth, columns: cols, measured: measured, width: 48 + navWidth + pageWidth, height: max(railHeight, chrome+bodyHeight+noticeHeight)}
 		// Choose the arrangement that uses the available width and height most
 		// evenly. A tall window must not force a narrow, towering single column.
 		score := max(float64(candidate.width/availableWidth), float64(candidate.height/availableHeight))
