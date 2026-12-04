@@ -29,6 +29,12 @@ func TestCopilotDownloadNoticeLanguagesAndCancellation(t *testing.T) {
 					action := "cancel"
 					if phase == "error" {
 						action = "dismiss"
+						if detail, ok := tt.AccessByRole(ui.RoleTextField, locales.In(locale).FullErrorDetails()); !ok || detail.Value != state.Error {
+							t.Fatal("download failure lost its complete diagnostic")
+						}
+						if err := tt.Click(locales.In(locale).Close()); err != nil {
+							t.Fatal(err)
+						}
 					}
 					button := workspaceLabel(locale, "copilotRuntime."+action)
 					visibleControl(t, tt, button, 460, 240)

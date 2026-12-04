@@ -303,7 +303,8 @@ func TestNativeErrorsDoNotInventEmptySuccess(t *testing.T) {
 	h := newViewHarness(t)
 	h.a.serviceErr = errors.New("service.js not found")
 	h.tt.Frame()
-	if !h.tt.HasText("Repository service unavailable: service.js not found") || h.tt.HasText("Working tree is clean") || h.tt.HasText("No commits in this repository") {
+	diagnostic, ok := h.tt.AccessByRole(ui.RoleTextField, "Full error details")
+	if !ok || diagnostic.Value != "Repository service unavailable: service.js not found" || h.tt.HasText("Working tree is clean") || h.tt.HasText("No commits in this repository") {
 		t.Fatalf("missing-service state: %q", h.tt.Texts())
 	}
 	h.a.serviceErr, h.a.ready = nil, true
@@ -313,7 +314,8 @@ func TestNativeErrorsDoNotInventEmptySuccess(t *testing.T) {
 	h.click(t, "Open")
 	h.answer(t, "open", backend.Repository{ID: 1, Path: "C:/repos/example", Name: "example"}, nil)
 	h.answer(t, "status", backend.Status{}, errors.New("Git status failed"))
-	if !h.tt.HasText("Could not read changes: Git status failed") || h.tt.HasText("Working tree is clean") {
+	diagnostic, ok = h.tt.AccessByRole(ui.RoleTextField, "Full error details")
+	if !ok || diagnostic.Value != "Could not read changes: Git status failed" || h.tt.HasText("Working tree is clean") {
 		t.Fatalf("failed status became clean tree: %q", h.tt.Texts())
 	}
 }

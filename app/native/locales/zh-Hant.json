@@ -405,6 +405,8 @@
   "editorNoResults": "沒有相符的檔案",
   "editorEdit": "編輯工作區檔案",
   "editorChoose": "從側欄開啟檔案",
+  "editorHide": "收起編輯器",
+  "editorShow": "顯示編輯器",
   "editorPreview": "Markdown",
   "editorCode": "原始碼",
   "editorSave": "儲存檔案",

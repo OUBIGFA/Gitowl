@@ -4220,6 +4220,26 @@ func (msgs Messages) EditorChoose() string {
 	return Catalog.Format(msgs.locale, "editorChoose", nil)
 }
 
+// EditorHide says "Hide editor"
+// in the language the app shows.
+func EditorHide() string { return In(i18n.Locale()).EditorHide() }
+
+// EditorHide says "Hide editor"
+// in the language of msgs.
+func (msgs Messages) EditorHide() string {
+	return Catalog.Format(msgs.locale, "editorHide", nil)
+}
+
+// EditorShow says "Show editor"
+// in the language the app shows.
+func EditorShow() string { return In(i18n.Locale()).EditorShow() }
+
+// EditorShow says "Show editor"
+// in the language of msgs.
+func (msgs Messages) EditorShow() string {
+	return Catalog.Format(msgs.locale, "editorShow", nil)
+}
+
 // EditorPreview says "Markdown"
 // in the language the app shows.
 func EditorPreview() string { return In(i18n.Locale()).EditorPreview() }

@@ -28,6 +28,7 @@ func (a *app) beginCorePresentation() {
 			a.coreFocusTarget = action
 		case "find-text":
 			if a.preview != nil && len(a.preview.patches) > 0 {
+				a.notebook.editorHidden = false
 				a.reviewingFile = true
 				a.coreFocusTarget = action
 			}

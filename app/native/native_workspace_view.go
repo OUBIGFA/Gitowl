@@ -490,6 +490,7 @@ func (a *app) workspaceStashView(c *ui.Context) bool {
 	ui.List(c.Key("workspace-stash-files"), a.workspaceStashList.list(), len(stash.Files), func(i int) {
 		file := stash.Files[i]
 		quietButton(c.Key(file.ID), file.Path, fileIcon(file.Path, false)).FillWidth().Height(44).OnClick(func() {
+			a.notebook.editorHidden = false
 			a.reviewingFile = true
 			a.workspaceAction(backend.KernelWorkspaceAction{Type: "stash.file", SHA: stash.SHA, FileID: file.ID})
 		})

@@ -532,6 +532,8 @@
   "editorNoResults": "No matching files",
   "editorEdit": "Edit working file",
   "editorChoose": "Open a file from the sidebar",
+  "editorHide": "Hide editor",
+  "editorShow": "Show editor",
   "editorPreview": "Markdown",
   "editorCode": "Source",
   "editorSave": "Save file",

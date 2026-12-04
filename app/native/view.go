@@ -279,13 +279,51 @@ func (a *app) workspaceNotices(c *ui.Context, tx locales.Messages) {
 	if a.openErr != nil && !a.openModal {
 		showError(c, tx.FailedOpen(a.openErr.Error()))
 	}
+	// Remote failures also belong to the workspace while History is selected.
+	// Render the empty state too so an identical failure after retry alerts again.
+	statusMessage := ""
+	if a.statusErr != nil {
+		statusMessage = tx.FailedStatus(a.statusErr.Error())
+	}
+	showError(c.Key("status-error"), statusMessage)
+}
+
+type workspaceErrorDialog struct {
+	message string
+	open    bool
 }
 
 func showError(c *ui.Context, message string) {
-	// Native read-only text areas keep long diagnostics available without
-	// pushing the task's controls beyond the minimum window height.
-	ui.TextArea(c, &message).ReadOnly(true).FillWidth().Lines(1, 3).BorderWidth(0).
-		Background(c.Theme().Background).TextColor(c.Theme().Danger).Margin(0, 0, 12, 0).Label(message)
+	tx := locales.In(c.Locale())
+	notice := ui.Column(c).FillWidth().Margin(0, 0, 12, 0)
+	state := ui.Local(notice, "diagnostic", func() workspaceErrorDialog { return workspaceErrorDialog{} })
+	// Alert once per failure, keep an explicit way back after dismissal, and
+	// leave the operation's error intact so it cannot become a false success.
+	if state.message != message {
+		state.message, state.open = message, message != ""
+	}
+	if message == "" {
+		notice.Hidden(true)
+		return
+	}
+	notice.Children(func() {
+		quietButton(c.Key("error-details"), tx.ErrorDetails(), "").Height(compactHeight).
+			AlignSelf(ui.Start).TextColor(c.Theme().Danger).OnClick(func() { state.open = true })
+		ui.DialogBase(c.Key("error-dialog"), &state.open, func(back, panel ui.Element) {
+			back.Background(ui.RGBA(0, 0, 0, 0.3))
+			workspaceDialogChrome(c, panel).Width(760).Height(560).MaxWidthPercent(94).MaxHeightPercent(90).
+				Padding(24).Gap(16).Clip().Label(tx.PopupErrorTitle())
+			ui.Text(c, tx.PopupErrorTitle()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).
+				Role(ui.RoleHeading).Level(1).Shrink(0)
+			// The complete external diagnostic remains selectable and scrollable;
+			// only this field scrolls, keeping Close visible at the minimum size.
+			ui.TextArea(c.Key("error-output"), &message).ReadOnly(true).FillWidth().Grow(1).MinHeight(0).
+				Font(workspaceCodeFont()).KeepScrollbars(true).Label(tx.FullErrorDetails()).AutoFocus()
+			ui.Row(c).FillWidth().Justify(ui.End).Shrink(0).Children(func() {
+				quietButton(c.Key("close-error"), tx.Close(), "").Description(tx.ErrorDetails()).OnClick(func() { state.open = false })
+			})
+		})
+	})
 }
 
 func emptyState(c *ui.Context, message string) { emptyStateIcon(c, "", message) }
@@ -335,9 +373,6 @@ func (a *app) noProject(c *ui.Context, tx locales.Messages) {
 func (a *app) changesOverview(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	// The selected tab already names this page and shows its file count.
 	a.workspaceNavigationView(c)
-	if a.statusErr != nil {
-		showError(c, tx.FailedStatus(a.statusErr.Error()))
-	}
 	if a.loadingStatus {
 		ui.Text(c, tx.LoadingStatus()).TextColor(c.Theme().TextMuted).Margin(0, 0, 12, 0).Role(ui.RoleStatus)
 	}

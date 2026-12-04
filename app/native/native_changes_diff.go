@@ -23,6 +23,7 @@ func (a *app) isFileWorkspace() bool {
 }
 
 func (a *app) expandWorkspaceDiff() {
+	a.notebook.editorHidden = false
 	if _, _, found := a.currentFile(); found {
 		index := a.changeIndex
 		if a.tab == historyTab {

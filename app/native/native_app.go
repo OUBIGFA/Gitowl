@@ -698,6 +698,8 @@ func (a *app) coreRemoteAction(name string) {
 	}
 	core, ctx := a.core, a.ctx
 	a.coreRemotePending = true
+	// A retry starts a new error occurrence, even if Git returns identical text.
+	a.statusErr = nil
 	a.runCoreTask(func() (backend.KernelResult, error) {
 		switch name {
 		case "fetch":

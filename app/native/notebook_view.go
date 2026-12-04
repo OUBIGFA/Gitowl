@@ -49,6 +49,7 @@ type notebookWorkspace struct {
 	// share; shown and total are what the last frame laid out, so a divider
 	// move is told from a window resize, which keeps the pane's width.
 	inspector, shown, total float32
+	editorHidden            bool
 	search                  notebookSearch
 }
 
@@ -181,6 +182,7 @@ func (a *app) reloadNotebookTree(p *notebookProject, root string, byTime, descen
 }
 
 func (a *app) openNote(name string) {
+	a.notebook.editorHidden = false
 	p := a.notes()
 	p.openGeneration++
 	generation := p.openGeneration
@@ -399,7 +401,8 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 	}
 	n.width = width * .54
 	if width < 760 {
-		n.width = width - min(float32(340), width*.55)
+		// Preserve readable review content after the wider divider inset.
+		n.width = width - min(float32(344), width*.55)
 	}
 	if n.inspector > 0 {
 		n.width = width - n.inspector
@@ -410,8 +413,23 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 	minimumPane := min(float32(300), width*.47)
 	n.width = max(width*.38, min(n.width, width-minimumPane))
 	n.shown, n.total = n.width, width
-	ui.Split(c.Key("notebook-split"), &n.width, func() {
-		ui.Column(c.Key("note-pane")).Fill().MinWidth(0).Padding(0, 12, 0, 0).Children(func() {
+	// Keep the native subtree alive for undo, selection and scroll state. A
+	// fixed zero-width pane plus Hidden removes every editor keyboard target.
+	splitWidth, buildSplit := n.width, ui.Split
+	if n.editorHidden {
+		splitWidth, buildSplit = 0, ui.SplitFixed
+	}
+	baseTheme := c.Theme()
+	if n.editorHidden {
+		// SplitFixed keeps a one-DIP separator even with a zero-width pane.
+		// Hide that line as well; each pane restores the regular control theme.
+		foldedTheme := *baseTheme
+		foldedTheme.Border = ui.RGBA(0, 0, 0, 0)
+		c.SetTheme(&foldedTheme)
+	}
+	split := buildSplit(c.Key("notebook-split"), &splitWidth, func() {
+		c.SetTheme(baseTheme)
+		ui.Column(c.Key("note-pane")).Hidden(n.editorHidden).Fill().MinWidth(0).Padding(0, 12, 0, 0).Children(func() {
 			ui.Row(c.Key("note-tabs-bar")).Height(44).FillWidth().Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
 				AlignItems(ui.Center).Gap(8).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				ui.ScrollHorizontal(c.Key("note-tabs")).Height(compactHeight).Grow(1).MinWidth(0).Children(func() {
@@ -517,9 +535,22 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			}).Grow(1).FillWidth().MinHeight(0)
 		})
 	}, func() {
-		ui.Column(c.Key("review-pane")).Fill().MinWidth(0).Padding(0, 0, 0, 12).Children(func() {
+		c.SetTheme(baseTheme)
+		inset := float32(16)
+		if n.editorHidden {
+			inset = 0
+		}
+		ui.Column(c.Key("review-pane")).Fill().MinWidth(0).Padding(0, 0, 0, inset).Children(func() {
 			ui.Row(c.Key("review-tabs")).FillWidth().Height(44).Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
-				AlignItems(ui.Center).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() { a.reviewTabs(c, tx, colors) })
+				AlignItems(ui.Center).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
+				a.reviewTabs(c, tx, colors)
+				ui.Spacer(c)
+				label, icon := bookLabel(c, "Hide"), "panel-left-close"
+				if n.editorHidden {
+					label, icon = bookLabel(c, "Show"), "panel-left-open"
+				}
+				notebookIcon(c, "toggle-editor", label, icon, func() { n.editorHidden = !n.editorHidden }).Expanded(!n.editorHidden)
+			})
 			if a.workspaceStashView(c) {
 				return
 			}
@@ -533,6 +564,10 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			}
 		})
 	}).Fill().MinHeight(0)
+	c.SetTheme(baseTheme)
+	if !n.editorHidden && split.Changed() {
+		n.width = splitWidth
+	}
 	if c.Shortcut(ui.Cmd, ui.KeyS) && p.current != nil {
 		a.saveNote(p.current)
 	}

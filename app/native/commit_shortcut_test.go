@@ -67,6 +67,10 @@ func TestComposerShortcutRespectsStatusGuardsAndFocusScope(t *testing.T) {
 	}{{conflict: true}, {op: &operation}, {loading: true}, {err: errors.New("status is unconfirmed")}} {
 		h.a.status.Conflicted, h.a.status.Operation, h.a.loadingStatus, h.a.statusErr = state.conflict, state.op, state.loading, state.err
 		h.tt.Frame()
+		if state.err != nil {
+			// Inspecting/dismissing the new modal must leave the status guard set.
+			h.click(t, tx.Close())
+		}
 		h.click(t, tx.CommitSummary())
 		h.tt.Key(ui.Ctrl, ui.KeyEnter)
 		if h.a.savingVersion {

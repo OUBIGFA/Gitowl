@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/OUBIGFA/Gitowl/app/native/locales"
+	"github.com/egoist/mygo/ui"
 )
 
 func TestLegacyRuntimeCleanupWarningPreservesProjectOpenResult(t *testing.T) {
@@ -29,7 +30,7 @@ func TestLegacyRuntimeCleanupWarningPreservesProjectOpenResult(t *testing.T) {
 		if !h.tt.HasText(tx.FailedLegacyCleanup(h.a.legacyCleanupErr.Error())) {
 			t.Fatalf("%s: cleanup warning missing", locale)
 		}
-		if _, ok := h.tt.Find(tx.FailedOpen(openErr.Error())); !ok {
+		if detail, ok := h.tt.AccessByRole(ui.RoleTextField, tx.FullErrorDetails()); !ok || detail.Value != tx.FailedOpen(openErr.Error()) {
 			t.Fatalf("%s: project error missing", locale)
 		}
 	}

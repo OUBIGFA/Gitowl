@@ -227,6 +227,7 @@ func TestFailedOrCanceledProjectOpenPreservesActiveWorkspace(t *testing.T) {
 				if h.a.openErr == nil {
 					t.Fatal("failed open invented success")
 				}
+				h.click(t, tx.Close())
 				h.click(t, tx.Cancel())
 			}
 			if h.a.repo != original || h.a.status != status || h.a.preview != preview || h.a.repoContext.Err() != nil || !h.a.reviewingFile || h.a.commitSummary != "Keep this project" || h.a.commitDescription != "Keep this description" || !h.a.included["first.txt"] {

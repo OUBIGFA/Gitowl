@@ -405,6 +405,8 @@
   "editorNoResults": "没有匹配的文件",
   "editorEdit": "编辑工作区文件",
   "editorChoose": "从侧栏打开文件",
+  "editorHide": "收起编辑器",
+  "editorShow": "显示编辑器",
   "editorPreview": "Markdown",
   "editorCode": "源码",
   "editorSave": "保存文件",

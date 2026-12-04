@@ -207,6 +207,7 @@ func (a *app) navigateWorkspace(tab int) {
 }
 
 func (a *app) reviewFile(index int) {
+	a.notebook.editorHidden = false
 	a.reviewingFile = true
 	current := a.changeIndex
 	if a.tab == historyTab {
