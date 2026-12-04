@@ -221,6 +221,7 @@ func (n *NativeOwner) gitAskpass(ctx context.Context, environment []string, back
 
 func (n *NativeOwner) promptGit(ctx context.Context, prompt string) (string, error) {
 	previous, previousList := n.state.CurrentPopup, n.state.Popups
+	previousTarget := n.formTarget
 	n.form("NativeGitPrompt", "native.gitPrompt", []KernelDialogField{{ID: "prompt", LabelKey: "native.gitPrompt", Kind: "readonly", ReadOnly: true, Text: prompt}, {ID: "answer", LabelKey: "native.gitAnswer", Kind: "text", Sensitive: !strings.Contains(strings.ToLower(prompt), "username") && !strings.Contains(strings.ToLower(prompt), "yes/no")}})
 	id := *n.state.CurrentPopup.ID
 	done := make(chan nativeAnswer, 1)
@@ -234,6 +235,7 @@ func (n *NativeOwner) promptGit(ctx context.Context, prompt string) (string, err
 		n.interactionMu.Unlock()
 		n.state.CurrentPopup = previous
 		n.state.Popups = previousList
+		n.formTarget = previousTarget
 		n.publish()
 	}()
 	select {

@@ -13,6 +13,7 @@ import (
 )
 
 func (n *NativeOwner) form(kind, title string, fields []KernelDialogField) {
+	n.bindFormTarget(kind)
 	n.interactionID++
 	id := n.interactionID
 	allowed := []string{}
@@ -32,6 +33,17 @@ func (n *NativeOwner) executeMenu(ctx context.Context, id string) error {
 		return errors.New("no repository selected")
 	}
 	switch id {
+	case "save-shelf":
+		n.form("NativeSaveShelf", "menu.save-shelf", []KernelDialogField{nativeField("name", "repositoryDialog.name", ""), {ID: "keep", LabelKey: "native.shelfKeep", Kind: "checkbox", Value: true}})
+		return nil
+	case "show-shelves":
+		return n.shelfForm()
+	case "fetch-all":
+		return n.fetchRepositories(ctx, "")
+	case "discover-repositories":
+		return n.discoverRepositories(ctx, n.current.Path)
+	case "pull-options", "branch-upstream", "merge-options", "rebase-branch", "undo-commit":
+		return n.gitOperationForm(ctx, id, "")
 	case "preferences":
 		n.preferences("appearance")
 	case "recover-commit":
@@ -104,7 +116,7 @@ func (n *NativeOwner) executeMenu(ctx context.Context, id string) error {
 		_, err := n.refresh(ctx, true)
 		return err
 	case "stash", "stash-all-changes":
-		_, err := n.current.Run(ctx, nil, "stash", "push", "--include-untracked")
+		err := n.current.CreateStash(ctx, "")
 		if err != nil {
 			return err
 		}
@@ -121,10 +133,18 @@ func (n *NativeOwner) replyForm(ctx context.Context, reply KernelPopupReply) err
 	if popup == nil || popup.ID == nil || reply.PopupID != *popup.ID {
 		return errors.New("dialog is no longer active")
 	}
+	if reply.Action != "cancel" && reply.Action != "close" {
+		if err := n.verifyFormTarget(ctx); err != nil {
+			message := err.Error()
+			popup.Error = &message
+			return err
+		}
+	}
 	if popup.Type == "NativeConfirm" {
 		return n.confirmReply(ctx, reply)
 	}
 	if reply.Action == "cancel" || reply.Action == "close" {
+		n.formTarget = nil
 		n.state.CurrentPopup = nil
 		n.state.Popups = []KernelPopup{}
 		return nil
@@ -135,12 +155,30 @@ func (n *NativeOwner) replyForm(ctx context.Context, reply KernelPopupReply) err
 	if popup.Type == "NativeRecovery" {
 		return n.replyRecovery(ctx, reply)
 	}
+	if popup.Type == "NativeShelf" || popup.Type == "NativeSaveShelf" {
+		return n.replyShelf(ctx, reply)
+	}
+	if popup.Type == "NativeInteractiveRebase" {
+		return n.replyRebase(ctx, reply)
+	}
 	if reply.Action != "save" {
 		return errors.New("unknown native dialog action")
 	}
 	text := func(key string) string { value, _ := reply.Values[key].(string); return strings.TrimSpace(value) }
 	var err error
 	switch popup.Type {
+	case "NativeRepositoryOrganize":
+		err = n.saveRepositoryOrganization(ctx, popup, reply)
+	case "NativeDiscoveredRepositories":
+		for _, field := range popup.Fields {
+			if selected, _ := reply.Values[field.ID].(bool); selected {
+				if _, err = n.add(ctx, field.ID); err != nil {
+					break
+				}
+			}
+		}
+	case "NativePull", "NativeUpstream", "NativeMerge", "NativeReset":
+		err = n.replyGitOperation(ctx, popup, reply)
 	case "NativeRemote":
 		name, remote := text("name"), text("url")
 		if name == "" || strings.HasPrefix(name, "-") || strings.ContainsAny(name, "\r\n\x00 ") || remote == "" || strings.HasPrefix(remote, "-") {
@@ -255,9 +293,14 @@ func (n *NativeOwner) replyForm(ctx context.Context, reply KernelPopupReply) err
 	if err != nil {
 		message := err.Error()
 		popup.Error = &message
+		if popup.Type == "NativeMerge" || popup.Type == "NativePull" {
+			_, refreshErr := n.refresh(ctx, true)
+			return errors.Join(err, refreshErr)
+		}
 		return err
 	}
 	n.state.CurrentPopup = nil
+	n.formTarget = nil
 	n.state.Popups = []KernelPopup{}
 	_, err = n.refresh(ctx, true)
 	return err
@@ -306,7 +349,7 @@ func (n *NativeOwner) workspace(ctx context.Context, data json.RawMessage) (resu
 		return err
 	}
 	workspace := n.state.Workspace
-	if slices.Contains([]string{"branch.checkout", "stash.create", "stash.restore", "stash.discard", "compare.merge", "conflicts.continue", "conflicts.abort"}, action.Type) {
+	if slices.Contains([]string{"branch.checkout", "stash.create", "stash.restore", "stash.pop", "stash.discard", "compare.merge", "conflicts.continue", "conflicts.abort"}, action.Type) {
 		defer func() {
 			if resultErr != nil {
 				_, err := n.refresh(ctx, true)
@@ -376,16 +419,23 @@ func (n *NativeOwner) workspace(ctx context.Context, data json.RawMessage) (resu
 		n.form("CreateWorktree", "repositoryDialog.CreateWorktree", []KernelDialogField{nativeField("path", "repositoryDialog.path", ""), nativeField("name", "repositoryDialog.name", "")})
 		return nil
 	case "stash.create":
-		if _, err := n.current.Run(ctx, nil, "stash", "push", "--include-untracked"); err != nil {
+		if err := n.current.CreateStash(ctx, ""); err != nil {
 			return err
 		}
-	case "stash.restore":
-		if len(action.SHA) != 40 && len(action.SHA) != 64 {
-			return errors.New("invalid stash object")
-		}
-		if err := n.runRemote(context.WithoutCancel(ctx), "stash", "apply", "--index", action.SHA); err != nil {
+	case "stash.restore", "stash.pop":
+		if err := n.restoreStash(ctx, action.SHA, action.Type == "stash.pop"); err != nil {
 			return err
 		}
+	case "stash.select":
+		return n.selectStash(ctx, action.SHA)
+	case "stash.layer":
+		if workspace.Stash == nil || workspace.Stash.SHA != action.SHA || !slices.Contains([]string{"working", "index", "untracked"}, action.Mode) {
+			return errors.New("stash layer selection changed")
+		}
+		workspace.Stash.Layer = action.Mode
+		workspace.Stash.FileID = nil
+		n.clearDiff()
+		return n.showStash(ctx)
 	case "stash.view":
 		return n.showStash(ctx)
 	case "stash.discard":
@@ -394,18 +444,7 @@ func (n *NativeOwner) workspace(ctx context.Context, data json.RawMessage) (resu
 		}
 		sha := action.SHA
 		n.confirm("workspace.discardStash", workspace.Stash.Branch, func(ctx context.Context) error {
-			data, err := n.current.Run(ctx, nil, "stash", "list", "--format=%gd%x00%H")
-			if err != nil {
-				return err
-			}
-			for _, line := range strings.Split(string(data), "\n") {
-				ref, id, ok := strings.Cut(line, "\x00")
-				if ok && id == sha {
-					_, err := n.current.Run(ctx, nil, "stash", "drop", ref)
-					return err
-				}
-			}
-			return errors.New("stash no longer exists")
+			return n.dropStash(ctx, sha)
 		})
 		return nil
 	case "stash.hide":
@@ -414,17 +453,7 @@ func (n *NativeOwner) workspace(ctx context.Context, data json.RawMessage) (resu
 		}
 		return nil
 	case "stash.file":
-		if workspace.Stash == nil || workspace.Stash.SHA != action.SHA {
-			return errors.New("stash changed")
-		}
-		text, err := n.current.Run(ctx, nil, "diff", action.SHA+"^", action.SHA, "--", action.FileID)
-		if err != nil {
-			return err
-		}
-		value := string(text)
-		workspace.Stash.FileID = &action.FileID
-		n.state.Selected.Diff = &Diff{Kind: "text", Text: &value}
-		return nil
+		return n.stashFile(ctx, action.SHA, action.FileID)
 	case "history.select":
 		n.state.Selected.HistorySelection = action.SHAs
 		return n.historyFiles(ctx)
@@ -451,10 +480,14 @@ func (n *NativeOwner) workspace(ctx context.Context, data json.RawMessage) (resu
 		if operation == "" {
 			operation = "merge"
 		}
-		if operation != "merge" && operation != "rebase" {
+		if operation != "merge" && operation != "rebase" && operation != "squash" {
 			return errors.New("unknown comparison operation")
 		}
-		if err := n.runRemote(context.WithoutCancel(ctx), operation, "--", *workspace.Compare.Ref); err != nil {
+		args := []string{operation, "--", *workspace.Compare.Ref}
+		if operation == "squash" {
+			args = []string{"merge", "--squash", "--", *workspace.Compare.Ref}
+		}
+		if err := n.runRemote(context.WithoutCancel(ctx), args...); err != nil {
 			return err
 		}
 	case "conflicts.continue":
@@ -470,6 +503,15 @@ func (n *NativeOwner) workspace(ctx context.Context, data json.RawMessage) (resu
 		if _, err := n.current.Run(context.WithoutCancel(ctx), nil, "-c", "core.editor=true", n.status.Operation, "--continue"); err != nil {
 			return err
 		}
+	case "conflicts.skip":
+		if action.Identity != n.status.Fingerprint || n.status.Operation != "rebase" {
+			return errors.New("rebase state changed")
+		}
+		n.confirm("native.skipRebase", n.status.Head, func(ctx context.Context) error {
+			_, err := n.current.Run(context.WithoutCancel(ctx), nil, "rebase", "--skip")
+			return err
+		})
+		return nil
 	case "conflicts.abort":
 		if action.Identity != n.status.Fingerprint {
 			return errors.New("conflict state changed; review it again")

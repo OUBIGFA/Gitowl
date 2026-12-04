@@ -851,7 +851,10 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 	}
 	a.coreProjects.Key = func(i int) any {
 		if rows[i].repository != nil {
-			return rows[i].repository.Path
+			return rows[i].group + "\x00" + rows[i].repository.Path
+		}
+		if rows[i].group != "" {
+			return "group:" + rows[i].group
 		}
 		if rows[i].account == nil {
 			return "account:unassigned"
@@ -861,6 +864,9 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 	a.coreProjects.Header = func(i int) bool { return rows[i].repository == nil }
 	a.coreProjects.Label = func(i int) string {
 		if rows[i].repository == nil {
+			if rows[i].group != "" {
+				return rows[i].group
+			}
 			return projectGroupLabel(c.Locale(), rows[i].account)
 		}
 		if rows[i].repository.Alias != nil {
@@ -886,6 +892,9 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 	list := ui.List(c.Key("kernel-projects"), &a.coreProjects, len(rows), func(i int) {
 		if rows[i].repository == nil {
 			label := projectGroupLabel(c.Locale(), rows[i].account)
+			if rows[i].group != "" {
+				label = rows[i].group
+			}
 			ui.Text(c, label).FontSize(c.Theme().Rem(textSecondary/textBody)).FontWeight(500).TextColor(c.Theme().TextMuted).Padding(12, 12, 4, 12).FillWidth().SingleLine().Tooltip(label).Role(ui.RoleHeading).Level(2).Background(colors.rail)
 			return
 		}

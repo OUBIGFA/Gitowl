@@ -26,7 +26,7 @@ func (n *NativeOwner) readMetadata(ctx context.Context) (nativeMetadata, error) 
 	group.Go(func() { result.refs, errs[0] = n.current.References(ctx) })
 	group.Go(func() { result.worktrees, errs[1] = n.current.Run(ctx, nil, "worktree", "list", "--porcelain", "-z") })
 	group.Go(func() {
-		result.stash, errs[2] = n.current.Run(ctx, nil, "stash", "list", "--format=%H%x00%gs", "-n", "1")
+		result.stash, errs[2] = n.current.Run(ctx, nil, "stash", "list", "--format=%H%x00%gs%x00")
 	})
 	group.Go(func() { result.remotes, errs[3] = n.current.Run(ctx, nil, "remote") })
 	group.Go(func() { result.author, result.authorErr = n.current.Run(ctx, nil, "var", "GIT_AUTHOR_IDENT") })
@@ -58,15 +58,29 @@ func (n *NativeOwner) refreshWorkspaceMetadata(data, stash []byte) error {
 			}
 		}
 	}
-	if len(stash) == 0 {
+	previous := workspace.Stash
+	workspace.Stashes = nil
+	fields := strings.Split(string(stash), "\x00")
+	for i := 0; i+1 < len(fields); i += 2 {
+		sha := strings.TrimSpace(fields[i])
+		if sha == "" {
+			continue
+		}
+		workspace.Stashes = append(workspace.Stashes, KernelWorkspaceStash{SHA: sha, Branch: fields[i+1], Layer: "working", LoadState: "NotLoaded", Files: []KernelFile{}})
+	}
+	if len(workspace.Stashes) == 0 {
 		workspace.Stash = nil
 	} else {
-		fields := strings.SplitN(strings.TrimSpace(string(stash)), "\x00", 2)
-		if len(fields) != 2 {
-			return errors.New("invalid stash record")
+		selected := workspace.Stashes[0]
+		workspace.Stash = &selected
+		if previous != nil {
+			for _, entry := range workspace.Stashes {
+				if entry.SHA == previous.SHA {
+					workspace.Stash = previous
+					break
+				}
+			}
 		}
-		selected := workspace.Stash != nil && workspace.Stash.SHA == fields[0] && workspace.Stash.Selected
-		workspace.Stash = &KernelWorkspaceStash{SHA: fields[0], Branch: fields[1], LoadState: "NotLoaded", Selected: selected, Files: []KernelFile{}}
 	}
 	workspace.Compare.Branches = []KernelWorkspaceBranch{}
 	for _, group := range workspace.Branches {
@@ -105,7 +119,17 @@ func (n *NativeOwner) showStash(ctx context.Context) error {
 	if s == nil {
 		return errors.New("no stash is available")
 	}
-	data, err := n.current.Run(ctx, nil, "stash", "show", "--name-status", "-z", "--include-untracked", s.SHA)
+	endpoints, err := n.stashDiffArgs(ctx, s)
+	if err != nil {
+		return err
+	}
+	if endpoints == nil {
+		s.Files = []KernelFile{}
+		s.LoadState = "Loaded"
+		s.Selected = true
+		return nil
+	}
+	data, err := n.current.Run(ctx, nil, append([]string{"diff", "--name-status", "-z", "-M"}, append(endpoints, "--")...)...)
 	if err != nil {
 		return err
 	}

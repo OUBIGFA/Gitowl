@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/backend"
@@ -10,12 +11,45 @@ import (
 type nativeProjectRow struct {
 	repository *backend.KernelRepository
 	account    *backend.KernelAccountIdentity
+	group      string
 }
 
 // Group only by Desktop's explicit account identity. Unassigned repositories
 // and in-progress clones stay separate; an organization name never picks an
 // account. Filtering keeps the original rank within each group.
 func projectRows(repositories []backend.KernelRepository, accounts []backend.KernelAccount) []nativeProjectRow {
+	// User groups are independent of account assignment. A repository may be
+	// listed in several groups without duplicating its live backend state.
+	var names []string
+	for _, r := range repositories {
+		for _, name := range r.Groups {
+			if !slices.Contains(names, name) {
+				names = append(names, name)
+			}
+		}
+	}
+	if len(names) > 0 {
+		var rows []nativeProjectRow
+		for _, name := range names {
+			rows = append(rows, nativeProjectRow{group: name})
+			for i := range repositories {
+				if slices.Contains(repositories[i].Groups, name) {
+					rows = append(rows, nativeProjectRow{repository: &repositories[i], group: name})
+				}
+			}
+		}
+		var ungrouped []backend.KernelRepository
+		for _, r := range repositories {
+			if len(r.Groups) == 0 {
+				ungrouped = append(ungrouped, r)
+			}
+		}
+		if len(ungrouped) > 0 {
+			rows = append(rows, nativeProjectRow{})
+			rows = append(rows, projectRows(ungrouped, accounts)...)
+		}
+		return rows
+	}
 	type group struct {
 		account *backend.KernelAccountIdentity
 		rows    []nativeProjectRow

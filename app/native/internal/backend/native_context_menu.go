@@ -19,7 +19,7 @@ func (n *NativeOwner) workspaceMenus() {
 	n.state.RepositoryMenus = []KernelRepositoryMenu{}
 	for _, r := range n.state.Repositories {
 		digest := sha256.Sum256([]byte(r.Path + "\x00" + strconv.Itoa(r.ID)))
-		n.state.RepositoryMenus = append(n.state.RepositoryMenus, KernelRepositoryMenu{Repository: r.KernelRepositoryReference, Lease: fmt.Sprintf("%x", digest[:]), Items: []KernelWorkspaceMenuItem{{LabelKey: "workspace.copyRepoPath", Enabled: true}, {LabelKey: "native.revealFile", Enabled: true}, {LabelKey: "workspace.removeRepository", Enabled: true}}})
+		n.state.RepositoryMenus = append(n.state.RepositoryMenus, KernelRepositoryMenu{Repository: r.KernelRepositoryReference, Lease: fmt.Sprintf("%x", digest[:]), Items: []KernelWorkspaceMenuItem{{LabelKey: "workspace.copyRepoPath", Enabled: true}, {LabelKey: "native.revealFile", Enabled: true}, {LabelKey: "workspace.removeRepository", Enabled: true}, {LabelKey: "native.organizeRepository", Enabled: true}}})
 	}
 	w, s := n.state.Workspace, n.state.Selected
 	if w == nil || s == nil {
@@ -41,7 +41,7 @@ func (n *NativeOwner) workspaceMenus() {
 		add("historyFile", file.ID, "workspace.copyRelativePath")
 	}
 	for _, commit := range s.History {
-		add("commit", commit.SHA, "workspace.copySHA", "workspace.createTag", "workspace.deleteTag", "workspace.revert", "workspace.cherryPick")
+		add("commit", commit.SHA, "workspace.copySHA", "workspace.createTag", "workspace.deleteTag", "workspace.revert", "workspace.cherryPick", "native.resetCommit", "native.interactiveRebase")
 	}
 	for _, group := range w.Branches {
 		for _, branch := range group.Items {
@@ -52,11 +52,25 @@ func (n *NativeOwner) workspaceMenus() {
 					labels = append(labels, "native.deleteBranch")
 				}
 			}
+			if !branch.Current {
+				labels = append(labels, "menu.merge-options", "menu.rebase-branch")
+			}
 			add("branch", branch.Ref, labels...)
 		}
 	}
 	for _, worktree := range w.Worktrees {
-		add("worktree", worktree.Path, "workspace.copyWorktreePath", "native.revealFile")
+		labels := []string{"workspace.copyWorktreePath", "native.revealFile"}
+		if !worktree.Main {
+			if worktree.Locked {
+				labels = append(labels, "native.unlockWorktree")
+			} else {
+				labels = append(labels, "native.lockWorktree")
+				if !worktree.Current {
+					labels = append(labels, "native.removeWorktree")
+				}
+			}
+		}
+		add("worktree", worktree.Path, labels...)
 	}
 	if len(s.Files) > 0 {
 		add("changes", "", "workspace.discardAll")
@@ -76,6 +90,8 @@ func (n *NativeOwner) repositoryMenuCommand(ctx context.Context, c nativeCommand
 		return errors.New("repository menu expired")
 	}
 	switch c.Path[0] {
+	case 3:
+		return n.repositoryOrganize(c.Repository)
 	case 0:
 		_, err := n.platform(ctx, "write-clipboard-text", c.Repository.Path)
 		return err
@@ -128,6 +144,21 @@ func (n *NativeOwner) workspaceMenuCommand(ctx context.Context, data json.RawMes
 	}
 	key, id := menu.Items[a.Path[0]].LabelKey, a.Target.ID
 	switch key {
+	case "native.interactiveRebase":
+		return n.rebaseForm(ctx, id)
+	case "native.resetCommit":
+		return n.gitOperationForm(ctx, "reset-commit", id)
+	case "menu.merge-options", "menu.rebase-branch":
+		return n.gitOperationForm(ctx, strings.TrimPrefix(key, "menu."), id)
+	case "native.lockWorktree", "native.unlockWorktree", "native.removeWorktree":
+		if err := n.worktreeOperation(ctx, key, id); err != nil {
+			return err
+		}
+		if key != "native.removeWorktree" {
+			_, err := n.refresh(ctx, true)
+			return err
+		}
+		return nil
 	case "workspace.copyRelativePath", "workspace.copySHA", "workspace.copyBranch", "workspace.copyWorktreePath":
 		_, err := n.platform(ctx, "write-clipboard-text", id)
 		return err

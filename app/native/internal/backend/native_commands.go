@@ -11,6 +11,8 @@ import (
 )
 
 type nativeCommand struct {
+	Conflict                    *KernelConflictFile       `json:"conflict"`
+	Resolved                    []byte                    `json:"resolved"`
 	Name                        string                    `json:"name"`
 	Repository                  KernelRepositoryReference `json:"repository"`
 	Paths                       []string                  `json:"paths"`
@@ -106,6 +108,12 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 	}
 	if command.Name == "history.summaries" {
 		return n.historySummaries(ctx, command.SHAs)
+	}
+	if command.Name == "file.inspect" {
+		return n.inspectFile(ctx, command)
+	}
+	if command.Name == "conflict.read" || command.Name == "conflict.save" {
+		return n.conflictCommand(ctx, command)
 	}
 	if slices.Contains([]string{"repository.select", "repository.files.select", "repository.section", "history.file.select"}, command.Name) && n.summaryCancel != nil {
 		n.summaryCancel()
@@ -235,6 +243,7 @@ func (n *NativeOwner) command(ctx context.Context, value any) (KernelResult, err
 		err = n.configureAuthor(ctx, command.NameValue, command.Email)
 	case "popup.close":
 		n.confirmAction = nil
+		n.formTarget = nil
 		n.state.CurrentPopup = nil
 		n.state.Popups = []KernelPopup{}
 	case "menu.execute":

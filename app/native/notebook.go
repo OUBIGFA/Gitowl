@@ -51,21 +51,40 @@ func readNotebookFile(root *os.Root, name string, limit int64) ([]byte, error) {
 }
 
 type notebookDocument struct {
-	imageContext     context.Context
-	cancelImages     context.CancelFunc
-	webImages        map[string]rich.ImageResource
-	root, name       string
-	original         []byte
-	code             editor.State
-	rich             *rich.Editor
-	markdown         bool
-	richBase         string
-	richRevision     uint64
-	observedRevision uint64
-	modified         bool
-	saving           bool
-	encoding         notebookEncoding
-	crlf             bool
+	imageContext               context.Context
+	cancelImages               context.CancelFunc
+	webImages                  map[string]rich.ImageResource
+	root, name                 string
+	original                   []byte
+	code                       editor.State
+	rich                       *rich.Editor
+	markdown                   bool
+	richBase                   string
+	richRevision               uint64
+	observedRevision           uint64
+	modified                   bool
+	saving                     bool
+	encoding                   notebookEncoding
+	crlf                       bool
+	sourceRevision             string
+	readOnly, blameView, focus bool
+	baseRevision               string
+	baseLoaded, baseLoading    bool
+	gitBase                    *editor.Buffer
+	bookmarks                  []*editor.State
+	diff                       *preview
+	diffIdentity               string
+}
+
+func (d *notebookDocument) key() string {
+	return d.name + "\x00" + d.sourceRevision + fmt.Sprint(d.blameView) + d.diffIdentity
+}
+func (d *notebookDocument) title() string {
+	name := filepath.Base(d.name)
+	if d.sourceRevision != "" {
+		name += " @" + d.sourceRevision[:min(7, len(d.sourceRevision))]
+	}
+	return name
 }
 
 // Only regular files in the chosen working tree are editable. Use rooted I/O
@@ -132,7 +151,7 @@ func (d *notebookDocument) setRich(text string) {
 func (d *notebookDocument) setCode(text string) {
 	b := editor.NewBuffer(text)
 	b.SetLanguage(editor.LanguageFor(d.name))
-	d.code = editor.State{Buffer: b}
+	d.code = editor.State{Buffer: b, ReadOnly: d.readOnly, DiffBase: d.gitBase}
 	d.rich = nil
 }
 func (d *notebookDocument) revision() uint64 {
@@ -160,6 +179,9 @@ func (d *notebookDocument) bytes() []byte {
 	return d.encoding.encode(text)
 }
 func (d *notebookDocument) dirty() bool {
+	if d.readOnly {
+		return false
+	}
 	if revision := d.revision(); revision != d.observedRevision {
 		d.modified = !bytes.Equal(d.bytes(), d.original)
 		d.observedRevision = revision

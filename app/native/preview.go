@@ -17,13 +17,14 @@ type patchPreview struct {
 
 // preview contains decoded data, never build-pass Elements or Contexts.
 type preview struct {
-	kind      string
-	patches   []patchPreview
-	previous  ui.ImageSource
-	current   ui.ImageSource
-	before    *backend.Blob
-	after     *backend.Blob
-	submodule *nativeSubmoduleDiff
+	kind        string
+	activePatch int
+	patches     []patchPreview
+	previous    ui.ImageSource
+	current     ui.ImageSource
+	before      *backend.Blob
+	after       *backend.Blob
+	submodule   *nativeSubmoduleDiff
 }
 
 func preparePreview(diff backend.Diff, path string) (*preview, error) {

@@ -60,6 +60,8 @@ type NativeOwner struct {
 	media               nativeMedia
 	copilotModels       map[string][]ProviderModel
 	confirmAction       func(context.Context) error
+	formTarget          *nativeFormTarget
+	rebasePlan          *gitcli.RebasePlan
 	recycle             func(string) error
 	httpClient          *http.Client
 	tags                map[string][]string

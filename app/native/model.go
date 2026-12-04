@@ -589,6 +589,13 @@ func fileIndex(files []backend.File, path string) int {
 }
 
 func (a *app) currentFile() (backend.File, string, bool) {
+	if w := a.nativeWorkspace(); w != nil && w.Stash != nil && w.Stash.Selected && w.Stash.FileID != nil {
+		for _, file := range w.Stash.Files {
+			if file.ID == *w.Stash.FileID {
+				return backend.File{Path: file.Path, Status: file.Status}, w.Stash.SHA, true
+			}
+		}
+	}
 	if a.tab == changesTab && a.status != nil && a.changeIndex >= 0 && a.changeIndex < len(a.status.Files) {
 		return a.status.Files[a.changeIndex], "", true
 	}

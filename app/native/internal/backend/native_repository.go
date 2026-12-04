@@ -59,10 +59,11 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 		}
 	}()
 	n.confirmAction = nil
-	if popup := n.state.CurrentPopup; popup != nil && (popup.Type == "NativeConfirm" || popup.Type == "NativeRecovery") {
+	if popup := n.state.CurrentPopup; popup != nil && (n.formTarget != nil || popup.Type == "NativeConfirm" || popup.Type == "NativeRecovery") {
 		n.state.CurrentPopup = nil
 		n.state.Popups = []KernelPopup{}
 	}
+	n.formTarget = nil
 	var selected *KernelRepository
 	for i := range n.state.Repositories {
 		if n.state.Repositories[i].KernelRepositoryReference == reference {

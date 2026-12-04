@@ -4380,6 +4380,326 @@ func (msgs Messages) EditorOutline() string {
 	return Catalog.Format(msgs.locale, "editorOutline", nil)
 }
 
+// EditorFind says "Find in file"
+// in the language the app shows.
+func EditorFind() string { return In(i18n.Locale()).EditorFind() }
+
+// EditorFind says "Find in file"
+// in the language of msgs.
+func (msgs Messages) EditorFind() string {
+	return Catalog.Format(msgs.locale, "editorFind", nil)
+}
+
+// EditorReplace says "Replace in file"
+// in the language the app shows.
+func EditorReplace() string { return In(i18n.Locale()).EditorReplace() }
+
+// EditorReplace says "Replace in file"
+// in the language of msgs.
+func (msgs Messages) EditorReplace() string {
+	return Catalog.Format(msgs.locale, "editorReplace", nil)
+}
+
+// EditorGoToLine says "Go to line"
+// in the language the app shows.
+func EditorGoToLine() string { return In(i18n.Locale()).EditorGoToLine() }
+
+// EditorGoToLine says "Go to line"
+// in the language of msgs.
+func (msgs Messages) EditorGoToLine() string {
+	return Catalog.Format(msgs.locale, "editorGoToLine", nil)
+}
+
+// EditorReload says "Reload file"
+// in the language the app shows.
+func EditorReload() string { return In(i18n.Locale()).EditorReload() }
+
+// EditorReload says "Reload file"
+// in the language of msgs.
+func (msgs Messages) EditorReload() string {
+	return Catalog.Format(msgs.locale, "editorReload", nil)
+}
+
+// EditorReloadUnsaved says "Reload and discard unsaved edits"
+// in the language the app shows.
+func EditorReloadUnsaved() string { return In(i18n.Locale()).EditorReloadUnsaved() }
+
+// EditorReloadUnsaved says "Reload and discard unsaved edits"
+// in the language of msgs.
+func (msgs Messages) EditorReloadUnsaved() string {
+	return Catalog.Format(msgs.locale, "editorReloadUnsaved", nil)
+}
+
+// EditorHistory says "File history"
+// in the language the app shows.
+func EditorHistory() string { return In(i18n.Locale()).EditorHistory() }
+
+// EditorHistory says "File history"
+// in the language of msgs.
+func (msgs Messages) EditorHistory() string {
+	return Catalog.Format(msgs.locale, "editorHistory", nil)
+}
+
+// EditorBlame says "Line authors"
+// in the language the app shows.
+func EditorBlame() string { return In(i18n.Locale()).EditorBlame() }
+
+// EditorBlame says "Line authors"
+// in the language of msgs.
+func (msgs Messages) EditorBlame() string {
+	return Catalog.Format(msgs.locale, "editorBlame", nil)
+}
+
+// EditorVersion says "Open revision"
+// in the language the app shows.
+func EditorVersion() string { return In(i18n.Locale()).EditorVersion() }
+
+// EditorVersion says "Open revision"
+// in the language of msgs.
+func (msgs Messages) EditorVersion() string {
+	return Catalog.Format(msgs.locale, "editorVersion", nil)
+}
+
+// EditorNoHistory says "No history for this file"
+// in the language the app shows.
+func EditorNoHistory() string { return In(i18n.Locale()).EditorNoHistory() }
+
+// EditorNoHistory says "No history for this file"
+// in the language of msgs.
+func (msgs Messages) EditorNoHistory() string {
+	return Catalog.Format(msgs.locale, "editorNoHistory", nil)
+}
+
+// EditorReadOnly says "Read only"
+// in the language the app shows.
+func EditorReadOnly() string { return In(i18n.Locale()).EditorReadOnly() }
+
+// EditorReadOnly says "Read only"
+// in the language of msgs.
+func (msgs Messages) EditorReadOnly() string {
+	return Catalog.Format(msgs.locale, "editorReadOnly", nil)
+}
+
+// EditorToggleBookmark says "Toggle line bookmark"
+// in the language the app shows.
+func EditorToggleBookmark() string { return In(i18n.Locale()).EditorToggleBookmark() }
+
+// EditorToggleBookmark says "Toggle line bookmark"
+// in the language of msgs.
+func (msgs Messages) EditorToggleBookmark() string {
+	return Catalog.Format(msgs.locale, "editorToggleBookmark", nil)
+}
+
+// EditorNextBookmark says "Next bookmark"
+// in the language the app shows.
+func EditorNextBookmark() string { return In(i18n.Locale()).EditorNextBookmark() }
+
+// EditorNextBookmark says "Next bookmark"
+// in the language of msgs.
+func (msgs Messages) EditorNextBookmark() string {
+	return Catalog.Format(msgs.locale, "editorNextBookmark", nil)
+}
+
+// EditorRevertChange says "Revert current change in editor"
+// in the language the app shows.
+func EditorRevertChange() string { return In(i18n.Locale()).EditorRevertChange() }
+
+// EditorRevertChange says "Revert current change in editor"
+// in the language of msgs.
+func (msgs Messages) EditorRevertChange() string {
+	return Catalog.Format(msgs.locale, "editorRevertChange", nil)
+}
+
+// EditorPreviousFile says "Previous file"
+// in the language the app shows.
+func EditorPreviousFile() string { return In(i18n.Locale()).EditorPreviousFile() }
+
+// EditorPreviousFile says "Previous file"
+// in the language of msgs.
+func (msgs Messages) EditorPreviousFile() string {
+	return Catalog.Format(msgs.locale, "editorPreviousFile", nil)
+}
+
+// EditorNextFile says "Next file"
+// in the language the app shows.
+func EditorNextFile() string { return In(i18n.Locale()).EditorNextFile() }
+
+// EditorNextFile says "Next file"
+// in the language of msgs.
+func (msgs Messages) EditorNextFile() string {
+	return Catalog.Format(msgs.locale, "editorNextFile", nil)
+}
+
+// EditorPreviousChange says "Previous change"
+// in the language the app shows.
+func EditorPreviousChange() string { return In(i18n.Locale()).EditorPreviousChange() }
+
+// EditorPreviousChange says "Previous change"
+// in the language of msgs.
+func (msgs Messages) EditorPreviousChange() string {
+	return Catalog.Format(msgs.locale, "editorPreviousChange", nil)
+}
+
+// EditorNextChange says "Next change"
+// in the language the app shows.
+func EditorNextChange() string { return In(i18n.Locale()).EditorNextChange() }
+
+// EditorNextChange says "Next change"
+// in the language of msgs.
+func (msgs Messages) EditorNextChange() string {
+	return Catalog.Format(msgs.locale, "editorNextChange", nil)
+}
+
+// EditorActions says "All actions"
+// in the language the app shows.
+func EditorActions() string { return In(i18n.Locale()).EditorActions() }
+
+// EditorActions says "All actions"
+// in the language of msgs.
+func (msgs Messages) EditorActions() string {
+	return Catalog.Format(msgs.locale, "editorActions", nil)
+}
+
+// EditorSearchActions says "Search actions"
+// in the language the app shows.
+func EditorSearchActions() string { return In(i18n.Locale()).EditorSearchActions() }
+
+// EditorSearchActions says "Search actions"
+// in the language of msgs.
+func (msgs Messages) EditorSearchActions() string {
+	return Catalog.Format(msgs.locale, "editorSearchActions", nil)
+}
+
+// EditorOptions says "Editor actions"
+// in the language the app shows.
+func EditorOptions() string { return In(i18n.Locale()).EditorOptions() }
+
+// EditorOptions says "Editor actions"
+// in the language of msgs.
+func (msgs Messages) EditorOptions() string {
+	return Catalog.Format(msgs.locale, "editorOptions", nil)
+}
+
+// EditorLoadingHistory says "Reading file history"
+// in the language the app shows.
+func EditorLoadingHistory() string { return In(i18n.Locale()).EditorLoadingHistory() }
+
+// EditorLoadingHistory says "Reading file history"
+// in the language of msgs.
+func (msgs Messages) EditorLoadingHistory() string {
+	return Catalog.Format(msgs.locale, "editorLoadingHistory", nil)
+}
+
+// EditorResolveConflict says "Resolve conflict"
+// in the language the app shows.
+func EditorResolveConflict() string { return In(i18n.Locale()).EditorResolveConflict() }
+
+// EditorResolveConflict says "Resolve conflict"
+// in the language of msgs.
+func (msgs Messages) EditorResolveConflict() string {
+	return Catalog.Format(msgs.locale, "editorResolveConflict", nil)
+}
+
+// EditorBase says "Base"
+// in the language the app shows.
+func EditorBase() string { return In(i18n.Locale()).EditorBase() }
+
+// EditorBase says "Base"
+// in the language of msgs.
+func (msgs Messages) EditorBase() string {
+	return Catalog.Format(msgs.locale, "editorBase", nil)
+}
+
+// EditorOurs says "Current side"
+// in the language the app shows.
+func EditorOurs() string { return In(i18n.Locale()).EditorOurs() }
+
+// EditorOurs says "Current side"
+// in the language of msgs.
+func (msgs Messages) EditorOurs() string {
+	return Catalog.Format(msgs.locale, "editorOurs", nil)
+}
+
+// EditorTheirs says "Incoming side"
+// in the language the app shows.
+func EditorTheirs() string { return In(i18n.Locale()).EditorTheirs() }
+
+// EditorTheirs says "Incoming side"
+// in the language of msgs.
+func (msgs Messages) EditorTheirs() string {
+	return Catalog.Format(msgs.locale, "editorTheirs", nil)
+}
+
+// EditorRebaseOurs says "Rebase target"
+// in the language the app shows.
+func EditorRebaseOurs() string { return In(i18n.Locale()).EditorRebaseOurs() }
+
+// EditorRebaseOurs says "Rebase target"
+// in the language of msgs.
+func (msgs Messages) EditorRebaseOurs() string {
+	return Catalog.Format(msgs.locale, "editorRebaseOurs", nil)
+}
+
+// EditorRebaseTheirs says "Replayed commit"
+// in the language the app shows.
+func EditorRebaseTheirs() string { return In(i18n.Locale()).EditorRebaseTheirs() }
+
+// EditorRebaseTheirs says "Replayed commit"
+// in the language of msgs.
+func (msgs Messages) EditorRebaseTheirs() string {
+	return Catalog.Format(msgs.locale, "editorRebaseTheirs", nil)
+}
+
+// EditorMergeResult says "Merged result"
+// in the language the app shows.
+func EditorMergeResult() string { return In(i18n.Locale()).EditorMergeResult() }
+
+// EditorMergeResult says "Merged result"
+// in the language of msgs.
+func (msgs Messages) EditorMergeResult() string {
+	return Catalog.Format(msgs.locale, "editorMergeResult", nil)
+}
+
+// EditorUseOurs says "Use current side"
+// in the language the app shows.
+func EditorUseOurs() string { return In(i18n.Locale()).EditorUseOurs() }
+
+// EditorUseOurs says "Use current side"
+// in the language of msgs.
+func (msgs Messages) EditorUseOurs() string {
+	return Catalog.Format(msgs.locale, "editorUseOurs", nil)
+}
+
+// EditorUseTheirs says "Use incoming side"
+// in the language the app shows.
+func EditorUseTheirs() string { return In(i18n.Locale()).EditorUseTheirs() }
+
+// EditorUseTheirs says "Use incoming side"
+// in the language of msgs.
+func (msgs Messages) EditorUseTheirs() string {
+	return Catalog.Format(msgs.locale, "editorUseTheirs", nil)
+}
+
+// EditorSaveResolved says "Save and mark resolved"
+// in the language the app shows.
+func EditorSaveResolved() string { return In(i18n.Locale()).EditorSaveResolved() }
+
+// EditorSaveResolved says "Save and mark resolved"
+// in the language of msgs.
+func (msgs Messages) EditorSaveResolved() string {
+	return Catalog.Format(msgs.locale, "editorSaveResolved", nil)
+}
+
+// EditorPinDiff says "Keep diff in a tab"
+// in the language the app shows.
+func EditorPinDiff() string { return In(i18n.Locale()).EditorPinDiff() }
+
+// EditorPinDiff says "Keep diff in a tab"
+// in the language of msgs.
+func (msgs Messages) EditorPinDiff() string {
+	return Catalog.Format(msgs.locale, "editorPinDiff", nil)
+}
+
 // DialogLabelD72e38d1b248cd9a says "Select account"
 // in the language the app shows.
 func DialogLabelD72e38d1b248cd9a() string { return In(i18n.Locale()).DialogLabelD72e38d1b248cd9a() }
@@ -14578,6 +14898,486 @@ func DialogLabelD0e51b28344ab87d() string { return In(i18n.Locale()).DialogLabel
 // in the language of msgs.
 func (msgs Messages) DialogLabelD0e51b28344ab87d() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_d0e51b28344ab87d", nil)
+}
+
+// DialogLabel0c0e6cb66c0ba5bf says "Find in file"
+// in the language the app shows.
+func DialogLabel0c0e6cb66c0ba5bf() string { return In(i18n.Locale()).DialogLabel0c0e6cb66c0ba5bf() }
+
+// DialogLabel0c0e6cb66c0ba5bf says "Find in file"
+// in the language of msgs.
+func (msgs Messages) DialogLabel0c0e6cb66c0ba5bf() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_0c0e6cb66c0ba5bf", nil)
+}
+
+// DialogLabel0e4937601238afdd says "Replace in file"
+// in the language the app shows.
+func DialogLabel0e4937601238afdd() string { return In(i18n.Locale()).DialogLabel0e4937601238afdd() }
+
+// DialogLabel0e4937601238afdd says "Replace in file"
+// in the language of msgs.
+func (msgs Messages) DialogLabel0e4937601238afdd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_0e4937601238afdd", nil)
+}
+
+// DialogLabel32079ae8b0e90c6e says "Go to line"
+// in the language the app shows.
+func DialogLabel32079ae8b0e90c6e() string { return In(i18n.Locale()).DialogLabel32079ae8b0e90c6e() }
+
+// DialogLabel32079ae8b0e90c6e says "Go to line"
+// in the language of msgs.
+func (msgs Messages) DialogLabel32079ae8b0e90c6e() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_32079ae8b0e90c6e", nil)
+}
+
+// DialogLabelF0aa81def9c6c3be says "Save file"
+// in the language the app shows.
+func DialogLabelF0aa81def9c6c3be() string { return In(i18n.Locale()).DialogLabelF0aa81def9c6c3be() }
+
+// DialogLabelF0aa81def9c6c3be says "Save file"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF0aa81def9c6c3be() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f0aa81def9c6c3be", nil)
+}
+
+// DialogLabelFd44070acd2e403a says "Close tab"
+// in the language the app shows.
+func DialogLabelFd44070acd2e403a() string { return In(i18n.Locale()).DialogLabelFd44070acd2e403a() }
+
+// DialogLabelFd44070acd2e403a says "Close tab"
+// in the language of msgs.
+func (msgs Messages) DialogLabelFd44070acd2e403a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_fd44070acd2e403a", nil)
+}
+
+// DialogLabel6f20d48299a8f6cc says "All actions"
+// in the language the app shows.
+func DialogLabel6f20d48299a8f6cc() string { return In(i18n.Locale()).DialogLabel6f20d48299a8f6cc() }
+
+// DialogLabel6f20d48299a8f6cc says "All actions"
+// in the language of msgs.
+func (msgs Messages) DialogLabel6f20d48299a8f6cc() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_6f20d48299a8f6cc", nil)
+}
+
+// DialogLabelD8fba16795fc0ffd says "Saved stashes"
+// in the language the app shows.
+func DialogLabelD8fba16795fc0ffd() string { return In(i18n.Locale()).DialogLabelD8fba16795fc0ffd() }
+
+// DialogLabelD8fba16795fc0ffd says "Saved stashes"
+// in the language of msgs.
+func (msgs Messages) DialogLabelD8fba16795fc0ffd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_d8fba16795fc0ffd", nil)
+}
+
+// DialogLabel0080eafc7078ca59 says "Stash layer"
+// in the language the app shows.
+func DialogLabel0080eafc7078ca59() string { return In(i18n.Locale()).DialogLabel0080eafc7078ca59() }
+
+// DialogLabel0080eafc7078ca59 says "Stash layer"
+// in the language of msgs.
+func (msgs Messages) DialogLabel0080eafc7078ca59() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_0080eafc7078ca59", nil)
+}
+
+// DialogLabel892a7c727e99ecf4 says "Working changes"
+// in the language the app shows.
+func DialogLabel892a7c727e99ecf4() string { return In(i18n.Locale()).DialogLabel892a7c727e99ecf4() }
+
+// DialogLabel892a7c727e99ecf4 says "Working changes"
+// in the language of msgs.
+func (msgs Messages) DialogLabel892a7c727e99ecf4() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_892a7c727e99ecf4", nil)
+}
+
+// DialogLabelF2aba82e90c1bbd4 says "Staged changes"
+// in the language the app shows.
+func DialogLabelF2aba82e90c1bbd4() string { return In(i18n.Locale()).DialogLabelF2aba82e90c1bbd4() }
+
+// DialogLabelF2aba82e90c1bbd4 says "Staged changes"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF2aba82e90c1bbd4() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f2aba82e90c1bbd4", nil)
+}
+
+// DialogLabelF17a16204a809589 says "Untracked files"
+// in the language the app shows.
+func DialogLabelF17a16204a809589() string { return In(i18n.Locale()).DialogLabelF17a16204a809589() }
+
+// DialogLabelF17a16204a809589 says "Untracked files"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF17a16204a809589() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f17a16204a809589", nil)
+}
+
+// DialogLabel7d85a21a2c60877c says "Restore and remove"
+// in the language the app shows.
+func DialogLabel7d85a21a2c60877c() string { return In(i18n.Locale()).DialogLabel7d85a21a2c60877c() }
+
+// DialogLabel7d85a21a2c60877c says "Restore and remove"
+// in the language of msgs.
+func (msgs Messages) DialogLabel7d85a21a2c60877c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_7d85a21a2c60877c", nil)
+}
+
+// DialogLabel2616f28af228ecbe says "Pull options"
+// in the language the app shows.
+func DialogLabel2616f28af228ecbe() string { return In(i18n.Locale()).DialogLabel2616f28af228ecbe() }
+
+// DialogLabel2616f28af228ecbe says "Pull options"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2616f28af228ecbe() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2616f28af228ecbe", nil)
+}
+
+// DialogLabel46da7670ed99fbc4 says "Set tracking branch"
+// in the language the app shows.
+func DialogLabel46da7670ed99fbc4() string { return In(i18n.Locale()).DialogLabel46da7670ed99fbc4() }
+
+// DialogLabel46da7670ed99fbc4 says "Set tracking branch"
+// in the language of msgs.
+func (msgs Messages) DialogLabel46da7670ed99fbc4() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_46da7670ed99fbc4", nil)
+}
+
+// DialogLabelB486b5899060aebe says "Merge branches"
+// in the language the app shows.
+func DialogLabelB486b5899060aebe() string { return In(i18n.Locale()).DialogLabelB486b5899060aebe() }
+
+// DialogLabelB486b5899060aebe says "Merge branches"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB486b5899060aebe() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b486b5899060aebe", nil)
+}
+
+// DialogLabel51f50fa3109f8223 says "Undo latest commit"
+// in the language the app shows.
+func DialogLabel51f50fa3109f8223() string { return In(i18n.Locale()).DialogLabel51f50fa3109f8223() }
+
+// DialogLabel51f50fa3109f8223 says "Undo latest commit"
+// in the language of msgs.
+func (msgs Messages) DialogLabel51f50fa3109f8223() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_51f50fa3109f8223", nil)
+}
+
+// DialogLabelA3e4d07327ca42bb says "Reset to this commit"
+// in the language the app shows.
+func DialogLabelA3e4d07327ca42bb() string { return In(i18n.Locale()).DialogLabelA3e4d07327ca42bb() }
+
+// DialogLabelA3e4d07327ca42bb says "Reset to this commit"
+// in the language of msgs.
+func (msgs Messages) DialogLabelA3e4d07327ca42bb() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_a3e4d07327ca42bb", nil)
+}
+
+// DialogLabelAa05bf340233b7ef says "Strategy"
+// in the language the app shows.
+func DialogLabelAa05bf340233b7ef() string { return In(i18n.Locale()).DialogLabelAa05bf340233b7ef() }
+
+// DialogLabelAa05bf340233b7ef says "Strategy"
+// in the language of msgs.
+func (msgs Messages) DialogLabelAa05bf340233b7ef() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_aa05bf340233b7ef", nil)
+}
+
+// DialogLabel2a1a901290d3576d says "Tracking branch"
+// in the language the app shows.
+func DialogLabel2a1a901290d3576d() string { return In(i18n.Locale()).DialogLabel2a1a901290d3576d() }
+
+// DialogLabel2a1a901290d3576d says "Tracking branch"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2a1a901290d3576d() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2a1a901290d3576d", nil)
+}
+
+// DialogLabel60f2d0f85924bc45 says "Target branch"
+// in the language the app shows.
+func DialogLabel60f2d0f85924bc45() string { return In(i18n.Locale()).DialogLabel60f2d0f85924bc45() }
+
+// DialogLabel60f2d0f85924bc45 says "Target branch"
+// in the language of msgs.
+func (msgs Messages) DialogLabel60f2d0f85924bc45() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_60f2d0f85924bc45", nil)
+}
+
+// DialogLabel5c70397553eb9e0b says "Lock worktree"
+// in the language the app shows.
+func DialogLabel5c70397553eb9e0b() string { return In(i18n.Locale()).DialogLabel5c70397553eb9e0b() }
+
+// DialogLabel5c70397553eb9e0b says "Lock worktree"
+// in the language of msgs.
+func (msgs Messages) DialogLabel5c70397553eb9e0b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_5c70397553eb9e0b", nil)
+}
+
+// DialogLabelC5f971c164f3503b says "Unlock worktree"
+// in the language the app shows.
+func DialogLabelC5f971c164f3503b() string { return In(i18n.Locale()).DialogLabelC5f971c164f3503b() }
+
+// DialogLabelC5f971c164f3503b says "Unlock worktree"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC5f971c164f3503b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c5f971c164f3503b", nil)
+}
+
+// DialogLabel44d5d0cfdac97ad9 says "Move worktree to Recycle Bin"
+// in the language the app shows.
+func DialogLabel44d5d0cfdac97ad9() string { return In(i18n.Locale()).DialogLabel44d5d0cfdac97ad9() }
+
+// DialogLabel44d5d0cfdac97ad9 says "Move worktree to Recycle Bin"
+// in the language of msgs.
+func (msgs Messages) DialogLabel44d5d0cfdac97ad9() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_44d5d0cfdac97ad9", nil)
+}
+
+// DialogLabel8ee24db33865cd9b says "Fast-forward only"
+// in the language the app shows.
+func DialogLabel8ee24db33865cd9b() string { return In(i18n.Locale()).DialogLabel8ee24db33865cd9b() }
+
+// DialogLabel8ee24db33865cd9b says "Fast-forward only"
+// in the language of msgs.
+func (msgs Messages) DialogLabel8ee24db33865cd9b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_8ee24db33865cd9b", nil)
+}
+
+// DialogLabel8d7a5c9af6e77bc6 says "Merge"
+// in the language the app shows.
+func DialogLabel8d7a5c9af6e77bc6() string { return In(i18n.Locale()).DialogLabel8d7a5c9af6e77bc6() }
+
+// DialogLabel8d7a5c9af6e77bc6 says "Merge"
+// in the language of msgs.
+func (msgs Messages) DialogLabel8d7a5c9af6e77bc6() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_8d7a5c9af6e77bc6", nil)
+}
+
+// DialogLabel075d82a8f676c624 says "Always create a merge commit"
+// in the language the app shows.
+func DialogLabel075d82a8f676c624() string { return In(i18n.Locale()).DialogLabel075d82a8f676c624() }
+
+// DialogLabel075d82a8f676c624 says "Always create a merge commit"
+// in the language of msgs.
+func (msgs Messages) DialogLabel075d82a8f676c624() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_075d82a8f676c624", nil)
+}
+
+// DialogLabelDcd25489aea6e97f says "Squash into working changes"
+// in the language the app shows.
+func DialogLabelDcd25489aea6e97f() string { return In(i18n.Locale()).DialogLabelDcd25489aea6e97f() }
+
+// DialogLabelDcd25489aea6e97f says "Squash into working changes"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDcd25489aea6e97f() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_dcd25489aea6e97f", nil)
+}
+
+// DialogLabel056b7b9827c3d53a says "Rebase with autostash"
+// in the language the app shows.
+func DialogLabel056b7b9827c3d53a() string { return In(i18n.Locale()).DialogLabel056b7b9827c3d53a() }
+
+// DialogLabel056b7b9827c3d53a says "Rebase with autostash"
+// in the language of msgs.
+func (msgs Messages) DialogLabel056b7b9827c3d53a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_056b7b9827c3d53a", nil)
+}
+
+// DialogLabel2f4a47a90f538480 says "Keep changes staged"
+// in the language the app shows.
+func DialogLabel2f4a47a90f538480() string { return In(i18n.Locale()).DialogLabel2f4a47a90f538480() }
+
+// DialogLabel2f4a47a90f538480 says "Keep changes staged"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2f4a47a90f538480() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2f4a47a90f538480", nil)
+}
+
+// DialogLabelBf4a45b1156037a3 says "Keep changes unstaged"
+// in the language the app shows.
+func DialogLabelBf4a45b1156037a3() string { return In(i18n.Locale()).DialogLabelBf4a45b1156037a3() }
+
+// DialogLabelBf4a45b1156037a3 says "Keep changes unstaged"
+// in the language of msgs.
+func (msgs Messages) DialogLabelBf4a45b1156037a3() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_bf4a45b1156037a3", nil)
+}
+
+// DialogLabelD9103e07564d0d06 says "Keep local edits"
+// in the language the app shows.
+func DialogLabelD9103e07564d0d06() string { return In(i18n.Locale()).DialogLabelD9103e07564d0d06() }
+
+// DialogLabelD9103e07564d0d06 says "Keep local edits"
+// in the language of msgs.
+func (msgs Messages) DialogLabelD9103e07564d0d06() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_d9103e07564d0d06", nil)
+}
+
+// DialogLabel11e04475fafa757b says "Fetch all repositories"
+// in the language the app shows.
+func DialogLabel11e04475fafa757b() string { return In(i18n.Locale()).DialogLabel11e04475fafa757b() }
+
+// DialogLabel11e04475fafa757b says "Fetch all repositories"
+// in the language of msgs.
+func (msgs Messages) DialogLabel11e04475fafa757b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_11e04475fafa757b", nil)
+}
+
+// DialogLabel685b153f4885b776 says "Find nested repositories"
+// in the language the app shows.
+func DialogLabel685b153f4885b776() string { return In(i18n.Locale()).DialogLabel685b153f4885b776() }
+
+// DialogLabel685b153f4885b776 says "Find nested repositories"
+// in the language of msgs.
+func (msgs Messages) DialogLabel685b153f4885b776() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_685b153f4885b776", nil)
+}
+
+// DialogLabel95be5fdc2cdf5cd3 says "Organize repository"
+// in the language the app shows.
+func DialogLabel95be5fdc2cdf5cd3() string { return In(i18n.Locale()).DialogLabel95be5fdc2cdf5cd3() }
+
+// DialogLabel95be5fdc2cdf5cd3 says "Organize repository"
+// in the language of msgs.
+func (msgs Messages) DialogLabel95be5fdc2cdf5cd3() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_95be5fdc2cdf5cd3", nil)
+}
+
+// DialogLabel030f8f2f243b711c says "Display name"
+// in the language the app shows.
+func DialogLabel030f8f2f243b711c() string { return In(i18n.Locale()).DialogLabel030f8f2f243b711c() }
+
+// DialogLabel030f8f2f243b711c says "Display name"
+// in the language of msgs.
+func (msgs Messages) DialogLabel030f8f2f243b711c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_030f8f2f243b711c", nil)
+}
+
+// DialogLabel6a136da9d361d021 says "Groups separated by commas"
+// in the language the app shows.
+func DialogLabel6a136da9d361d021() string { return In(i18n.Locale()).DialogLabel6a136da9d361d021() }
+
+// DialogLabel6a136da9d361d021 says "Groups separated by commas"
+// in the language of msgs.
+func (msgs Messages) DialogLabel6a136da9d361d021() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_6a136da9d361d021", nil)
+}
+
+// DialogLabel920f3e1e5d2190dd says "Save selected files to shelf"
+// in the language the app shows.
+func DialogLabel920f3e1e5d2190dd() string { return In(i18n.Locale()).DialogLabel920f3e1e5d2190dd() }
+
+// DialogLabel920f3e1e5d2190dd says "Save selected files to shelf"
+// in the language of msgs.
+func (msgs Messages) DialogLabel920f3e1e5d2190dd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_920f3e1e5d2190dd", nil)
+}
+
+// DialogLabelF7f96823c26a2d07 says "Patch shelf"
+// in the language the app shows.
+func DialogLabelF7f96823c26a2d07() string { return In(i18n.Locale()).DialogLabelF7f96823c26a2d07() }
+
+// DialogLabelF7f96823c26a2d07 says "Patch shelf"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF7f96823c26a2d07() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f7f96823c26a2d07", nil)
+}
+
+// DialogLabel6d08f79a40a76cc8 says "Saved patch"
+// in the language the app shows.
+func DialogLabel6d08f79a40a76cc8() string { return In(i18n.Locale()).DialogLabel6d08f79a40a76cc8() }
+
+// DialogLabel6d08f79a40a76cc8 says "Saved patch"
+// in the language of msgs.
+func (msgs Messages) DialogLabel6d08f79a40a76cc8() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_6d08f79a40a76cc8", nil)
+}
+
+// DialogLabel31537979e60bf581 says "Preview patch"
+// in the language the app shows.
+func DialogLabel31537979e60bf581() string { return In(i18n.Locale()).DialogLabel31537979e60bf581() }
+
+// DialogLabel31537979e60bf581 says "Preview patch"
+// in the language of msgs.
+func (msgs Messages) DialogLabel31537979e60bf581() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_31537979e60bf581", nil)
+}
+
+// DialogLabelFfa152d3a77957dd says "Restore and keep patch"
+// in the language the app shows.
+func DialogLabelFfa152d3a77957dd() string { return In(i18n.Locale()).DialogLabelFfa152d3a77957dd() }
+
+// DialogLabelFfa152d3a77957dd says "Restore and keep patch"
+// in the language of msgs.
+func (msgs Messages) DialogLabelFfa152d3a77957dd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_ffa152d3a77957dd", nil)
+}
+
+// DialogLabelFbccc50afca4dda5 says "Move patch to Recycle Bin"
+// in the language the app shows.
+func DialogLabelFbccc50afca4dda5() string { return In(i18n.Locale()).DialogLabelFbccc50afca4dda5() }
+
+// DialogLabelFbccc50afca4dda5 says "Move patch to Recycle Bin"
+// in the language of msgs.
+func (msgs Messages) DialogLabelFbccc50afca4dda5() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_fbccc50afca4dda5", nil)
+}
+
+// DialogLabelFc35be918d141619 says "Keep local changes after saving"
+// in the language the app shows.
+func DialogLabelFc35be918d141619() string { return In(i18n.Locale()).DialogLabelFc35be918d141619() }
+
+// DialogLabelFc35be918d141619 says "Keep local changes after saving"
+// in the language of msgs.
+func (msgs Messages) DialogLabelFc35be918d141619() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_fc35be918d141619", nil)
+}
+
+// DialogLabel63a2015cc4d1bbdb says "Rebase from this commit"
+// in the language the app shows.
+func DialogLabel63a2015cc4d1bbdb() string { return In(i18n.Locale()).DialogLabel63a2015cc4d1bbdb() }
+
+// DialogLabel63a2015cc4d1bbdb says "Rebase from this commit"
+// in the language of msgs.
+func (msgs Messages) DialogLabel63a2015cc4d1bbdb() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_63a2015cc4d1bbdb", nil)
+}
+
+// DialogLabel03ae3d4a19694696 says "Commit order and actions"
+// in the language the app shows.
+func DialogLabel03ae3d4a19694696() string { return In(i18n.Locale()).DialogLabel03ae3d4a19694696() }
+
+// DialogLabel03ae3d4a19694696 says "Commit order and actions"
+// in the language of msgs.
+func (msgs Messages) DialogLabel03ae3d4a19694696() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_03ae3d4a19694696", nil)
+}
+
+// DialogLabel4853197bc8606c9f says "Reorder lines and choose pick, drop, fixup or squash; each commit must appear once; this rewrites local history"
+// in the language the app shows.
+func DialogLabel4853197bc8606c9f() string { return In(i18n.Locale()).DialogLabel4853197bc8606c9f() }
+
+// DialogLabel4853197bc8606c9f says "Reorder lines and choose pick, drop, fixup or squash; each commit must appear once; this rewrites local history"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4853197bc8606c9f() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4853197bc8606c9f", nil)
+}
+
+// DialogLabel425dc1098746bd05 says "Skip current rebase commit"
+// in the language the app shows.
+func DialogLabel425dc1098746bd05() string { return In(i18n.Locale()).DialogLabel425dc1098746bd05() }
+
+// DialogLabel425dc1098746bd05 says "Skip current rebase commit"
+// in the language of msgs.
+func (msgs Messages) DialogLabel425dc1098746bd05() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_425dc1098746bd05", nil)
+}
+
+// DialogLabel4c6de5cc6e4db4a5 says "Mark an externally resolved file"
+// in the language the app shows.
+func DialogLabel4c6de5cc6e4db4a5() string { return In(i18n.Locale()).DialogLabel4c6de5cc6e4db4a5() }
+
+// DialogLabel4c6de5cc6e4db4a5 says "Mark an externally resolved file"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4c6de5cc6e4db4a5() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4c6de5cc6e4db4a5", nil)
 }
 
 // DialogLabel84fb3dd51be94eb8 says "Unassigned"

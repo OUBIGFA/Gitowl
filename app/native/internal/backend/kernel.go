@@ -30,6 +30,7 @@ type KernelRepository struct {
 	Missing bool                   `json:"missing"`
 	Login   *string                `json:"login"`
 	Account *KernelAccountIdentity `json:"account,omitempty"`
+	Groups  []string               `json:"groups,omitempty"`
 	Kind    string                 `json:"kind"`
 	// Local is the original repository list's ahead/behind and change count.
 	Local *KernelRepositoryLocal `json:"local,omitempty"`
@@ -309,6 +310,8 @@ func restoreUnchangedSections(snapshot, previous *KernelSnapshot) error {
 }
 
 type KernelResult struct {
+	ConflictFile      *KernelConflictFile         `json:"conflictFile,omitempty"`
+	FileInspection    *KernelFileInspection       `json:"fileInspection,omitempty"`
 	MediaChunk        *KernelMediaChunk           `json:"mediaChunk,omitempty"`
 	Snapshot          KernelSnapshot              `json:"snapshot"`
 	Committed         *bool                       `json:"committed,omitempty"`

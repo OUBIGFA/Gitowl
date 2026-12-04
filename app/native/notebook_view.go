@@ -16,7 +16,6 @@ import (
 	"github.com/OUBIGFA/Gitowl/app/native/internal/backend"
 	"github.com/OUBIGFA/Gitowl/app/native/locales"
 	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/editor"
 )
 
 type notebookNode struct {
@@ -51,6 +50,13 @@ type notebookWorkspace struct {
 	inspector, shown, total float32
 	editorHidden            bool
 	search                  notebookSearch
+	fileHistory             notebookFileHistory
+	reload                  *notebookDocument
+	actionsOpen             bool
+	actionQuery             string
+	actionIndex             int
+	actionList              nativeListState
+	conflict                notebookConflict
 }
 
 func (a *app) notes() *notebookProject {
@@ -187,7 +193,7 @@ func (a *app) openNote(name string) {
 	p.openGeneration++
 	generation := p.openGeneration
 	for _, d := range p.docs {
-		if d.name == name {
+		if d.name == name && d.sourceRevision == "" && !d.readOnly {
 			p.current = d
 			p.opening = false
 			a.backFromReview()
@@ -461,12 +467,25 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 				ui.ScrollHorizontal(c.Key("note-tabs")).Height(compactHeight).Grow(1).MinWidth(0).Children(func() {
 					ui.Row(c).AlignItems(ui.Center).Gap(4).Children(func() {
 						for _, d := range p.docs {
-							title := filepath.Base(d.name)
+							title := d.title()
+							if d.blameView {
+								title += " · " + bookLabel(c, "Blame")
+							}
+							if d.diff != nil {
+								title += " · " + tx.DiffTitle()
+							}
 							if d.dirty() {
 								title += " *"
 							}
-							notebookTab(c.Key(d.name), title, fileIcon(d.name, false), d.name, p.current == d && !a.reviewingFile,
-								func() { a.openNote(d.name) }, func() {
+							fullName := d.name
+							if d.readOnly {
+								fullName += " @" + d.sourceRevision
+								if d.blameView {
+									fullName += " · " + bookLabel(c, "Blame")
+								}
+							}
+							notebookTab(c.Key(d.key()), title, fileIcon(d.name, false), fullName, p.current == d && !a.reviewingFile,
+								func() { p.openGeneration++; p.opening = false; p.current = d; a.backFromReview() }, func() {
 									if d.saving || d.dirty() {
 										n.closing = d
 									} else {
@@ -475,7 +494,11 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 								})
 						}
 						if a.reviewingFile {
-							notebookTab(c.Key("review-tab"), tx.Changes(), "git-branch", tx.Changes(), true, func() {}, a.backFromReview)
+							label := tx.Changes()
+							if file, _, ok := a.currentFile(); ok {
+								label = filepath.Base(file.Path)
+							}
+							notebookTab(c.Key("review-tab"), label, "git-branch", tx.Changes(), true, func() {}, a.backFromReview)
 						}
 					})
 				})
@@ -515,6 +538,10 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 				})
 				return
 			}
+			if d.diff != nil {
+				a.pinnedDiffView(c, d)
+				return
+			}
 			tools := ui.Row(c.Key("note-tools")).MinHeight(controlHeight).FillWidth().Padding(0, 4).Margin(0, 0, 12, 0).AlignItems(ui.Center).Gap(4)
 			tools.Children(func() {
 				ui.Text(c, filepath.ToSlash(d.name)).FontSize(c.Theme().Rem(textSecondary / textBody)).SingleLine().TruncateMiddle().Grow(1).MinWidth(0).Tooltip(d.name).TextColor(c.Theme().TextMuted)
@@ -533,13 +560,14 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 					quietButton(c.Key("note-mode"), bookLabel(c, key), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).OnClick(d.switchMode)
 				}
 				quietButton(c.Key("save-note"), bookLabel(c, "Save"), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Disabled(d.saving || !d.dirty()).OnClick(func() { a.saveNote(d) })
+				a.notebookEditorActions(c, d)
 			})
 			if d.rich == nil {
-				editor.View(c.Key(d.name), &d.code).Grow(1).FillWidth().MinHeight(0)
+				a.notebookCodeView(c, d)
 				return
 			}
 			arclang.SetLanguage(c.Locale())
-			rich.View(c.Key(d.name), d.rich, rich.Options{
+			rich.View(c.Key(d.key()), d.rich, rich.Options{
 				Width: max(90, n.width-12), Theme: c.Theme(), FontSize: c.Theme().Rem(16.0 / textBody), LineHeight: 1.55,
 				LoadImage: func(src string) rich.ImageResource { return a.notebookImage(d, src, false) },
 				RetryImage: func(src string) {
@@ -598,6 +626,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 }
 func (a *app) notebookDialogs(c *ui.Context) {
 	n := &a.notebook
+	a.notebookFileDialogs(c)
 	if n.searchOpen && a.repo != nil {
 		a.notebookSearchDialog(c)
 	}

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -318,11 +319,35 @@ func (a *app) workspaceConflictControls(c *ui.Context) {
 			}
 		})
 		quietButton(c.Key("reopen-conflicts"), workspaceLabel(c.Locale(), "workspace.conflicts.open"), "").Disabled(a.workspacePending > 0).OnClick(func() {
-			a.workspaceAction(backend.KernelWorkspaceAction{Type: "conflicts.open", Identity: conflict.Identity})
+			if a.coreSnapshot != nil && a.coreSnapshot.Selected != nil {
+				for _, file := range a.coreSnapshot.Selected.Files {
+					if file.Status == "conflicted" {
+						a.openConflict(file.Path)
+						return
+					}
+				}
+			}
+		}).PopoverMenu(func(m *ui.Menu) {
+			if a.coreSnapshot != nil && a.coreSnapshot.Selected != nil {
+				for _, file := range a.coreSnapshot.Selected.Files {
+					if file.Status == "conflicted" && m.Item(file.Path).Chosen() {
+						a.openConflict(file.Path)
+					}
+				}
+			}
+			m.Separator()
+			if m.Item(workspaceLabel(c.Locale(), "native.markExternalResolution")).Chosen() {
+				a.workspaceAction(backend.KernelWorkspaceAction{Type: "conflicts.open", Identity: conflict.Identity})
+			}
 		})
 		quietButton(c.Key("continue-conflicts"), workspaceLabel(c.Locale(), "workspace.conflicts.continue"), "").Disabled(!conflict.CanContinue || a.workspacePending > 0).OnClick(func() {
 			a.workspaceAction(backend.KernelWorkspaceAction{Type: "conflicts.continue", Identity: conflict.Identity})
 		})
+		if conflict.Kind == "rebase" {
+			quietButton(c.Key("skip-rebase"), workspaceLabel(c.Locale(), "native.skipRebase"), "").Disabled(a.workspacePending > 0).OnClick(func() {
+				a.workspaceAction(backend.KernelWorkspaceAction{Type: "conflicts.skip", Identity: conflict.Identity})
+			})
+		}
 		quietButton(c.Key("abort-conflicts"), workspaceLabel(c.Locale(), "workspace.conflicts.abort"), "").Disabled(!conflict.CanAbort || a.workspacePending > 0).OnClick(func() {
 			a.workspaceAction(backend.KernelWorkspaceAction{Type: "conflicts.abort", Identity: conflict.Identity})
 		})
@@ -473,9 +498,18 @@ func (a *app) workspaceStashView(c *ui.Context) bool {
 		return false
 	}
 	stash := w.Stash
+	if len(w.Stashes) > 0 {
+		quietButton(c.Key("stash-picker"), stash.Branch, "chevron-down").FillWidth().Label(workspaceLabel(c.Locale(), "workspace.stashList")).PopoverMenuButton(func(m *ui.Menu) {
+			for _, entry := range w.Stashes {
+				if m.Item(entry.Branch + " · " + entry.SHA[:7]).Radio(entry.SHA == stash.SHA).Chosen() {
+					a.workspaceAction(backend.KernelWorkspaceAction{Type: "stash.select", SHA: entry.SHA})
+				}
+			}
+		})
+	}
 	ui.Row(c.Key("workspace-stash-header")).FillWidth().Gap(8).Wrap().Margin(0, 0, 16, 0).Children(func() {
 		ui.Text(c, workspaceLabel(c.Locale(), "workspace.stash")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Grow(1)
-		for _, action := range []struct{ key, kind string }{{"restoreStash", "stash.restore"}, {"discardStash", "stash.discard"}, {"hideStash", "stash.hide"}} {
+		for _, action := range []struct{ key, kind string }{{"restoreStash", "stash.restore"}, {"stashPop", "stash.pop"}, {"discardStash", "stash.discard"}, {"hideStash", "stash.hide"}} {
 			quietButton(c.Key(action.kind), workspaceLabel(c.Locale(), "workspace."+action.key), "").Disabled(a.workspacePending > 0).OnClick(func() {
 				a.reviewingFile = false
 				a.workspaceAction(backend.KernelWorkspaceAction{Type: action.kind, SHA: stash.SHA})
@@ -486,6 +520,11 @@ func (a *app) workspaceStashView(c *ui.Context) bool {
 		ui.Text(c, workspaceLabel(c.Locale(), "workspace.loadingStash")).Role(ui.RoleStatus)
 		return true
 	}
+	layers := []string{"working", "index", "untracked"}
+	layer := max(0, slices.Index(layers, stash.Layer))
+	workspaceSegmented(c.Key("stash-layer"), &layer, workspaceLabel(c.Locale(), "workspace.stashWorking"), workspaceLabel(c.Locale(), "workspace.stashIndex"), workspaceLabel(c.Locale(), "workspace.stashUntracked")).Label(workspaceLabel(c.Locale(), "workspace.stashLayer")).OnChange(func() {
+		a.workspaceAction(backend.KernelWorkspaceAction{Type: "stash.layer", SHA: stash.SHA, Mode: layers[layer]})
+	})
 	a.workspaceStashList.list().Key = func(i int) any { return stash.Files[i].ID }
 	ui.List(c.Key("workspace-stash-files"), a.workspaceStashList.list(), len(stash.Files), func(i int) {
 		file := stash.Files[i]
@@ -552,7 +591,7 @@ func (a *app) workspaceDiffMenuItems(m *ui.Menu, locale string) {
 	for _, option := range []struct {
 		key, name string
 		value     bool
-	}{{"whitespace", "whitespace", w.HideWhitespace}, {"sideBySide", "sideBySide", w.SideBySide}, {"checkMarks", "checkMarks", w.CheckMarks}} {
+	}{{"whitespace", "hideWhitespace", w.HideWhitespace}, {"sideBySide", "sideBySide", w.SideBySide}, {"checkMarks", "checkMarks", w.CheckMarks}} {
 		if m.Item(workspaceLabel(locale, "workspace."+option.key)).Checked(option.value).Chosen() {
 			a.workspaceAction(backend.KernelWorkspaceAction{Type: "diff.option", Option: option.name, Value: !option.value})
 		}

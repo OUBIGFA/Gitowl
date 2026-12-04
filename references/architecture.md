@@ -46,6 +46,10 @@ flowchart LR
 | `native_refresh.go` | 文件监听、合批、退避和周期校准 |
 | `native_history.go` | 历史分页、连续选择和比较端点 |
 | `native_diff.go`、`native_diff_actions.go` | 差异预览、行选择、展开和丢弃 |
+| `native_form_target.go`、`native_git_operations.go` | 绑定操作的仓库/分支/HEAD，分支、跟踪、重置及工作树动作 |
+| `native_file_inspection.go`、`native_conflict_editor.go` | 固定提交的版本/历史/作者读取，三阶段冲突读取和结果保存 |
+| `native_stash.go`、`native_shelf.go`、`native_rebase.go` | 分层 Stash、独立补丁架及校验后的交互式变基计划 |
+| `native_repositories.go` | 显式仓库分组、嵌套导入与有并发上限的批量获取 |
 | `native_providers.go`、`native_provider_http.go` | 供应商设置/持久化与网络协议分别维护 |
 | `native_accounts.go`、`native_oauth.go`、`native_git_credentials.go` | 账户、授权和 Git 凭据边界 |
 | `native_store.go`、`native_legacy.go`、`native_migration_links.go` | 新存储与保留原文的旧数据迁移 |
@@ -57,6 +61,7 @@ flowchart LR
 
 - `NativeOwner.mu` 保护业务状态。普通命令和后台刷新在这个边界内修改；已发布快照只读。获取远端在等待传输时释放此锁，固定操作所属仓库；完成时只刷新仍选中的原仓库，关闭时先取消并等待传输结束再关闭存储。不要让业务模块另建第二套选中仓库状态。
 - 新项目选择可以取消过期的状态、历史和差异读取；取消通道不能等待业务锁，也不能取消已开始的 Git 写入。文件树、打开文件和保存文件在后台读写，界面仅接纳最新读取结果；保存快照与后续编辑分离，退出等待已接纳的保存。
+- 文件检查和冲突读取在锁外执行，固定原仓库与提交，关闭等待所属读取结束。操作表单在执行前复核原工作树/分支/HEAD；用户自定义分组独立于账户身份。批量获取最多两项并行，失败不取消其他仓库，也不改变当前选择或草稿。
 - 可见历史统计固定仓库和提交 ID 后释放业务锁，缓存缺失项合并读取。选择提交、文件、仓库或发起新统计时取消旧统计；统计完成只返回数据及当前快照，不修改草稿或发布状态。它有独立取消通道，不能覆盖状态/差异读取的取消句柄，关闭时先取消并等待读取结束。
 - 弹窗回复、平台回复和取消不能等待业务锁，否则会阻塞正在等待该回复的操作。关闭后台须取消正在等待的 I/O；已开始的不可中断 Git 写入仍按既有恢复规则结算。
 - Git 状态读取成功不等于整个刷新成功。差异或元数据失败后不能消费新状态指纹，后续相同状态必须可重试。

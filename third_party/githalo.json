@@ -1,0 +1,68 @@
+{
+  "source": "https://github.com/chobitsX/githalo",
+  "version": "0.8.6",
+  "revision": "7c81e7128d0e1441f29522a2a0266d003e84b39a",
+  "license": "Apache-2.0",
+  "adoption": "Source-reviewed behavior and workflow adaptation into existing Go/MyGo/official-Git APIs; GPUI, Rust and syntect are not bundled",
+  "reviewedFiles": [
+    {
+      "path": "client/src/worktree.rs",
+      "sha256": "4e28b4c2b5b4acc5ef4586b7aca21b7f52778a5b5a0f12100e8da3a934d95de7"
+    },
+    {
+      "path": "client/src/branch_ops.rs",
+      "sha256": "ed3aaa03eb576c4dc3251e69c27c05b6e76c02b47ee9b9bb87971e5d3dc960b8"
+    },
+    {
+      "path": "client/src/stash/content.rs",
+      "sha256": "5c5d09e4135637f06a2f69318926a5f51f61210deb8d2bf5afc9380fe518e02a"
+    },
+    {
+      "path": "client/src/project_files.rs",
+      "sha256": "afbd2ad3ebc08b3cfe003d81f61d8293e50c88f7e67bd9a4193fbdd484617119"
+    },
+    {
+      "path": "client/src/conflict_ops.rs",
+      "sha256": "0668958756bad829f09b9923ec515d143121e50869a14d1ba7f9f3d6fda81941"
+    },
+    {
+      "path": "client/src/rebase_ops.rs",
+      "sha256": "e69f8add502ee681d6fcee5d45b12b9d85008139a4281f6c36dc83ad88f2ecd8"
+    },
+    {
+      "path": "client/src/shelf.rs",
+      "sha256": "926cb2c04f210c29e65b1258b6c8395c110782ca7b569dda3d6adee8a27660b5"
+    },
+    {
+      "path": "client/src/ui/change_menu.rs",
+      "sha256": "f96f08618336261f49e38d52f3b63621f07a707212e12f8a67ebd55f46eeae91"
+    },
+    {
+      "path": "client/src/ui/code_editor.rs",
+      "sha256": "dc2d3606694dde672cb98e051acf6b31afbbc316db3f0860f786286c8071166e"
+    },
+    {
+      "path": "client/src/ui/file_viewer.rs",
+      "sha256": "1c78f896587fb1dae867b048d2b18bd2fdc77207b7e4b90d4c6453eb34596a66"
+    },
+    {
+      "path": "client/src/ui/history.rs",
+      "sha256": "203902099879bfb989ea9c4863e5d17877241bc43c994a3f2328ccb82390289e"
+    },
+    {
+      "path": "client/src/registry.rs",
+      "sha256": "ff4c442a2af6a3e1aab4f14e71efe476d369b0c68b146d6f12bd82f2d5e83333"
+    }
+  ],
+  "licenses": [
+    {
+      "path": "third_party/licenses/native/githalo-LICENSE",
+      "sha256": "47b2b7375318c574ef44d0def1e28d296e8bac5940d24d2694f5d99e7053b780"
+    },
+    {
+      "path": "third_party/licenses/native/githalo-NOTICE",
+      "sha256": "ae686cedba7a26f88b93cb5aa38ab90dea8fb0f1cebb803069a53c3609f2de0f"
+    }
+  ],
+  "changes": "Go worktree-bound forms; native editor commands and Git gutter; immutable version/diff tabs; layered stash and independent binary patches; verified rebase plans; index-stage conflict editor; repository groups and bounded batch fetch; retain Gitowl credential, AI, migration and data-protection contracts"
+}

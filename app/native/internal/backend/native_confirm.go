@@ -13,6 +13,7 @@ func (n *NativeOwner) confirm(title, description string, action func(context.Con
 func (n *NativeOwner) confirmReply(ctx context.Context, reply KernelPopupReply) error {
 	if reply.Action != "save" {
 		n.confirmAction = nil
+		n.formTarget = nil
 		n.state.CurrentPopup = nil
 		n.state.Popups = []KernelPopup{}
 		return nil
@@ -27,6 +28,7 @@ func (n *NativeOwner) confirmReply(ctx context.Context, reply KernelPopupReply) 
 		return errors.Join(err, refreshErr)
 	}
 	n.state.CurrentPopup = nil
+	n.formTarget = nil
 	n.state.Popups = []KernelPopup{}
 	_, err := n.refresh(ctx, true)
 	return errors.Join(err, n.refreshRecovery())

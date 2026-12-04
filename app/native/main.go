@@ -324,14 +324,8 @@ func run(entry, node, initialPath, profile string, initialLaunch nativeLaunchOpt
 		win.OnClosed(a.close)
 		menu := &nativeMenuHost{
 			execute: func(id string) {
-				if a.core == nil || a.closed {
-					return
-				}
-				core, ctx := a.core, a.ctx
-				a.queueCore(nativeOperation{
-					call:     func() (backend.KernelResult, error) { return core.ExecuteMenu(ctx, id) },
-					complete: func(_ backend.KernelResult, err error) { a.openErr = err },
-				})
+				a.executeWorkbenchAction(id)
+				win.Invalidate()
 			},
 			zoom: func(action string) {
 				if action == "selectAll" {

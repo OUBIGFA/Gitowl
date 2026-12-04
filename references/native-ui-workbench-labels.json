@@ -1,0 +1,242 @@
+{
+  "menu.find-in-file": {
+    "en": "Find in file",
+    "zh-Hans": "在文件中查找",
+    "zh-Hant": "在檔案中尋找"
+  },
+  "menu.replace-in-file": {
+    "en": "Replace in file",
+    "zh-Hans": "在文件中替换",
+    "zh-Hant": "在檔案中取代"
+  },
+  "menu.go-to-line": {
+    "en": "Go to line",
+    "zh-Hans": "跳转到行",
+    "zh-Hant": "跳至行"
+  },
+  "menu.save-file": {
+    "en": "Save file",
+    "zh-Hans": "保存文件",
+    "zh-Hant": "儲存檔案"
+  },
+  "menu.close-file": {
+    "en": "Close tab",
+    "zh-Hans": "关闭标签页",
+    "zh-Hant": "關閉分頁"
+  },
+  "menu.all-actions": {
+    "en": "All actions",
+    "zh-Hans": "全部操作",
+    "zh-Hant": "全部操作"
+  },
+  "workspace.stashList": {
+    "en": "Saved stashes",
+    "zh-Hans": "暂存列表",
+    "zh-Hant": "暫存清單"
+  },
+  "workspace.stashLayer": {
+    "en": "Stash layer",
+    "zh-Hans": "暂存层",
+    "zh-Hant": "暫存層"
+  },
+  "workspace.stashWorking": {
+    "en": "Working changes",
+    "zh-Hans": "工作区改动",
+    "zh-Hant": "工作區變更"
+  },
+  "workspace.stashIndex": {
+    "en": "Staged changes",
+    "zh-Hans": "已暂存改动",
+    "zh-Hant": "已暫存變更"
+  },
+  "workspace.stashUntracked": {
+    "en": "Untracked files",
+    "zh-Hans": "未跟踪文件",
+    "zh-Hant": "未追蹤檔案"
+  },
+  "workspace.stashPop": {
+    "en": "Restore and remove",
+    "zh-Hans": "恢复并移除",
+    "zh-Hant": "還原並移除"
+  },
+  "menu.pull-options": {
+    "en": "Pull options",
+    "zh-Hans": "拉取选项",
+    "zh-Hant": "拉取選項"
+  },
+  "menu.branch-upstream": {
+    "en": "Set tracking branch",
+    "zh-Hans": "设置跟踪分支",
+    "zh-Hant": "設定追蹤分支"
+  },
+  "menu.merge-options": {
+    "en": "Merge branches",
+    "zh-Hans": "合并分支",
+    "zh-Hant": "合併分支"
+  },
+  "menu.undo-commit": {
+    "en": "Undo latest commit",
+    "zh-Hans": "撤销最近提交",
+    "zh-Hant": "復原最近提交"
+  },
+  "native.resetCommit": {
+    "en": "Reset to this commit",
+    "zh-Hans": "重置到此提交",
+    "zh-Hant": "重設至此提交"
+  },
+  "native.strategy": {
+    "en": "Strategy",
+    "zh-Hans": "策略",
+    "zh-Hant": "策略"
+  },
+  "native.upstream": {
+    "en": "Tracking branch",
+    "zh-Hans": "跟踪分支",
+    "zh-Hant": "追蹤分支"
+  },
+  "native.targetBranch": {
+    "en": "Target branch",
+    "zh-Hans": "目标分支",
+    "zh-Hant": "目標分支"
+  },
+  "native.lockWorktree": {
+    "en": "Lock worktree",
+    "zh-Hans": "锁定工作树",
+    "zh-Hant": "鎖定工作樹"
+  },
+  "native.unlockWorktree": {
+    "en": "Unlock worktree",
+    "zh-Hans": "解锁工作树",
+    "zh-Hant": "解除鎖定工作樹"
+  },
+  "native.removeWorktree": {
+    "en": "Move worktree to Recycle Bin",
+    "zh-Hans": "将工作树移入回收站",
+    "zh-Hant": "將工作樹移至資源回收筒"
+  },
+  "native.strategy.ff-only": {
+    "en": "Fast-forward only",
+    "zh-Hans": "仅快进",
+    "zh-Hant": "僅快轉"
+  },
+  "native.strategy.merge": {
+    "en": "Merge",
+    "zh-Hans": "合并",
+    "zh-Hant": "合併"
+  },
+  "native.strategy.no-ff": {
+    "en": "Always create a merge commit",
+    "zh-Hans": "始终创建合并提交",
+    "zh-Hant": "一律建立合併提交"
+  },
+  "native.strategy.squash": {
+    "en": "Squash into working changes",
+    "zh-Hans": "压缩为工作区改动",
+    "zh-Hant": "壓縮為工作區變更"
+  },
+  "native.strategy.rebase": {
+    "en": "Rebase with autostash",
+    "zh-Hans": "自动暂存后变基",
+    "zh-Hant": "自動暫存後重定基底"
+  },
+  "native.strategy.soft": {
+    "en": "Keep changes staged",
+    "zh-Hans": "保留改动并暂存",
+    "zh-Hant": "保留變更並暫存"
+  },
+  "native.strategy.mixed": {
+    "en": "Keep changes unstaged",
+    "zh-Hans": "保留改动并取消暂存",
+    "zh-Hant": "保留變更並取消暫存"
+  },
+  "native.strategy.keep": {
+    "en": "Keep local edits",
+    "zh-Hans": "保留本地编辑",
+    "zh-Hant": "保留本機編輯"
+  },
+  "menu.fetch-all": {
+    "en": "Fetch all repositories",
+    "zh-Hans": "获取所有仓库更新",
+    "zh-Hant": "取得所有儲存庫更新"
+  },
+  "menu.discover-repositories": {
+    "en": "Find nested repositories",
+    "zh-Hans": "查找嵌套仓库",
+    "zh-Hant": "尋找巢狀儲存庫"
+  },
+  "native.organizeRepository": {
+    "en": "Organize repository",
+    "zh-Hans": "整理仓库",
+    "zh-Hant": "整理儲存庫"
+  },
+  "native.repositoryAlias": {
+    "en": "Display name",
+    "zh-Hans": "显示名称",
+    "zh-Hant": "顯示名稱"
+  },
+  "native.repositoryGroups": {
+    "en": "Groups separated by commas",
+    "zh-Hans": "分组，用逗号分隔",
+    "zh-Hant": "群組，以逗號分隔"
+  },
+  "menu.save-shelf": {
+    "en": "Save selected files to shelf",
+    "zh-Hans": "将所选文件保存到补丁架",
+    "zh-Hant": "將所選檔案儲存至補丁架"
+  },
+  "menu.show-shelves": {
+    "en": "Patch shelf",
+    "zh-Hans": "补丁架",
+    "zh-Hant": "補丁架"
+  },
+  "native.shelfEntry": {
+    "en": "Saved patch",
+    "zh-Hans": "已保存补丁",
+    "zh-Hant": "已儲存補丁"
+  },
+  "native.previewShelf": {
+    "en": "Preview patch",
+    "zh-Hans": "预览补丁",
+    "zh-Hant": "預覽補丁"
+  },
+  "native.restoreShelf": {
+    "en": "Restore and keep patch",
+    "zh-Hans": "恢复并保留补丁",
+    "zh-Hant": "還原並保留補丁"
+  },
+  "native.removeShelf": {
+    "en": "Move patch to Recycle Bin",
+    "zh-Hans": "将补丁移入回收站",
+    "zh-Hant": "將補丁移至資源回收筒"
+  },
+  "native.shelfKeep": {
+    "en": "Keep local changes after saving",
+    "zh-Hans": "保存后保留本地改动",
+    "zh-Hant": "儲存後保留本機變更"
+  },
+  "native.interactiveRebase": {
+    "en": "Rebase from this commit",
+    "zh-Hans": "从此提交开始交互式变基",
+    "zh-Hant": "從此提交開始互動式重定基底"
+  },
+  "native.rebaseTodo": {
+    "en": "Commit order and actions",
+    "zh-Hans": "提交顺序与操作",
+    "zh-Hant": "提交順序與操作"
+  },
+  "native.rebaseInstructions": {
+    "en": "Reorder lines and choose pick, drop, fixup or squash; each commit must appear once; this rewrites local history",
+    "zh-Hans": "调整行顺序，并选择 pick、drop、fixup 或 squash；每个提交必须出现一次；此操作会改写本地历史",
+    "zh-Hant": "調整行順序，並選擇 pick、drop、fixup 或 squash；每個提交必須出現一次；此操作會改寫本機歷史"
+  },
+  "native.skipRebase": {
+    "en": "Skip current rebase commit",
+    "zh-Hans": "跳过当前变基提交",
+    "zh-Hant": "略過目前重定基底提交"
+  },
+  "native.markExternalResolution": {
+    "en": "Mark an externally resolved file",
+    "zh-Hans": "标记外部解决的文件",
+    "zh-Hant": "標記外部解決的檔案"
+  }
+}

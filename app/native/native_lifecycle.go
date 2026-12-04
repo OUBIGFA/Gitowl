@@ -124,7 +124,7 @@ func (a *app) handleBeforeQuit(event *mygo.QuitEvent) {
 // quitBlocked reports work whose result a quit could abandon: a version save,
 // queued presentation work, or an admitted kernel call still awaiting reply.
 func (a *app) quitBlocked() bool {
-	return a.notebook.saving > 0 || a.savingVersion || a.core != nil && (a.corePending != 0 || a.core.CriticalInFlight() != 0)
+	return a.notebook.saving > 0 || a.notebook.conflict.saving || a.savingVersion || a.core != nil && (a.corePending != 0 || a.core.CriticalInFlight() != 0)
 }
 
 // deferQuit replaces a refused quit with a pending one. Under load there is
@@ -133,6 +133,16 @@ func (a *app) quitBlocked() bool {
 // cancelable generation stops, and the app quits as soon as admitted work
 // settles. The window stays reachable for any prompt that work still needs.
 func (a *app) deferQuit(event *mygo.Preventable) {
+	if conflict := &a.notebook.conflict; conflict.file != nil && conflict.result.Buffer != nil && conflict.result.Buffer.Modified() && !conflict.saving {
+		event.PreventDefault()
+		conflict.open = true
+		conflict.confirmClose = true
+		conflict.pendingQuit = true
+		if a.showWindow != nil {
+			a.showWindow()
+		}
+		return
+	}
 	if !a.notebook.discardQuit {
 		for _, p := range a.notebook.projects {
 			for _, d := range p.docs {

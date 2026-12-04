@@ -104,7 +104,8 @@ func TestNotebookTabDiscardAndReviewClose(t *testing.T) {
 	tt := designEvidenceTester(a, 1180, 760, "en", false)
 	// Clicking the selected review tab keeps it open; only its close button
 	// returns to the editor, without disposing its unsaved document.
-	tab, ok := tt.AccessByRole(ui.RoleTab, locales.In("en").Changes())
+	file, _, _ := a.currentFile()
+	tab, ok := tt.AccessByRole(ui.RoleTab, filepath.Base(file.Path))
 	if !ok {
 		t.Fatal("review tab missing")
 	}

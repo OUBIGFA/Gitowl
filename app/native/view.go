@@ -103,6 +103,8 @@ func (a *app) view(c *ui.Context) {
 	}
 	a.openDialog(c, tx)
 	a.notebookDialogs(c)
+	a.conflictDialog(c)
+	a.workbenchActionsDialog(c)
 	a.settingsDialog(c, tx)
 	a.generationConsentDialog(c, tx)
 	a.pollCopilotLogin(c)
@@ -145,6 +147,7 @@ func (a *app) projectRail(c *ui.Context, tx locales.Messages, colors workspaceCo
 			}
 		})
 		ui.Column(c).Padding(12, 12, 12, 12).Gap(8).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
+			quietButton(c.Key("all-actions"), bookLabel(c, "Actions"), "ellipsis").FillWidth().Height(controlHeight).OnClick(func() { a.executeWorkbenchAction("all-actions") })
 			if a.core == nil && !a.commitCapable {
 				ui.Text(c, tx.ReadOnly()).FontSize(c.Theme().Rem(textSecondary/textBody)).TextColor(c.Theme().TextMuted).Padding(0, 8)
 			}
@@ -520,7 +523,7 @@ func (a *app) historyPage(c *ui.Context, tx locales.Messages) {
 }
 
 func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
-	file, _, selected := a.currentFile()
+	file, revision, selected := a.currentFile()
 	_, height := c.Size()
 	inline := a.isFileWorkspace()
 	compact := height < 700 || inline
@@ -591,10 +594,16 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 		ui.Row(c.Key("diff-heading")).FillWidth().MinHeight(controlHeight).Gap(8).AlignItems(ui.Center).Margin(0, 0, 8, 0).Children(func() {
 			title()
 			if a.core != nil && a.repo != nil && selected {
+				editLabel := bookLabel(c, "Edit")
+				open := func() { a.openNote(file.Path) }
+				if a.tab == historyTab {
+					editLabel = bookLabel(c, "Version")
+					open = func() { a.inspectNote(&notebookDocument{root: a.repo.Path, name: file.Path}, "version", revision) }
+				}
 				if width < 520 {
-					iconButton(c.Key("edit-review-file"), bookLabel(c, "Edit"), "file-code").Size(32, 32).Padding(8).OnClick(func() { a.openNote(file.Path) })
+					iconButton(c.Key("edit-review-file"), editLabel, "file-code").Size(32, 32).Padding(8).OnClick(open)
 				} else {
-					quietButton(c.Key("edit-review-file"), bookLabel(c, "Edit"), "file-code").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Gap(8).FontSize(c.Theme().Rem(textSecondary / textBody)).OnClick(func() { a.openNote(file.Path) })
+					quietButton(c.Key("edit-review-file"), editLabel, "file-code").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Gap(8).FontSize(c.Theme().Rem(textSecondary / textBody)).OnClick(open)
 				}
 			}
 			a.workspaceDiffToggle(c, tx)
@@ -616,6 +625,9 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 	}
 	if selected && file.OldPath != "" {
 		ui.Text(c, tx.PreviousPath(file.OldPath)).TextColor(c.Theme().TextMuted).Margin(0, 0, 12, 0)
+	}
+	if selected {
+		a.diffNavigation(c)
 	}
 	if !inline && a.preview != nil && len(a.preview.patches) > 0 {
 		ui.Row(c.Key("review-options")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Margin(0, 0, 8, 0).Children(optionsControls)

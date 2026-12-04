@@ -214,7 +214,7 @@ func nativeDialogLabel(locale, key string) string {
 }
 
 func nativeDialogChoiceLabel(locale, label string) string {
-	if strings.HasPrefix(label, "settings.") || strings.HasPrefix(label, "repositoryDialog.") || strings.HasPrefix(label, "aux.") || strings.HasPrefix(label, "operation.") {
+	if strings.HasPrefix(label, "settings.") || strings.HasPrefix(label, "repositoryDialog.") || strings.HasPrefix(label, "aux.") || strings.HasPrefix(label, "operation.") || strings.HasPrefix(label, "native.strategy.") {
 		return nativeDialogLabel(locale, label)
 	}
 	return label // Technical model, account, branch and repository names are data.
@@ -458,7 +458,7 @@ func renderNativeDialog(c *ui.Context, tx locales.Messages, popup *backend.Kerne
 			ui.Row(c.Key("dialog-body")).Fill().AlignItems(ui.Stretch).Children(func() {
 				ui.Column(c.Key("dialog-navigation")).Width(preferences.navigation).Shrink(0).FillHeight().
 					Background(colors.rail).Padding(20, 12, 16, 12).BorderWidth(0, 1, 0, 0).BorderColor(colors.hairline).Gap(4).Children(func() {
-					ui.Text(c, title).FontSize(c.Theme().Rem(18.0 / 15)).FontWeight(600).Role(ui.RoleHeading).Level(1).Padding(0, 8, 12, 8)
+					ui.Text(c, title).FontSize(c.Theme().Rem(18.0/15)).FontWeight(600).Role(ui.RoleHeading).Level(1).Padding(0, 8, 12, 8)
 					renderNavItems()
 				})
 				ui.Column(c.Key("dialog-pane")).Grow(1).MinWidth(0).FillHeight().Background(c.Theme().Background).Children(func() {

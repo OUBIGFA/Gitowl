@@ -25,6 +25,7 @@ type KernelWorkspace struct {
 	TagsToPush                 []string                         `json:"tagsToPush"`
 	ReorderSelection           []string                         `json:"reorderSelection"`
 	Stash                      *KernelWorkspaceStash            `json:"stash"`
+	Stashes                    []KernelWorkspaceStash           `json:"stashes,omitempty"`
 	FilesFilter                KernelWorkspaceFileFilter        `json:"filesFilter"`
 	ShowFilesFilter            bool                             `json:"showFilesFilter"`
 	VisibleFileIDs             []string                         `json:"visibleFileIDs"`
@@ -110,6 +111,7 @@ type KernelWorkspaceCompare struct {
 	Branches          []KernelWorkspaceBranch `json:"branches"`
 }
 type KernelWorkspaceStash struct {
+	Layer     string       `json:"layer,omitempty"`
 	SHA       string       `json:"sha"`
 	Branch    string       `json:"branch"`
 	LoadState string       `json:"loadState"`
@@ -174,7 +176,7 @@ func (a KernelWorkspaceAction) wire() (map[string]any, error) {
 	switch a.Type {
 	case "submodule.open":
 		out["fileID"] = a.FileID
-	case "conflicts.open", "conflicts.continue", "conflicts.abort":
+	case "conflicts.open", "conflicts.continue", "conflicts.abort", "conflicts.skip":
 		out["identity"] = a.Identity
 	case "navigation.open", "navigation.close":
 		out["target"] = a.Option
@@ -204,8 +206,10 @@ func (a KernelWorkspaceAction) wire() (map[string]any, error) {
 		out["shas"] = shas
 	case "history.reorder":
 		out["shas"], out["beforeSHA"] = a.SHAs, a.BeforeSHA
-	case "stash.restore", "stash.discard":
+	case "stash.restore", "stash.discard", "stash.select", "stash.pop":
 		out["sha"] = a.SHA
+	case "stash.layer":
+		out["sha"], out["mode"] = a.SHA, a.Mode
 	case "stash.file":
 		out["sha"], out["fileID"] = a.SHA, a.FileID
 	case "files.filter":

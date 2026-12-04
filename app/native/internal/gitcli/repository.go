@@ -173,12 +173,16 @@ func (r *Repository) History(ctx context.Context, ref string, skip, limit int) (
 	if err != nil {
 		return nil, err
 	}
+	return parseHistory(data), nil
+}
+
+func parseHistory(data []byte) []Commit {
 	fields := strings.Split(string(data), "\x00")
 	out := []Commit{}
 	for i := 0; i+7 < len(fields); i += 7 {
 		out = append(out, Commit{strings.TrimSpace(fields[i]), fields[i+1], fields[i+2], fields[i+3], fields[i+4], fields[i+5], fields[i+6]})
 	}
-	return out, nil
+	return out
 }
 
 // Commit --only leaves unrelated staged changes in the real index. Git itself
