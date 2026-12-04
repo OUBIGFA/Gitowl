@@ -393,6 +393,32 @@ func notebookIcon(c *ui.Context, id, label, icon string, action func()) ui.Eleme
 	b := ui.ButtonBase(c.Key(id)).Size(compactHeight, compactHeight).Padding(8).Center().Label(label).Tooltip(label)
 	return quietSurface(c, b).Children(func() { ui.Icon(c, icons[icon]).FontSize(16).TextColor(c.Theme().TextMuted) }).OnClick(action)
 }
+
+// Selection and close are sibling native buttons inside one tab surface.
+// Closing an inactive tab must not first select it or bubble into activation.
+func notebookTab(c *ui.Context, title, icon, path string, active bool, selectTab, closeTab func()) {
+	colors := workspaceColorsFor(c)
+	row := ui.Row(c).Height(compactHeight).MaxWidth(240).Shrink(0).AlignItems(ui.Center).Radius(radiusControl)
+	if active {
+		row.Background(colors.selected)
+	} else if row.Hovered() {
+		row.Background(c.Theme().SurfaceHover)
+	}
+	row.Children(func() {
+		tab := notebookPathButton(c.Key("select"), title, icon, path).MinWidth(0).Shrink(1).
+			Role(ui.RoleTab).AccessSelected(active).OnClick(selectTab)
+		if active {
+			tab.TextColor(c.Theme().Text).FontWeight(600)
+		} else {
+			tab.TextColor(c.Theme().TextMuted)
+		}
+		close := notebookIcon(c, "close", bookLabel(c, "Close")+" "+path, "x", closeTab).Shrink(0)
+		if !active {
+			revealContextAction(row, close)
+		}
+	})
+}
+
 func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceColors, width float32) {
 	n := &a.notebook
 	p := a.notes()
@@ -439,18 +465,17 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 							if d.dirty() {
 								title += " *"
 							}
-							tab := notebookPathButton(c.Key(d.name), title, fileIcon(d.name, false), d.name).MaxWidth(208).
-								Role(ui.RoleTab).AccessSelected(p.current == d && !a.reviewingFile)
-							if p.current == d && !a.reviewingFile {
-								tab.Background(colors.selected).TextColor(c.Theme().Text).FontWeight(600)
-							} else {
-								tab.TextColor(c.Theme().TextMuted)
-							}
-							tab.OnClick(func() { a.openNote(d.name) })
+							notebookTab(c.Key(d.name), title, fileIcon(d.name, false), d.name, p.current == d && !a.reviewingFile,
+								func() { a.openNote(d.name) }, func() {
+									if d.saving || d.dirty() {
+										n.closing = d
+									} else {
+										p.close(d)
+									}
+								})
 						}
 						if a.reviewingFile {
-							reviewTab := quietButton(c.Key("review-tab"), tx.Changes(), "git-branch").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).OnClick(a.backFromReview)
-							reviewTab.Background(colors.selected).FontWeight(600)
+							notebookTab(c.Key("review-tab"), tx.Changes(), "git-branch", tx.Changes(), true, func() {}, a.backFromReview)
 						}
 					})
 				})
@@ -508,13 +533,6 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 					quietButton(c.Key("note-mode"), bookLabel(c, key), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).OnClick(d.switchMode)
 				}
 				quietButton(c.Key("save-note"), bookLabel(c, "Save"), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).Disabled(d.saving || !d.dirty()).OnClick(func() { a.saveNote(d) })
-				revealContextAction(tools, notebookIcon(c, "close-note", bookLabel(c, "Close"), "x", func() {
-					if d.saving || d.dirty() {
-						n.closing = d
-					} else {
-						p.close(d)
-					}
-				}))
 			})
 			if d.rich == nil {
 				editor.View(c.Key(d.name), &d.code).Grow(1).FillWidth().MinHeight(0)
@@ -587,23 +605,26 @@ func (a *app) notebookDialogs(c *ui.Context) {
 		return
 	}
 	open := true
+	// MyGo runs click callbacks after construction. Update the persistent
+	// prompt state there; changing only this frame's local open is too late.
+	dismiss := func() { n.closing, n.quitPrompt = nil, false }
 	ui.Modal(c.Key("unsaved-note"), &open, func() {
 		ui.Text(c, bookLabel(c, "Unsaved")).FontWeight(500)
 		if n.closing != nil {
 			ui.Text(c, n.closing.name).SingleLine()
 		}
 		ui.Row(c).Gap(8).Children(func() {
-			quietButton(c, bookLabel(c, "Cancel"), "").OnClick(func() { open = false })
+			quietButton(c, bookLabel(c, "Cancel"), "").OnClick(dismiss)
 			quietButton(c, bookLabel(c, "Discard"), "").Disabled(n.saving > 0).OnClick(func() {
 				if n.quitPrompt {
 					n.discardQuit = true
-					open = false
+					dismiss()
 					if a.requestQuit != nil {
 						a.requestQuit()
 					}
 				} else if n.closing != nil {
 					n.projects[n.closing.root].close(n.closing)
-					open = false
+					dismiss()
 				}
 			})
 			quietButton(c, bookLabel(c, "Save"), "").Disabled(n.saving > 0).OnClick(func() {
@@ -621,8 +642,7 @@ func (a *app) notebookDialogs(c *ui.Context) {
 		})
 	})
 	if !open {
-		n.closing = nil
-		n.quitPrompt = false
+		dismiss()
 	}
 }
 
