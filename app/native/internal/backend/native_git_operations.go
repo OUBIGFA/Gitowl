@@ -155,9 +155,23 @@ func (n *NativeOwner) worktreeOperation(ctx context.Context, key, path string) e
 			return errors.New("unlock and leave this worktree before removing it")
 		}
 		n.confirm(key, path, func(ctx context.Context) error {
+			// Re-read Git's registration at confirmation: another tool can lock
+			// or replace the worktree while the confirmation is open.
+			data, err := n.current.Run(ctx, nil, "worktree", "list", "--porcelain", "-z")
+			if err != nil {
+				return err
+			}
+			current := nativeWorktrees(data, n.current.Path)
+			i := slices.IndexFunc(current, func(w KernelWorkspaceWorktree) bool { return w.Path == path })
+			if i < 0 || current[i].Main || current[i].Current || current[i].Locked {
+				return errors.New("worktree changed; review it before removing")
+			}
 			repository, err := n.git.Open(ctx, path)
 			if err != nil {
 				return err
+			}
+			if repository.Path != path || repository.CommonDir != n.current.CommonDir {
+				return errors.New("worktree repository changed")
 			}
 			status, err := repository.Status(ctx)
 			if err != nil {
@@ -169,7 +183,9 @@ func (n *NativeOwner) worktreeOperation(ctx context.Context, key, path string) e
 			if err = n.recycle(path); err != nil {
 				return err
 			}
-			_, err = n.current.Run(ctx, nil, "worktree", "prune", "--expire=now")
+			// The directory is safely recycled; remove only its registration.
+			// Global prune would also forget unrelated offline worktrees.
+			_, err = n.current.Run(ctx, nil, "worktree", "remove", "--", path)
 			return err
 		})
 		return nil

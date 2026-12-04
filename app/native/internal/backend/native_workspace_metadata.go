@@ -34,16 +34,15 @@ func (n *NativeOwner) readMetadata(ctx context.Context) (nativeMetadata, error) 
 	return result, errors.Join(errs...)
 }
 
-func (n *NativeOwner) refreshWorkspaceMetadata(data, stash []byte) error {
-	workspace := n.state.Workspace
-	workspace.Worktrees = []KernelWorkspaceWorktree{}
+func nativeWorktrees(data []byte, selected string) []KernelWorkspaceWorktree {
+	worktrees := []KernelWorkspaceWorktree{}
 	var current *KernelWorkspaceWorktree
 	for _, record := range strings.Split(string(data), "\x00") {
 		key, value, _ := strings.Cut(record, " ")
 		switch key {
 		case "worktree":
-			workspace.Worktrees = append(workspace.Worktrees, KernelWorkspaceWorktree{Path: filepath.Clean(value), Name: filepath.Base(value), Main: len(workspace.Worktrees) == 0, Current: filepath.Clean(value) == n.current.Path})
-			current = &workspace.Worktrees[len(workspace.Worktrees)-1]
+			worktrees = append(worktrees, KernelWorkspaceWorktree{Path: filepath.Clean(value), Name: filepath.Base(value), Main: len(worktrees) == 0, Current: filepath.Clean(value) == selected})
+			current = &worktrees[len(worktrees)-1]
 		case "branch":
 			if current != nil {
 				current.Description = strings.TrimPrefix(value, "refs/heads/")
@@ -58,6 +57,12 @@ func (n *NativeOwner) refreshWorkspaceMetadata(data, stash []byte) error {
 			}
 		}
 	}
+	return worktrees
+}
+
+func (n *NativeOwner) refreshWorkspaceMetadata(data, stash []byte) error {
+	workspace := n.state.Workspace
+	workspace.Worktrees = nativeWorktrees(data, n.current.Path)
 	previous := workspace.Stash
 	workspace.Stashes = nil
 	fields := strings.Split(string(stash), "\x00")

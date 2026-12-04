@@ -133,8 +133,13 @@ func (a *app) notebookCodeView(c *ui.Context, d *notebookDocument) {
 		element.Focus()
 		d.focus = false
 	}
-	if element.Shortcut(0, ui.KeyF3) {
+	// F3 belongs to MyGo's FindNext/FindPrevious bindings. Bookmarks use F2
+	// so searching never changes the document's navigation markers.
+	if element.Shortcut(ui.Cmd, ui.KeyF2) {
 		d.toggleBookmark()
+	}
+	if element.Shortcut(0, ui.KeyF2) {
+		d.nextBookmark()
 	}
 	position := d.code.CursorPos()
 	ui.Row(c.Key("editor-status")).FillWidth().Height(24).Gap(12).AlignItems(ui.Center).Children(func() {
@@ -235,6 +240,11 @@ func (a *app) inspectNote(d *notebookDocument, mode, revision string) {
 	ref, ok := a.coreReference()
 	if !ok || ref.Path != d.root {
 		return
+	}
+	// Queries from an immutable version tab inherit that tab's source. An
+	// explicit history selection still overrides it with its own revision.
+	if revision == "" {
+		revision = d.sourceRevision
 	}
 	h := &a.notebook.fileHistory
 	h.generation++

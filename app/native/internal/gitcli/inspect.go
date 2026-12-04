@@ -31,20 +31,22 @@ func (r *Repository) HistoricalPath(ctx context.Context, head, revision, path st
 	if !objectID(head) || !objectID(revision) {
 		return "", errors.New("a full commit object ID is required")
 	}
-	data, err := r.Run(ctx, nil, "log", "--follow", "--format=%x00GITOWL-COMMIT%x00%H%x00", "--name-status", "-z", head, "--", path)
+	if _, err := r.Run(ctx, nil, "merge-base", "--is-ancestor", revision, head); err != nil {
+		var command *CommandError
+		if errors.As(err, &command) && command.ExitCode == 1 {
+			return path, nil
+		}
+		return "", err
+	}
+	// The selected commit need not touch the file and therefore may not occur
+	// in a --follow log. Traverse only renames after the requested revision.
+	data, err := r.Run(ctx, nil, "log", "--follow", "--format=", "--name-status", "-z", revision+".."+head, "--", path)
 	if err != nil {
 		return "", err
 	}
 	parts := strings.Split(string(data), "\x00")
 	current := path
 	for i := 0; i < len(parts); i++ {
-		if parts[i] == "GITOWL-COMMIT" && i+1 < len(parts) {
-			i++
-			if parts[i] == revision {
-				return current, nil
-			}
-			continue
-		}
 		status := strings.TrimSpace(parts[i])
 		if strings.HasPrefix(status, "R") && i+2 < len(parts) {
 			old, new := parts[i+1], parts[i+2]
@@ -54,7 +56,7 @@ func (r *Repository) HistoricalPath(ctx context.Context, head, revision, path st
 			i += 2
 		}
 	}
-	return path, nil
+	return current, nil
 }
 
 // Git's line-porcelain format repeats attribution for every content line.

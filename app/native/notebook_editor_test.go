@@ -206,3 +206,100 @@ func TestConflictResultMustBeReviewedBeforeQuit(t *testing.T) {
 		t.Fatal("cancel lost conflict result")
 	}
 }
+
+func TestNotebookFindNextDoesNotToggleBookmarks(t *testing.T) {
+	a := designEvidenceApp(t, time.Now(), "changes")
+	a.openNote("budget.csv")
+	settleDesignNotebook(a, nil)
+	d := a.notes().current
+	d.code.Buffer.Set("transport,120\ntransport,240\n")
+	tt := designEvidenceTester(a, 1180, 760, "en", false)
+	a.executeWorkbenchAction("find-in-file")
+	tt.Frame()
+	tt.Type("transport")
+	tt.Key(0, ui.KeyEscape)
+	before := d.code.CursorPos()
+	tt.Key(0, ui.KeyF3)
+	tt.Frame()
+	if d.code.CursorPos().Line == before.Line || d.code.SelectedText() != "transport" || len(d.bookmarks) != 0 {
+		t.Fatalf("F3 must find the next match without changing bookmarks: before=%v after=%v bookmarks=%d", before, d.code.CursorPos(), len(d.bookmarks))
+	}
+	tt.Key(ui.Shift, ui.KeyF3)
+	tt.Frame()
+	if d.code.CursorPos().Line != before.Line || len(d.bookmarks) != 0 {
+		t.Fatal("Shift+F3 did not return to the previous match")
+	}
+	tt.Key(ui.Cmd, ui.KeyF2)
+	tt.Frame()
+	if len(d.bookmarks) != 1 {
+		t.Fatal("Ctrl+F2 did not toggle the current bookmark")
+	}
+	d.code.GoTo(editor.Pos{Line: 1})
+	tt.Key(0, ui.KeyF2)
+	tt.Frame()
+	if d.code.CursorPos().Line != before.Line {
+		t.Fatal("F2 did not navigate to the bookmark")
+	}
+}
+
+func TestNotebookVersionHistoryStaysAtItsSourceRevision(t *testing.T) {
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(root, "global"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	run := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command(git, args...)
+		cmd.Dir = root
+		data, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%v: %s %v", args, data, err)
+		}
+		return strings.TrimSpace(string(data))
+	}
+	run("init", "-b", "main")
+	run("config", "user.name", "Fixture")
+	run("config", "user.email", "fixture@example.invalid")
+	for _, content := range []string{"first\n", "second\n"} {
+		if err := os.WriteFile(filepath.Join(root, "file.txt"), []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+		run("add", "file.txt")
+		run("commit", "-m", strings.TrimSpace(content))
+	}
+	first := run("rev-parse", "HEAD^")
+	core, err := backend.NewNativeKernel(t.Context(), git, filepath.Join(t.TempDir(), "profile"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer core.Close()
+	added, err := core.AddRepositories(t.Context(), []string{root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected, err := core.SelectRepository(t.Context(), added.AddedRepositories[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newApp(nil, nil)
+	defer a.close()
+	a.core, a.ready, a.coreSnapshot = core, true, &selected.Snapshot
+	a.repo = &backend.Repository{Path: root}
+	updates := make(chan func(), 4)
+	a.update = func(fn func()) { updates <- fn }
+	d := &notebookDocument{root: root, name: "file.txt", readOnly: true, sourceRevision: first}
+	a.inspectNote(d, "history", "")
+	select {
+	case update := <-updates:
+		update()
+	case <-time.After(10 * time.Second):
+		t.Fatal("file inspection did not finish")
+	}
+	h := &a.notebook.fileHistory
+	if h.err != nil || h.result == nil || h.result.Revision != first || len(h.result.History) != 1 {
+		t.Fatalf("version history followed the current branch instead of its source: %+v error=%v", h.result, h.err)
+	}
+}

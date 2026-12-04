@@ -130,7 +130,10 @@ func (r *Repository) MarkConflictResolved(ctx context.Context, path, identity st
 		return errors.New("working file changed")
 	}
 	for _, line := range strings.Split(string(resolved), "\n") {
-		if strings.HasPrefix(line, "<<<<<<< ") || line == "=======" || strings.HasPrefix(line, ">>>>>>> ") {
+		// Git uses CRLF in Windows worktrees and can emit the common-base
+		// section in diff3/zdiff3 mode; neither may survive a resolved save.
+		line = strings.TrimSuffix(line, "\r")
+		if strings.HasPrefix(line, "<<<<<<< ") || line == "=======" || strings.HasPrefix(line, ">>>>>>> ") || strings.HasPrefix(line, "||||||| ") {
 			return errors.New("resolve all conflict markers before saving")
 		}
 	}

@@ -67,7 +67,11 @@ func (n *NativeOwner) stashDiffArgs(ctx context.Context, s *KernelWorkspaceStash
 
 func (n *NativeOwner) stashFile(ctx context.Context, sha, path string) error {
 	s := n.state.Workspace.Stash
-	if s == nil || s.SHA != sha || !slices.ContainsFunc(s.Files, func(f KernelFile) bool { return f.ID == path }) {
+	if s == nil || s.SHA != sha {
+		return errors.New("stash file selection changed")
+	}
+	i := slices.IndexFunc(s.Files, func(f KernelFile) bool { return f.ID == path })
+	if i < 0 {
 		return errors.New("stash file selection changed")
 	}
 	endpoints, err := n.stashDiffArgs(ctx, s)
@@ -75,7 +79,13 @@ func (n *NativeOwner) stashFile(ctx context.Context, sha, path string) error {
 		return err
 	}
 	args := append([]string{"--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", "-M"}, endpoints...)
-	data, err := n.current.Run(ctx, nil, append(args, "--", path)...)
+	args = append(args, "--", path)
+	// Rename detection needs both sides of the path filter. Restricting Git
+	// to the destination turns the same entry into a misleading full addition.
+	if old := s.Files[i].OldPath; old != nil {
+		args = append(args, *old)
+	}
+	data, err := n.current.Run(ctx, nil, args...)
 	if err != nil {
 		return err
 	}

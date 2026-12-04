@@ -93,3 +93,56 @@ func TestShelfRestoresUntrackedBinaryAndDetectsCorruption(t *testing.T) {
 		t.Fatal("accepted corrupted shelf")
 	}
 }
+
+func TestShelfPatchesIgnorePresentationConfiguration(t *testing.T) {
+	_, r := fixture(t)
+	ctx := context.Background()
+	path := filepath.Join(r.Path, "file.txt")
+	if err := os.WriteFile(path, []byte("base\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Commit(ctx, []string{"file.txt"}, "base", false, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Run(ctx, nil, "config", "color.diff", "always"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("saved\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	entry, err := r.SaveShelf(ctx, "colored Git configuration", []string{"file.txt"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = r.Run(ctx, nil, "restore", "--source=HEAD", "--worktree", "--", "file.txt"); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.ApplyShelf(ctx, entry.ID); err != nil {
+		t.Fatal("saved shelf cannot be restored with color.diff=always:", err)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != "saved\n" {
+		t.Fatalf("restored content = %q, %v", got, err)
+	}
+}
+
+func TestShelfRestoresEmptyUntrackedFile(t *testing.T) {
+	_, r := fixture(t)
+	ctx := context.Background()
+	path := filepath.Join(r.Path, "empty.txt")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	entry, err := r.SaveShelf(ctx, "empty file", []string{"empty.txt"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Rename(path, filepath.Join(t.TempDir(), "saved-empty.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.ApplyShelf(ctx, entry.ID); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(path); err != nil || info.Size() != 0 {
+		t.Fatalf("empty file was not restored: %v", err)
+	}
+}

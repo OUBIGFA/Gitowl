@@ -71,3 +71,38 @@ func TestNativeStashSelectsOlderEntryAndPreviewsEveryLayer(t *testing.T) {
 		t.Fatal("restore removed the selected stash")
 	}
 }
+
+func TestNativeStashRenamePreviewKeepsBothPaths(t *testing.T) {
+	k, ref, _ := historyStatisticsFixture(t, 1)
+	ctx := context.Background()
+	run := func(args ...string) string {
+		t.Helper()
+		data, err := k.native.current.Run(ctx, nil, args...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.TrimSpace(string(data))
+	}
+	run("mv", "file.txt", "renamed.txt")
+	if err := k.native.current.CreateStash(ctx, "rename"); err != nil {
+		t.Fatal(err)
+	}
+	sha := run("rev-parse", "refs/stash")
+	if _, err := k.RefreshRepository(ctx, ref); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := k.WorkspaceAction(ctx, ref, KernelWorkspaceAction{Type: "stash.layer", SHA: sha, Mode: "index"}); err != nil {
+		t.Fatal(err)
+	}
+	result, err := k.WorkspaceAction(ctx, ref, KernelWorkspaceAction{Type: "stash.file", SHA: sha, FileID: "renamed.txt"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Snapshot.Selected.Diff == nil || result.Snapshot.Selected.Diff.Text == nil {
+		t.Fatal("missing stash rename preview")
+	}
+	patch := *result.Snapshot.Selected.Diff.Text
+	if !strings.Contains(patch, "rename from file.txt") || !strings.Contains(patch, "rename to renamed.txt") || strings.Contains(patch, "new file mode") {
+		t.Fatalf("stash rename shown as a new file: %s", patch)
+	}
+}

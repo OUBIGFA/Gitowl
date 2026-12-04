@@ -173,3 +173,65 @@ func TestNativeWorktreeLockAndRemovalProtectDirtyFiles(t *testing.T) {
 		t.Fatal("worktree content lost")
 	}
 }
+
+func TestNativeWorktreeRemovalKeepsOtherMissingRegistrations(t *testing.T) {
+	k, ref, _ := historyStatisticsFixture(t, 1)
+	ctx := context.Background()
+	root := t.TempDir()
+	target, other := filepath.Join(root, "target"), filepath.Join(root, "offline")
+	for _, path := range []string{target, other} {
+		if _, err := k.native.current.Run(ctx, nil, "worktree", "add", "-b", filepath.Base(path), path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// An unavailable drive has the same Git registration state as a temporarily
+	// relocated directory, and removing another worktree must not prune it.
+	if err := os.Rename(other, filepath.Join(root, "offline-retained")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := k.RefreshRepository(ctx, ref); err != nil {
+		t.Fatal(err)
+	}
+	useNativeTestRecycle(t, k)
+	if err := k.native.worktreeOperation(ctx, "native.removeWorktree", target); err != nil {
+		t.Fatal(err)
+	}
+	id := *k.native.state.CurrentPopup.ID
+	if _, err := k.ReplyPopup(ctx, KernelPopupReply{PopupID: id, Action: "save"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := k.native.current.Run(ctx, nil, "worktree", "list", "--porcelain", "-z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), filepath.ToSlash(other)+"\x00") {
+		t.Fatal("removing one worktree pruned another unavailable worktree's registration")
+	}
+	if strings.Contains(string(data), filepath.ToSlash(target)+"\x00") {
+		t.Fatal("removed worktree is still registered")
+	}
+}
+
+func TestNativeWorktreeRemovalRechecksLockAtConfirmation(t *testing.T) {
+	k, ref, _ := historyStatisticsFixture(t, 1)
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "linked")
+	if _, err := k.native.current.Run(ctx, nil, "worktree", "add", "-b", "linked", path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := k.RefreshRepository(ctx, ref); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.native.worktreeOperation(ctx, "native.removeWorktree", path); err != nil {
+		t.Fatal(err)
+	}
+	id := *k.native.state.CurrentPopup.ID
+	if _, err := k.native.current.Run(ctx, nil, "worktree", "lock", "--", path); err != nil {
+		t.Fatal(err)
+	}
+	recycled := false
+	k.native.recycle = func(string) error { recycled = true; return fmt.Errorf("must not recycle a locked worktree") }
+	if _, err := k.ReplyPopup(ctx, KernelPopupReply{PopupID: id, Action: "save"}); err == nil || recycled {
+		t.Fatal("a worktree locked after opening confirmation reached the recycle operation")
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -41,6 +42,13 @@ func TestConflictReadsThreeStagesAndRejectsExternalEdits(t *testing.T) {
 	}
 	if string(file.Base.Content) != "base\n" || string(file.Ours.Content) != "current\n" || string(file.Theirs.Content) != "incoming\n" {
 		t.Fatalf("wrong stages: %+v", file)
+	}
+	// Windows line endings and diff3's base marker must not be staged as a
+	// finished resolution after the opening/closing markers were removed.
+	for _, result := range []string{"ours\r\n=======\r\ntheirs\r\n", "ours\n||||||| base\nbase\n"} {
+		if err := r.MarkConflictResolved(ctx, file.Path, file.Identity, file.Working, []byte(result)); err == nil || !strings.Contains(err.Error(), "conflict markers") {
+			t.Fatalf("unresolved marker was accepted: %q error=%v", result, err)
+		}
 	}
 	write("external\n")
 	if err := r.MarkConflictResolved(ctx, file.Path, file.Identity, file.Working, []byte("resolved\n")); err == nil {

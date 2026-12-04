@@ -57,13 +57,15 @@ func (r *Repository) SaveShelf(ctx context.Context, name string, paths []string)
 		if file.Conflict || strings.HasPrefix(file.Submodule, "S") {
 			return entry, errors.New("resolve conflicts and submodule changes before shelving")
 		}
-		args := []string{"diff", "--binary", "--full-index", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "-M", base, "--", file.Path}
+		// Stored patches are machine input; user-facing color configuration must
+		// not inject escape codes that make a successfully saved shelf unusable.
+		args := []string{"diff", "--no-color", "--binary", "--full-index", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "-M", base, "--", file.Path}
 		if file.OldPath != "" {
 			args = append(args, file.OldPath)
 		}
 		var patch []byte
 		if file.Index == "?" {
-			patch, err = r.Run(ctx, nil, "diff", "--no-index", "--binary", "--full-index", "--src-prefix=a/", "--dst-prefix=b/", "--", "/dev/null", file.Path)
+			patch, err = r.Run(ctx, nil, "diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv", "--binary", "--full-index", "--src-prefix=a/", "--dst-prefix=b/", "--", "/dev/null", file.Path)
 			var command *CommandError
 			if errors.As(err, &command) && command.ExitCode == 1 {
 				err = nil

@@ -59,3 +59,37 @@ func TestFileHistoryAndBlameKeepExactRevisionAndLiteralPath(t *testing.T) {
 		t.Fatalf("rename history path=%q error=%v", old, err)
 	}
 }
+
+func TestHistoricalPathAtCommitThatDidNotChangeTheFile(t *testing.T) {
+	_, r := fixture(t)
+	ctx := context.Background()
+	for name, content := range map[string]string{"old.txt": "kept\n", "unrelated.txt": "first\n"} {
+		if err := os.WriteFile(filepath.Join(r.Path, name), []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := r.Commit(ctx, []string{"old.txt", "unrelated.txt"}, "first", false, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(r.Path, "unrelated.txt"), []byte("second\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	revision, err := r.Commit(ctx, []string{"unrelated.txt"}, "unrelated edit", false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = r.Run(ctx, nil, "mv", "old.txt", "new.txt"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = r.Run(ctx, nil, "commit", "-m", "rename"); err != nil {
+		t.Fatal(err)
+	}
+	head, err := r.Run(ctx, nil, "rev-parse", "HEAD")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path, err := r.HistoricalPath(ctx, strings.TrimSpace(string(head)), revision, "new.txt")
+	if err != nil || path != "old.txt" {
+		t.Fatalf("historical path at an unrelated commit = %q, %v", path, err)
+	}
+}
