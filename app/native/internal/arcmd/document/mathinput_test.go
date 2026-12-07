@@ -38,9 +38,15 @@ func TestMathFencesDoNotConvertLiteralOrSelectedText(t *testing.T) {
 	for _, kind := range []string{"code", "raw", "cell", "heading"} {
 		e := textEngine("$$")
 		e.Doc.Blocks[0].Kind = kind
+		if kind == "cell" {
+			// Exercise a real cell inside its required table/row containers.
+			table := Table(1, 1)
+			table.Children[0].Children[0].Runs = e.Doc.Blocks[0].Runs
+			e.Doc.Blocks = []*Block{table}
+		}
 		e.SetSelection(2, 2)
 		e.Enter(false)
-		if e.Doc.Blocks[0].Kind != kind {
+		if e.LeafAt(0).Block.Kind != kind {
 			t.Fatalf("converted %s to math", kind)
 		}
 	}

@@ -70,13 +70,13 @@ func TestBoldsymbolStyleScope(t *testing.T) {
 }
 
 func TestBoldsymbolMeasuresBeforePlacement(t *testing.T) {
-	measure := func(s string, size float32, italic, bold bool) (float32, float32, float32) {
-		w, a, d := fixed(s, size, italic, bold)
+	measure := Measure{Text: func(face Face, s string, size float32, italic, bold bool) (float32, float32, float32) {
+		w, a, d := fixed.Text(face, s, size, italic, bold)
 		if bold {
 			w *= 2
 		}
 		return w, a, d
-	}
+	}}
 	b, err := Layout(`\boldsymbol{x}y`, 20, measure)
 	if err != nil {
 		t.Fatal(err)
@@ -144,7 +144,7 @@ func TestBoldsymbolOperatorLimits(t *testing.T) {
 			if operator.Text == "" || lower.Text == "" || !operator.Bold || lower.Bold || lower.Y <= operator.Y {
 				t.Fatalf("operator or outer script lost its style/position: %+v, %+v", operator, lower)
 			}
-			width, _, _ := fixed(operator.Text, operator.Size, operator.Italic, operator.Bold)
+			width, _, _ := fixed.Text(operator.Face, operator.Text, operator.Size, operator.Italic, operator.Bold)
 			if centered := lower.X < operator.X+width; centered != tc.centered {
 				t.Fatalf("centered = %v, want %v: operator %+v, lower %+v", centered, tc.centered, operator, lower)
 			}
@@ -189,7 +189,7 @@ func TestBoldsymbolDoesNotReuseScriptedOperator(t *testing.T) {
 				outer = op
 			}
 		}
-		width, _, _ := fixed(operator.Text, operator.Size, false, true)
+		width, _, _ := fixed.Text(operator.Face, operator.Text, operator.Size, false, true)
 		if operator.Text == "" || inner.Text == "" || outer.Text == "" || !inner.Bold || outer.Bold || inner.X >= operator.X+width || outer.X < operator.X+width {
 			t.Fatalf("%s reused the inner operator for an outer script: %+v", source, b)
 		}

@@ -688,6 +688,11 @@
       "source": "internal/editor/testdata/normal-distribution.md",
       "path": "app/native/internal/arcmd/editor/testdata/normal-distribution.md",
       "upstreamSha256": "9369228ac49f86243114f62f6474f70a7f7758c4d6419d0ec447f995746f9ce0"
+    },
+    {
+      "source": "internal/wordboundary/dictionary.bin.gz",
+      "path": "app/native/internal/arcmd/wordboundary/dictionary.bin.gz",
+      "upstreamSha256": "a51e153afaa6d54eb7f87835fae0d85e24c48b0825a42dba55ec0d93192f6c1e"
     }
   ]
 }

@@ -208,6 +208,10 @@ func (a *app) navigateWorkspace(tab int) {
 
 func (a *app) reviewFile(index int) {
 	a.notebook.editorHidden = false
+	if a.wb.initialized {
+		a.wb.diffPath = ""
+		a.openWorkbenchPage(wbPageEditor)
+	}
 	a.reviewingFile = true
 	current := a.changeIndex
 	if a.tab == historyTab {

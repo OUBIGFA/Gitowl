@@ -8630,6 +8630,1106 @@ func (msgs Messages) DialogLabel85350d42255de536() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_85350d42255de536", nil)
 }
 
+// DialogLabel4b83d6961bfbbb7b says "Graph"
+// in the language the app shows.
+func DialogLabel4b83d6961bfbbb7b() string { return In(i18n.Locale()).DialogLabel4b83d6961bfbbb7b() }
+
+// DialogLabel4b83d6961bfbbb7b says "Graph"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4b83d6961bfbbb7b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4b83d6961bfbbb7b", nil)
+}
+
+// DialogLabel751c5d83af07efe8 says "Editor and Diff"
+// in the language the app shows.
+func DialogLabel751c5d83af07efe8() string { return In(i18n.Locale()).DialogLabel751c5d83af07efe8() }
+
+// DialogLabel751c5d83af07efe8 says "Editor and Diff"
+// in the language of msgs.
+func (msgs Messages) DialogLabel751c5d83af07efe8() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_751c5d83af07efe8", nil)
+}
+
+// DialogLabel89396c4a0c8bde8e says "Mission Control"
+// in the language the app shows.
+func DialogLabel89396c4a0c8bde8e() string { return In(i18n.Locale()).DialogLabel89396c4a0c8bde8e() }
+
+// DialogLabel89396c4a0c8bde8e says "Mission Control"
+// in the language of msgs.
+func (msgs Messages) DialogLabel89396c4a0c8bde8e() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_89396c4a0c8bde8e", nil)
+}
+
+// DialogLabel4b97bf8359c03eb5 says "Conflict Radar"
+// in the language the app shows.
+func DialogLabel4b97bf8359c03eb5() string { return In(i18n.Locale()).DialogLabel4b97bf8359c03eb5() }
+
+// DialogLabel4b97bf8359c03eb5 says "Conflict Radar"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4b97bf8359c03eb5() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4b97bf8359c03eb5", nil)
+}
+
+// DialogLabelCe75ff3926c38b9b says "Branch Cleanup"
+// in the language the app shows.
+func DialogLabelCe75ff3926c38b9b() string { return In(i18n.Locale()).DialogLabelCe75ff3926c38b9b() }
+
+// DialogLabelCe75ff3926c38b9b says "Branch Cleanup"
+// in the language of msgs.
+func (msgs Messages) DialogLabelCe75ff3926c38b9b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_ce75ff3926c38b9b", nil)
+}
+
+// DialogLabelB80fa59ee1e5ab5e says "Compare Refs"
+// in the language the app shows.
+func DialogLabelB80fa59ee1e5ab5e() string { return In(i18n.Locale()).DialogLabelB80fa59ee1e5ab5e() }
+
+// DialogLabelB80fa59ee1e5ab5e says "Compare Refs"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB80fa59ee1e5ab5e() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b80fa59ee1e5ab5e", nil)
+}
+
+// DialogLabel73637688275d49c8 says "Time Machine"
+// in the language the app shows.
+func DialogLabel73637688275d49c8() string { return In(i18n.Locale()).DialogLabel73637688275d49c8() }
+
+// DialogLabel73637688275d49c8 says "Time Machine"
+// in the language of msgs.
+func (msgs Messages) DialogLabel73637688275d49c8() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_73637688275d49c8", nil)
+}
+
+// DialogLabel1e95a559473dd28a says "Absorb"
+// in the language the app shows.
+func DialogLabel1e95a559473dd28a() string { return In(i18n.Locale()).DialogLabel1e95a559473dd28a() }
+
+// DialogLabel1e95a559473dd28a says "Absorb"
+// in the language of msgs.
+func (msgs Messages) DialogLabel1e95a559473dd28a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_1e95a559473dd28a", nil)
+}
+
+// DialogLabelDf61e1b69dda3ba2 says "Code Search"
+// in the language the app shows.
+func DialogLabelDf61e1b69dda3ba2() string { return In(i18n.Locale()).DialogLabelDf61e1b69dda3ba2() }
+
+// DialogLabelDf61e1b69dda3ba2 says "Code Search"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDf61e1b69dda3ba2() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_df61e1b69dda3ba2", nil)
+}
+
+// DialogLabel28ff2c73e7be937a says "Insights"
+// in the language the app shows.
+func DialogLabel28ff2c73e7be937a() string { return In(i18n.Locale()).DialogLabel28ff2c73e7be937a() }
+
+// DialogLabel28ff2c73e7be937a says "Insights"
+// in the language of msgs.
+func (msgs Messages) DialogLabel28ff2c73e7be937a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_28ff2c73e7be937a", nil)
+}
+
+// DialogLabel91a67cb88e6291af says "Maintenance"
+// in the language the app shows.
+func DialogLabel91a67cb88e6291af() string { return In(i18n.Locale()).DialogLabel91a67cb88e6291af() }
+
+// DialogLabel91a67cb88e6291af says "Maintenance"
+// in the language of msgs.
+func (msgs Messages) DialogLabel91a67cb88e6291af() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_91a67cb88e6291af", nil)
+}
+
+// DialogLabel910c6afb92e11acc says "Git"
+// in the language the app shows.
+func DialogLabel910c6afb92e11acc() string { return In(i18n.Locale()).DialogLabel910c6afb92e11acc() }
+
+// DialogLabel910c6afb92e11acc says "Git"
+// in the language of msgs.
+func (msgs Messages) DialogLabel910c6afb92e11acc() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_910c6afb92e11acc", nil)
+}
+
+// DialogLabel0493fd898311f59c says "Files"
+// in the language the app shows.
+func DialogLabel0493fd898311f59c() string { return In(i18n.Locale()).DialogLabel0493fd898311f59c() }
+
+// DialogLabel0493fd898311f59c says "Files"
+// in the language of msgs.
+func (msgs Messages) DialogLabel0493fd898311f59c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_0493fd898311f59c", nil)
+}
+
+// DialogLabel51c7176dc21f3371 says "Filter every section"
+// in the language the app shows.
+func DialogLabel51c7176dc21f3371() string { return In(i18n.Locale()).DialogLabel51c7176dc21f3371() }
+
+// DialogLabel51c7176dc21f3371 says "Filter every section"
+// in the language of msgs.
+func (msgs Messages) DialogLabel51c7176dc21f3371() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_51c7176dc21f3371", nil)
+}
+
+// DialogLabel5a5c41fd3758001f says "Local Branches"
+// in the language the app shows.
+func DialogLabel5a5c41fd3758001f() string { return In(i18n.Locale()).DialogLabel5a5c41fd3758001f() }
+
+// DialogLabel5a5c41fd3758001f says "Local Branches"
+// in the language of msgs.
+func (msgs Messages) DialogLabel5a5c41fd3758001f() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_5a5c41fd3758001f", nil)
+}
+
+// DialogLabel1d0badf418ddf20d says "Remotes"
+// in the language the app shows.
+func DialogLabel1d0badf418ddf20d() string { return In(i18n.Locale()).DialogLabel1d0badf418ddf20d() }
+
+// DialogLabel1d0badf418ddf20d says "Remotes"
+// in the language of msgs.
+func (msgs Messages) DialogLabel1d0badf418ddf20d() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_1d0badf418ddf20d", nil)
+}
+
+// DialogLabelF0a494a31329f8b0 says "Tags"
+// in the language the app shows.
+func DialogLabelF0a494a31329f8b0() string { return In(i18n.Locale()).DialogLabelF0a494a31329f8b0() }
+
+// DialogLabelF0a494a31329f8b0 says "Tags"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF0a494a31329f8b0() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f0a494a31329f8b0", nil)
+}
+
+// DialogLabel1efb787c3377a2eb says "Stashes"
+// in the language the app shows.
+func DialogLabel1efb787c3377a2eb() string { return In(i18n.Locale()).DialogLabel1efb787c3377a2eb() }
+
+// DialogLabel1efb787c3377a2eb says "Stashes"
+// in the language of msgs.
+func (msgs Messages) DialogLabel1efb787c3377a2eb() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_1efb787c3377a2eb", nil)
+}
+
+// DialogLabel2debe97fc7f38119 says "Worktrees"
+// in the language the app shows.
+func DialogLabel2debe97fc7f38119() string { return In(i18n.Locale()).DialogLabel2debe97fc7f38119() }
+
+// DialogLabel2debe97fc7f38119 says "Worktrees"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2debe97fc7f38119() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2debe97fc7f38119", nil)
+}
+
+// DialogLabel2af592ffa9848ffc says "Submodules"
+// in the language the app shows.
+func DialogLabel2af592ffa9848ffc() string { return In(i18n.Locale()).DialogLabel2af592ffa9848ffc() }
+
+// DialogLabel2af592ffa9848ffc says "Submodules"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2af592ffa9848ffc() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2af592ffa9848ffc", nil)
+}
+
+// DialogLabelA3ec0c8c243947b2 says "Undo"
+// in the language the app shows.
+func DialogLabelA3ec0c8c243947b2() string { return In(i18n.Locale()).DialogLabelA3ec0c8c243947b2() }
+
+// DialogLabelA3ec0c8c243947b2 says "Undo"
+// in the language of msgs.
+func (msgs Messages) DialogLabelA3ec0c8c243947b2() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_a3ec0c8c243947b2", nil)
+}
+
+// DialogLabel4d8b7019f9a469b7 says "Redo"
+// in the language the app shows.
+func DialogLabel4d8b7019f9a469b7() string { return In(i18n.Locale()).DialogLabel4d8b7019f9a469b7() }
+
+// DialogLabel4d8b7019f9a469b7 says "Redo"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4d8b7019f9a469b7() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4d8b7019f9a469b7", nil)
+}
+
+// DialogLabelAfa11e3fadde59f6 says "Branch"
+// in the language the app shows.
+func DialogLabelAfa11e3fadde59f6() string { return In(i18n.Locale()).DialogLabelAfa11e3fadde59f6() }
+
+// DialogLabelAfa11e3fadde59f6 says "Branch"
+// in the language of msgs.
+func (msgs Messages) DialogLabelAfa11e3fadde59f6() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_afa11e3fadde59f6", nil)
+}
+
+// DialogLabel4ab8e689101bcbac says "Stash"
+// in the language the app shows.
+func DialogLabel4ab8e689101bcbac() string { return In(i18n.Locale()).DialogLabel4ab8e689101bcbac() }
+
+// DialogLabel4ab8e689101bcbac says "Stash"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4ab8e689101bcbac() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4ab8e689101bcbac", nil)
+}
+
+// DialogLabel1bb7f2d97a909c5c says "Pop"
+// in the language the app shows.
+func DialogLabel1bb7f2d97a909c5c() string { return In(i18n.Locale()).DialogLabel1bb7f2d97a909c5c() }
+
+// DialogLabel1bb7f2d97a909c5c says "Pop"
+// in the language of msgs.
+func (msgs Messages) DialogLabel1bb7f2d97a909c5c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_1bb7f2d97a909c5c", nil)
+}
+
+// DialogLabelB66b51f66c9daec7 says "Tools"
+// in the language the app shows.
+func DialogLabelB66b51f66c9daec7() string { return In(i18n.Locale()).DialogLabelB66b51f66c9daec7() }
+
+// DialogLabelB66b51f66c9daec7 says "Tools"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB66b51f66c9daec7() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b66b51f66c9daec7", nil)
+}
+
+// DialogLabel7d69bb0febd55fe8 says "Inspector"
+// in the language the app shows.
+func DialogLabel7d69bb0febd55fe8() string { return In(i18n.Locale()).DialogLabel7d69bb0febd55fe8() }
+
+// DialogLabel7d69bb0febd55fe8 says "Inspector"
+// in the language of msgs.
+func (msgs Messages) DialogLabel7d69bb0febd55fe8() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_7d69bb0febd55fe8", nil)
+}
+
+// DialogLabelEe4f2f7795cbb172 says "Search commits, authors, SHAs"
+// in the language the app shows.
+func DialogLabelEe4f2f7795cbb172() string { return In(i18n.Locale()).DialogLabelEe4f2f7795cbb172() }
+
+// DialogLabelEe4f2f7795cbb172 says "Search commits, authors, SHAs"
+// in the language of msgs.
+func (msgs Messages) DialogLabelEe4f2f7795cbb172() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_ee4f2f7795cbb172", nil)
+}
+
+// DialogLabelC1850d6d417f6f5b says "All commits"
+// in the language the app shows.
+func DialogLabelC1850d6d417f6f5b() string { return In(i18n.Locale()).DialogLabelC1850d6d417f6f5b() }
+
+// DialogLabelC1850d6d417f6f5b says "All commits"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC1850d6d417f6f5b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c1850d6d417f6f5b", nil)
+}
+
+// DialogLabel6de089fed52c5ff7 says "Linear"
+// in the language the app shows.
+func DialogLabel6de089fed52c5ff7() string { return In(i18n.Locale()).DialogLabel6de089fed52c5ff7() }
+
+// DialogLabel6de089fed52c5ff7 says "Linear"
+// in the language of msgs.
+func (msgs Messages) DialogLabel6de089fed52c5ff7() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_6de089fed52c5ff7", nil)
+}
+
+// DialogLabel212a64efab964ea8 says "Hide merged"
+// in the language the app shows.
+func DialogLabel212a64efab964ea8() string { return In(i18n.Locale()).DialogLabel212a64efab964ea8() }
+
+// DialogLabel212a64efab964ea8 says "Hide merged"
+// in the language of msgs.
+func (msgs Messages) DialogLabel212a64efab964ea8() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_212a64efab964ea8", nil)
+}
+
+// DialogLabel1a640a8f3e500ab6 says "Current and default"
+// in the language the app shows.
+func DialogLabel1a640a8f3e500ab6() string { return In(i18n.Locale()).DialogLabel1a640a8f3e500ab6() }
+
+// DialogLabel1a640a8f3e500ab6 says "Current and default"
+// in the language of msgs.
+func (msgs Messages) DialogLabel1a640a8f3e500ab6() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_1a640a8f3e500ab6", nil)
+}
+
+// DialogLabel8c910cce1487ad00 says "Branch / Tag"
+// in the language the app shows.
+func DialogLabel8c910cce1487ad00() string { return In(i18n.Locale()).DialogLabel8c910cce1487ad00() }
+
+// DialogLabel8c910cce1487ad00 says "Branch / Tag"
+// in the language of msgs.
+func (msgs Messages) DialogLabel8c910cce1487ad00() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_8c910cce1487ad00", nil)
+}
+
+// DialogLabelB5c9c12047ae8301 says "Graph"
+// in the language the app shows.
+func DialogLabelB5c9c12047ae8301() string { return In(i18n.Locale()).DialogLabelB5c9c12047ae8301() }
+
+// DialogLabelB5c9c12047ae8301 says "Graph"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB5c9c12047ae8301() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b5c9c12047ae8301", nil)
+}
+
+// DialogLabel7db365470524a613 says "Commit Message"
+// in the language the app shows.
+func DialogLabel7db365470524a613() string { return In(i18n.Locale()).DialogLabel7db365470524a613() }
+
+// DialogLabel7db365470524a613 says "Commit Message"
+// in the language of msgs.
+func (msgs Messages) DialogLabel7db365470524a613() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_7db365470524a613", nil)
+}
+
+// DialogLabel8d0f0729f1356fbf says "Author"
+// in the language the app shows.
+func DialogLabel8d0f0729f1356fbf() string { return In(i18n.Locale()).DialogLabel8d0f0729f1356fbf() }
+
+// DialogLabel8d0f0729f1356fbf says "Author"
+// in the language of msgs.
+func (msgs Messages) DialogLabel8d0f0729f1356fbf() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_8d0f0729f1356fbf", nil)
+}
+
+// DialogLabel9baf2330811d5fea says "Date"
+// in the language the app shows.
+func DialogLabel9baf2330811d5fea() string { return In(i18n.Locale()).DialogLabel9baf2330811d5fea() }
+
+// DialogLabel9baf2330811d5fea says "Date"
+// in the language of msgs.
+func (msgs Messages) DialogLabel9baf2330811d5fea() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_9baf2330811d5fea", nil)
+}
+
+// DialogLabelDafd234bbfd1e5ba says "SHA"
+// in the language the app shows.
+func DialogLabelDafd234bbfd1e5ba() string { return In(i18n.Locale()).DialogLabelDafd234bbfd1e5ba() }
+
+// DialogLabelDafd234bbfd1e5ba says "SHA"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDafd234bbfd1e5ba() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_dafd234bbfd1e5ba", nil)
+}
+
+// DialogLabel772554c5073677dd says "Working Tree"
+// in the language the app shows.
+func DialogLabel772554c5073677dd() string { return In(i18n.Locale()).DialogLabel772554c5073677dd() }
+
+// DialogLabel772554c5073677dd says "Working Tree"
+// in the language of msgs.
+func (msgs Messages) DialogLabel772554c5073677dd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_772554c5073677dd", nil)
+}
+
+// DialogLabel9b37d36992746d31 says "Staged Changes"
+// in the language the app shows.
+func DialogLabel9b37d36992746d31() string { return In(i18n.Locale()).DialogLabel9b37d36992746d31() }
+
+// DialogLabel9b37d36992746d31 says "Staged Changes"
+// in the language of msgs.
+func (msgs Messages) DialogLabel9b37d36992746d31() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_9b37d36992746d31", nil)
+}
+
+// DialogLabel66cb8c4926bb05ff says "Unstaged Changes"
+// in the language the app shows.
+func DialogLabel66cb8c4926bb05ff() string { return In(i18n.Locale()).DialogLabel66cb8c4926bb05ff() }
+
+// DialogLabel66cb8c4926bb05ff says "Unstaged Changes"
+// in the language of msgs.
+func (msgs Messages) DialogLabel66cb8c4926bb05ff() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_66cb8c4926bb05ff", nil)
+}
+
+// DialogLabel024505cb5d6aca26 says "Conflicted Files"
+// in the language the app shows.
+func DialogLabel024505cb5d6aca26() string { return In(i18n.Locale()).DialogLabel024505cb5d6aca26() }
+
+// DialogLabel024505cb5d6aca26 says "Conflicted Files"
+// in the language of msgs.
+func (msgs Messages) DialogLabel024505cb5d6aca26() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_024505cb5d6aca26", nil)
+}
+
+// DialogLabelE58639ec022cf6f3 says "Stage All"
+// in the language the app shows.
+func DialogLabelE58639ec022cf6f3() string { return In(i18n.Locale()).DialogLabelE58639ec022cf6f3() }
+
+// DialogLabelE58639ec022cf6f3 says "Stage All"
+// in the language of msgs.
+func (msgs Messages) DialogLabelE58639ec022cf6f3() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_e58639ec022cf6f3", nil)
+}
+
+// DialogLabel23421aeafbcf852b says "Unstage All"
+// in the language the app shows.
+func DialogLabel23421aeafbcf852b() string { return In(i18n.Locale()).DialogLabel23421aeafbcf852b() }
+
+// DialogLabel23421aeafbcf852b says "Unstage All"
+// in the language of msgs.
+func (msgs Messages) DialogLabel23421aeafbcf852b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_23421aeafbcf852b", nil)
+}
+
+// DialogLabel9fa7de6d87a7aeab says "Stage"
+// in the language the app shows.
+func DialogLabel9fa7de6d87a7aeab() string { return In(i18n.Locale()).DialogLabel9fa7de6d87a7aeab() }
+
+// DialogLabel9fa7de6d87a7aeab says "Stage"
+// in the language of msgs.
+func (msgs Messages) DialogLabel9fa7de6d87a7aeab() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_9fa7de6d87a7aeab", nil)
+}
+
+// DialogLabel91be580833673412 says "Unstage"
+// in the language the app shows.
+func DialogLabel91be580833673412() string { return In(i18n.Locale()).DialogLabel91be580833673412() }
+
+// DialogLabel91be580833673412 says "Unstage"
+// in the language of msgs.
+func (msgs Messages) DialogLabel91be580833673412() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_91be580833673412", nil)
+}
+
+// DialogLabelCd7ee0017f59ecdd says "Commit Staged"
+// in the language the app shows.
+func DialogLabelCd7ee0017f59ecdd() string { return In(i18n.Locale()).DialogLabelCd7ee0017f59ecdd() }
+
+// DialogLabelCd7ee0017f59ecdd says "Commit Staged"
+// in the language of msgs.
+func (msgs Messages) DialogLabelCd7ee0017f59ecdd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_cd7ee0017f59ecdd", nil)
+}
+
+// DialogLabelF61a3a6638e9f504 says "Amend last commit"
+// in the language the app shows.
+func DialogLabelF61a3a6638e9f504() string { return In(i18n.Locale()).DialogLabelF61a3a6638e9f504() }
+
+// DialogLabelF61a3a6638e9f504 says "Amend last commit"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF61a3a6638e9f504() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f61a3a6638e9f504", nil)
+}
+
+// DialogLabelB641d2ec7eebdb4c says "Scope (optional)"
+// in the language the app shows.
+func DialogLabelB641d2ec7eebdb4c() string { return In(i18n.Locale()).DialogLabelB641d2ec7eebdb4c() }
+
+// DialogLabelB641d2ec7eebdb4c says "Scope (optional)"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB641d2ec7eebdb4c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b641d2ec7eebdb4c", nil)
+}
+
+// DialogLabelBad97a3b8b919822 says "Commit Details"
+// in the language the app shows.
+func DialogLabelBad97a3b8b919822() string { return In(i18n.Locale()).DialogLabelBad97a3b8b919822() }
+
+// DialogLabelBad97a3b8b919822 says "Commit Details"
+// in the language of msgs.
+func (msgs Messages) DialogLabelBad97a3b8b919822() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_bad97a3b8b919822", nil)
+}
+
+// DialogLabelF92e40da732b054c says "Stash Details"
+// in the language the app shows.
+func DialogLabelF92e40da732b054c() string { return In(i18n.Locale()).DialogLabelF92e40da732b054c() }
+
+// DialogLabelF92e40da732b054c says "Stash Details"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF92e40da732b054c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f92e40da732b054c", nil)
+}
+
+// DialogLabelC371bea28a8fd43f says "Parents"
+// in the language the app shows.
+func DialogLabelC371bea28a8fd43f() string { return In(i18n.Locale()).DialogLabelC371bea28a8fd43f() }
+
+// DialogLabelC371bea28a8fd43f says "Parents"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC371bea28a8fd43f() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c371bea28a8fd43f", nil)
+}
+
+// DialogLabel0916b70193ceb3ae says "Changed Files"
+// in the language the app shows.
+func DialogLabel0916b70193ceb3ae() string { return In(i18n.Locale()).DialogLabel0916b70193ceb3ae() }
+
+// DialogLabel0916b70193ceb3ae says "Changed Files"
+// in the language of msgs.
+func (msgs Messages) DialogLabel0916b70193ceb3ae() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_0916b70193ceb3ae", nil)
+}
+
+// DialogLabelC36b7976abbd352a says "Cherry-pick"
+// in the language the app shows.
+func DialogLabelC36b7976abbd352a() string { return In(i18n.Locale()).DialogLabelC36b7976abbd352a() }
+
+// DialogLabelC36b7976abbd352a says "Cherry-pick"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC36b7976abbd352a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c36b7976abbd352a", nil)
+}
+
+// DialogLabel550bcf62732091a7 says "Revert"
+// in the language the app shows.
+func DialogLabel550bcf62732091a7() string { return In(i18n.Locale()).DialogLabel550bcf62732091a7() }
+
+// DialogLabel550bcf62732091a7 says "Revert"
+// in the language of msgs.
+func (msgs Messages) DialogLabel550bcf62732091a7() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_550bcf62732091a7", nil)
+}
+
+// DialogLabel2eea7f1493b50d13 says "Create Tag"
+// in the language the app shows.
+func DialogLabel2eea7f1493b50d13() string { return In(i18n.Locale()).DialogLabel2eea7f1493b50d13() }
+
+// DialogLabel2eea7f1493b50d13 says "Create Tag"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2eea7f1493b50d13() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2eea7f1493b50d13", nil)
+}
+
+// DialogLabel430aa3b6acd54e82 says "Branch Here"
+// in the language the app shows.
+func DialogLabel430aa3b6acd54e82() string { return In(i18n.Locale()).DialogLabel430aa3b6acd54e82() }
+
+// DialogLabel430aa3b6acd54e82 says "Branch Here"
+// in the language of msgs.
+func (msgs Messages) DialogLabel430aa3b6acd54e82() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_430aa3b6acd54e82", nil)
+}
+
+// DialogLabelB31f90a5119e02b5 says "Apply"
+// in the language the app shows.
+func DialogLabelB31f90a5119e02b5() string { return In(i18n.Locale()).DialogLabelB31f90a5119e02b5() }
+
+// DialogLabelB31f90a5119e02b5 says "Apply"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB31f90a5119e02b5() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b31f90a5119e02b5", nil)
+}
+
+// DialogLabelDeee077f2c6f8893 says "Pop"
+// in the language the app shows.
+func DialogLabelDeee077f2c6f8893() string { return In(i18n.Locale()).DialogLabelDeee077f2c6f8893() }
+
+// DialogLabelDeee077f2c6f8893 says "Pop"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDeee077f2c6f8893() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_deee077f2c6f8893", nil)
+}
+
+// DialogLabelBc7bfa4c9519cf19 says "Drop"
+// in the language the app shows.
+func DialogLabelBc7bfa4c9519cf19() string { return In(i18n.Locale()).DialogLabelBc7bfa4c9519cf19() }
+
+// DialogLabelBc7bfa4c9519cf19 says "Drop"
+// in the language of msgs.
+func (msgs Messages) DialogLabelBc7bfa4c9519cf19() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_bc7bfa4c9519cf19", nil)
+}
+
+// DialogLabelB5da021abd2bcaf2 says "Branch from Stash"
+// in the language the app shows.
+func DialogLabelB5da021abd2bcaf2() string { return In(i18n.Locale()).DialogLabelB5da021abd2bcaf2() }
+
+// DialogLabelB5da021abd2bcaf2 says "Branch from Stash"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB5da021abd2bcaf2() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b5da021abd2bcaf2", nil)
+}
+
+// DialogLabel2edaa2061aabf9ed says "Command Palette"
+// in the language the app shows.
+func DialogLabel2edaa2061aabf9ed() string { return In(i18n.Locale()).DialogLabel2edaa2061aabf9ed() }
+
+// DialogLabel2edaa2061aabf9ed says "Command Palette"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2edaa2061aabf9ed() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2edaa2061aabf9ed", nil)
+}
+
+// DialogLabel556e4219bf20048c says "Jump to command, branch, view or repository"
+// in the language the app shows.
+func DialogLabel556e4219bf20048c() string { return In(i18n.Locale()).DialogLabel556e4219bf20048c() }
+
+// DialogLabel556e4219bf20048c says "Jump to command, branch, view or repository"
+// in the language of msgs.
+func (msgs Messages) DialogLabel556e4219bf20048c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_556e4219bf20048c", nil)
+}
+
+// DialogLabel8a556619d1260dad says "Switch Repository"
+// in the language the app shows.
+func DialogLabel8a556619d1260dad() string { return In(i18n.Locale()).DialogLabel8a556619d1260dad() }
+
+// DialogLabel8a556619d1260dad says "Switch Repository"
+// in the language of msgs.
+func (msgs Messages) DialogLabel8a556619d1260dad() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_8a556619d1260dad", nil)
+}
+
+// DialogLabel10d3e8c4f4374d29 says "All"
+// in the language the app shows.
+func DialogLabel10d3e8c4f4374d29() string { return In(i18n.Locale()).DialogLabel10d3e8c4f4374d29() }
+
+// DialogLabel10d3e8c4f4374d29 says "All"
+// in the language of msgs.
+func (msgs Messages) DialogLabel10d3e8c4f4374d29() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_10d3e8c4f4374d29", nil)
+}
+
+// DialogLabel458383b9971376a8 says "Blocked"
+// in the language the app shows.
+func DialogLabel458383b9971376a8() string { return In(i18n.Locale()).DialogLabel458383b9971376a8() }
+
+// DialogLabel458383b9971376a8 says "Blocked"
+// in the language of msgs.
+func (msgs Messages) DialogLabel458383b9971376a8() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_458383b9971376a8", nil)
+}
+
+// DialogLabel5b3d894fd4d71f67 says "To Sync"
+// in the language the app shows.
+func DialogLabel5b3d894fd4d71f67() string { return In(i18n.Locale()).DialogLabel5b3d894fd4d71f67() }
+
+// DialogLabel5b3d894fd4d71f67 says "To Sync"
+// in the language of msgs.
+func (msgs Messages) DialogLabel5b3d894fd4d71f67() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_5b3d894fd4d71f67", nil)
+}
+
+// DialogLabel61637bce4f56e763 says "Dirty"
+// in the language the app shows.
+func DialogLabel61637bce4f56e763() string { return In(i18n.Locale()).DialogLabel61637bce4f56e763() }
+
+// DialogLabel61637bce4f56e763 says "Dirty"
+// in the language of msgs.
+func (msgs Messages) DialogLabel61637bce4f56e763() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_61637bce4f56e763", nil)
+}
+
+// DialogLabel5c0a7d687bae7205 says "Clean"
+// in the language the app shows.
+func DialogLabel5c0a7d687bae7205() string { return In(i18n.Locale()).DialogLabel5c0a7d687bae7205() }
+
+// DialogLabel5c0a7d687bae7205 says "Clean"
+// in the language of msgs.
+func (msgs Messages) DialogLabel5c0a7d687bae7205() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_5c0a7d687bae7205", nil)
+}
+
+// DialogLabelD88ac6c60ea6858a says "Open"
+// in the language the app shows.
+func DialogLabelD88ac6c60ea6858a() string { return In(i18n.Locale()).DialogLabelD88ac6c60ea6858a() }
+
+// DialogLabelD88ac6c60ea6858a says "Open"
+// in the language of msgs.
+func (msgs Messages) DialogLabelD88ac6c60ea6858a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_d88ac6c60ea6858a", nil)
+}
+
+// DialogLabelAfe92845922b1c3c says "Scan Conflicts"
+// in the language the app shows.
+func DialogLabelAfe92845922b1c3c() string { return In(i18n.Locale()).DialogLabelAfe92845922b1c3c() }
+
+// DialogLabelAfe92845922b1c3c says "Scan Conflicts"
+// in the language of msgs.
+func (msgs Messages) DialogLabelAfe92845922b1c3c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_afe92845922b1c3c", nil)
+}
+
+// DialogLabelC3d4e68c3cae50c0 says "Conflict"
+// in the language the app shows.
+func DialogLabelC3d4e68c3cae50c0() string { return In(i18n.Locale()).DialogLabelC3d4e68c3cae50c0() }
+
+// DialogLabelC3d4e68c3cae50c0 says "Conflict"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC3d4e68c3cae50c0() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c3d4e68c3cae50c0", nil)
+}
+
+// DialogLabel93502eb845dbaa01 says "Overlap"
+// in the language the app shows.
+func DialogLabel93502eb845dbaa01() string { return In(i18n.Locale()).DialogLabel93502eb845dbaa01() }
+
+// DialogLabel93502eb845dbaa01 says "Overlap"
+// in the language of msgs.
+func (msgs Messages) DialogLabel93502eb845dbaa01() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_93502eb845dbaa01", nil)
+}
+
+// DialogLabelFfc5a87f8b41ffa6 says "Safe"
+// in the language the app shows.
+func DialogLabelFfc5a87f8b41ffa6() string { return In(i18n.Locale()).DialogLabelFfc5a87f8b41ffa6() }
+
+// DialogLabelFfc5a87f8b41ffa6 says "Safe"
+// in the language of msgs.
+func (msgs Messages) DialogLabelFfc5a87f8b41ffa6() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_ffc5a87f8b41ffa6", nil)
+}
+
+// DialogLabel1301325e2166bb41 says "Scan Branches"
+// in the language the app shows.
+func DialogLabel1301325e2166bb41() string { return In(i18n.Locale()).DialogLabel1301325e2166bb41() }
+
+// DialogLabel1301325e2166bb41 says "Scan Branches"
+// in the language of msgs.
+func (msgs Messages) DialogLabel1301325e2166bb41() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_1301325e2166bb41", nil)
+}
+
+// DialogLabel2809c5b98a06d025 says "Delete Selected"
+// in the language the app shows.
+func DialogLabel2809c5b98a06d025() string { return In(i18n.Locale()).DialogLabel2809c5b98a06d025() }
+
+// DialogLabel2809c5b98a06d025 says "Delete Selected"
+// in the language of msgs.
+func (msgs Messages) DialogLabel2809c5b98a06d025() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_2809c5b98a06d025", nil)
+}
+
+// DialogLabel3c1a7ad82b7bcd9b says "Compare"
+// in the language the app shows.
+func DialogLabel3c1a7ad82b7bcd9b() string { return In(i18n.Locale()).DialogLabel3c1a7ad82b7bcd9b() }
+
+// DialogLabel3c1a7ad82b7bcd9b says "Compare"
+// in the language of msgs.
+func (msgs Messages) DialogLabel3c1a7ad82b7bcd9b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_3c1a7ad82b7bcd9b", nil)
+}
+
+// DialogLabel4816762d32d1f854 says "Reflog"
+// in the language the app shows.
+func DialogLabel4816762d32d1f854() string { return In(i18n.Locale()).DialogLabel4816762d32d1f854() }
+
+// DialogLabel4816762d32d1f854 says "Reflog"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4816762d32d1f854() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4816762d32d1f854", nil)
+}
+
+// DialogLabelF4b36240c1ceda59 says "WIP Snapshots"
+// in the language the app shows.
+func DialogLabelF4b36240c1ceda59() string { return In(i18n.Locale()).DialogLabelF4b36240c1ceda59() }
+
+// DialogLabelF4b36240c1ceda59 says "WIP Snapshots"
+// in the language of msgs.
+func (msgs Messages) DialogLabelF4b36240c1ceda59() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_f4b36240c1ceda59", nil)
+}
+
+// DialogLabel814e34104a3546d4 says "Capture Snapshot"
+// in the language the app shows.
+func DialogLabel814e34104a3546d4() string { return In(i18n.Locale()).DialogLabel814e34104a3546d4() }
+
+// DialogLabel814e34104a3546d4 says "Capture Snapshot"
+// in the language of msgs.
+func (msgs Messages) DialogLabel814e34104a3546d4() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_814e34104a3546d4", nil)
+}
+
+// DialogLabel09251b6baa7fac03 says "Restore"
+// in the language the app shows.
+func DialogLabel09251b6baa7fac03() string { return In(i18n.Locale()).DialogLabel09251b6baa7fac03() }
+
+// DialogLabel09251b6baa7fac03 says "Restore"
+// in the language of msgs.
+func (msgs Messages) DialogLabel09251b6baa7fac03() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_09251b6baa7fac03", nil)
+}
+
+// DialogLabel7ffe353e9a9b74bb says "Remove Stale Lock"
+// in the language the app shows.
+func DialogLabel7ffe353e9a9b74bb() string { return In(i18n.Locale()).DialogLabel7ffe353e9a9b74bb() }
+
+// DialogLabel7ffe353e9a9b74bb says "Remove Stale Lock"
+// in the language of msgs.
+func (msgs Messages) DialogLabel7ffe353e9a9b74bb() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_7ffe353e9a9b74bb", nil)
+}
+
+// DialogLabel3c555b09a19afe05 says "Analyze Staged Hunks"
+// in the language the app shows.
+func DialogLabel3c555b09a19afe05() string { return In(i18n.Locale()).DialogLabel3c555b09a19afe05() }
+
+// DialogLabel3c555b09a19afe05 says "Analyze Staged Hunks"
+// in the language of msgs.
+func (msgs Messages) DialogLabel3c555b09a19afe05() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_3c555b09a19afe05", nil)
+}
+
+// DialogLabelA570542141e36f6c says "Create Fixup Commits"
+// in the language the app shows.
+func DialogLabelA570542141e36f6c() string { return In(i18n.Locale()).DialogLabelA570542141e36f6c() }
+
+// DialogLabelA570542141e36f6c says "Create Fixup Commits"
+// in the language of msgs.
+func (msgs Messages) DialogLabelA570542141e36f6c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_a570542141e36f6c", nil)
+}
+
+// DialogLabel9c68f334d05d4a69 says "Working Tree"
+// in the language the app shows.
+func DialogLabel9c68f334d05d4a69() string { return In(i18n.Locale()).DialogLabel9c68f334d05d4a69() }
+
+// DialogLabel9c68f334d05d4a69 says "Working Tree"
+// in the language of msgs.
+func (msgs Messages) DialogLabel9c68f334d05d4a69() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_9c68f334d05d4a69", nil)
+}
+
+// DialogLabelCfd2eacb44d89b51 says "History Pickaxe"
+// in the language the app shows.
+func DialogLabelCfd2eacb44d89b51() string { return In(i18n.Locale()).DialogLabelCfd2eacb44d89b51() }
+
+// DialogLabelCfd2eacb44d89b51 says "History Pickaxe"
+// in the language of msgs.
+func (msgs Messages) DialogLabelCfd2eacb44d89b51() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_cfd2eacb44d89b51", nil)
+}
+
+// DialogLabel9dabc6efd5811e3d says "Enter keyword to search"
+// in the language the app shows.
+func DialogLabel9dabc6efd5811e3d() string { return In(i18n.Locale()).DialogLabel9dabc6efd5811e3d() }
+
+// DialogLabel9dabc6efd5811e3d says "Enter keyword to search"
+// in the language of msgs.
+func (msgs Messages) DialogLabel9dabc6efd5811e3d() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_9dabc6efd5811e3d", nil)
+}
+
+// DialogLabel477e2767560224ed says "Recent Commits"
+// in the language the app shows.
+func DialogLabel477e2767560224ed() string { return In(i18n.Locale()).DialogLabel477e2767560224ed() }
+
+// DialogLabel477e2767560224ed says "Recent Commits"
+// in the language of msgs.
+func (msgs Messages) DialogLabel477e2767560224ed() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_477e2767560224ed", nil)
+}
+
+// DialogLabelDafe2682dfd32a6c says "Top Contributors"
+// in the language the app shows.
+func DialogLabelDafe2682dfd32a6c() string { return In(i18n.Locale()).DialogLabelDafe2682dfd32a6c() }
+
+// DialogLabelDafe2682dfd32a6c says "Top Contributors"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDafe2682dfd32a6c() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_dafe2682dfd32a6c", nil)
+}
+
+// DialogLabelCa6e478d06cb4d25 says "File Hotspots"
+// in the language the app shows.
+func DialogLabelCa6e478d06cb4d25() string { return In(i18n.Locale()).DialogLabelCa6e478d06cb4d25() }
+
+// DialogLabelCa6e478d06cb4d25 says "File Hotspots"
+// in the language of msgs.
+func (msgs Messages) DialogLabelCa6e478d06cb4d25() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_ca6e478d06cb4d25", nil)
+}
+
+// DialogLabelE9069c3f71d2c011 says "Subject exceeds 72 characters"
+// in the language the app shows.
+func DialogLabelE9069c3f71d2c011() string { return In(i18n.Locale()).DialogLabelE9069c3f71d2c011() }
+
+// DialogLabelE9069c3f71d2c011 says "Subject exceeds 72 characters"
+// in the language of msgs.
+func (msgs Messages) DialogLabelE9069c3f71d2c011() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_e9069c3f71d2c011", nil)
+}
+
+// DialogLabel22b02e4aa1869095 says "Subject exceeds ideal 50 characters"
+// in the language the app shows.
+func DialogLabel22b02e4aa1869095() string { return In(i18n.Locale()).DialogLabel22b02e4aa1869095() }
+
+// DialogLabel22b02e4aa1869095 says "Subject exceeds ideal 50 characters"
+// in the language of msgs.
+func (msgs Messages) DialogLabel22b02e4aa1869095() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_22b02e4aa1869095", nil)
+}
+
+// DialogLabel5ee967b2c0ad447b says "Avoid ending commit subject with a period"
+// in the language the app shows.
+func DialogLabel5ee967b2c0ad447b() string { return In(i18n.Locale()).DialogLabel5ee967b2c0ad447b() }
+
+// DialogLabel5ee967b2c0ad447b says "Avoid ending commit subject with a period"
+// in the language of msgs.
+func (msgs Messages) DialogLabel5ee967b2c0ad447b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_5ee967b2c0ad447b", nil)
+}
+
+// DialogLabelDb16614eea6eeec3 says "Wrap description lines within 72 characters"
+// in the language the app shows.
+func DialogLabelDb16614eea6eeec3() string { return In(i18n.Locale()).DialogLabelDb16614eea6eeec3() }
+
+// DialogLabelDb16614eea6eeec3 says "Wrap description lines within 72 characters"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDb16614eea6eeec3() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_db16614eea6eeec3", nil)
+}
+
+// DialogLabel4554385cd4c2e051 says "No commits in this repository yet"
+// in the language the app shows.
+func DialogLabel4554385cd4c2e051() string { return In(i18n.Locale()).DialogLabel4554385cd4c2e051() }
+
+// DialogLabel4554385cd4c2e051 says "No commits in this repository yet"
+// in the language of msgs.
+func (msgs Messages) DialogLabel4554385cd4c2e051() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_4554385cd4c2e051", nil)
+}
+
+// DialogLabelFda12028320c0b2a says "No matching items found"
+// in the language the app shows.
+func DialogLabelFda12028320c0b2a() string { return In(i18n.Locale()).DialogLabelFda12028320c0b2a() }
+
+// DialogLabelFda12028320c0b2a says "No matching items found"
+// in the language of msgs.
+func (msgs Messages) DialogLabelFda12028320c0b2a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_fda12028320c0b2a", nil)
+}
+
+// DialogLabelC914c02ef6e1321b says "Run GC"
+// in the language the app shows.
+func DialogLabelC914c02ef6e1321b() string { return In(i18n.Locale()).DialogLabelC914c02ef6e1321b() }
+
+// DialogLabelC914c02ef6e1321b says "Run GC"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC914c02ef6e1321b() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c914c02ef6e1321b", nil)
+}
+
+// DialogLabelB2e85660daa7f886 says "Prune Objects"
+// in the language the app shows.
+func DialogLabelB2e85660daa7f886() string { return In(i18n.Locale()).DialogLabelB2e85660daa7f886() }
+
+// DialogLabelB2e85660daa7f886 says "Prune Objects"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB2e85660daa7f886() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b2e85660daa7f886", nil)
+}
+
+// DialogLabelB83b4ca8f2b5a20e says "Verify Integrity"
+// in the language the app shows.
+func DialogLabelB83b4ca8f2b5a20e() string { return In(i18n.Locale()).DialogLabelB83b4ca8f2b5a20e() }
+
+// DialogLabelB83b4ca8f2b5a20e says "Verify Integrity"
+// in the language of msgs.
+func (msgs Messages) DialogLabelB83b4ca8f2b5a20e() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_b83b4ca8f2b5a20e", nil)
+}
+
+// DialogLabel5b7aafbd30f18a17 says "AI"
+// in the language the app shows.
+func DialogLabel5b7aafbd30f18a17() string { return In(i18n.Locale()).DialogLabel5b7aafbd30f18a17() }
+
+// DialogLabel5b7aafbd30f18a17 says "AI"
+// in the language of msgs.
+func (msgs Messages) DialogLabel5b7aafbd30f18a17() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_5b7aafbd30f18a17", nil)
+}
+
+// DialogLabelAd07a4cd128fb0e9 says "New branch name"
+// in the language the app shows.
+func DialogLabelAd07a4cd128fb0e9() string { return In(i18n.Locale()).DialogLabelAd07a4cd128fb0e9() }
+
+// DialogLabelAd07a4cd128fb0e9 says "New branch name"
+// in the language of msgs.
+func (msgs Messages) DialogLabelAd07a4cd128fb0e9() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_ad07a4cd128fb0e9", nil)
+}
+
+// DialogLabel285f5c9ca425f5fd says "Tag name"
+// in the language the app shows.
+func DialogLabel285f5c9ca425f5fd() string { return In(i18n.Locale()).DialogLabel285f5c9ca425f5fd() }
+
+// DialogLabel285f5c9ca425f5fd says "Tag name"
+// in the language of msgs.
+func (msgs Messages) DialogLabel285f5c9ca425f5fd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_285f5c9ca425f5fd", nil)
+}
+
+// DialogLabelA2cd13e14e06f56a says "Stash message (optional)"
+// in the language the app shows.
+func DialogLabelA2cd13e14e06f56a() string { return In(i18n.Locale()).DialogLabelA2cd13e14e06f56a() }
+
+// DialogLabelA2cd13e14e06f56a says "Stash message (optional)"
+// in the language of msgs.
+func (msgs Messages) DialogLabelA2cd13e14e06f56a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_a2cd13e14e06f56a", nil)
+}
+
+// DialogLabelAf3de0164edbacee says "List"
+// in the language the app shows.
+func DialogLabelAf3de0164edbacee() string { return In(i18n.Locale()).DialogLabelAf3de0164edbacee() }
+
+// DialogLabelAf3de0164edbacee says "List"
+// in the language of msgs.
+func (msgs Messages) DialogLabelAf3de0164edbacee() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_af3de0164edbacee", nil)
+}
+
+// DialogLabel71f2258fe32b845a says "Tree"
+// in the language the app shows.
+func DialogLabel71f2258fe32b845a() string { return In(i18n.Locale()).DialogLabel71f2258fe32b845a() }
+
+// DialogLabel71f2258fe32b845a says "Tree"
+// in the language of msgs.
+func (msgs Messages) DialogLabel71f2258fe32b845a() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_71f2258fe32b845a", nil)
+}
+
+// DialogLabel3221dd83d33f7bdd says "Open Diff"
+// in the language the app shows.
+func DialogLabel3221dd83d33f7bdd() string { return In(i18n.Locale()).DialogLabel3221dd83d33f7bdd() }
+
+// DialogLabel3221dd83d33f7bdd says "Open Diff"
+// in the language of msgs.
+func (msgs Messages) DialogLabel3221dd83d33f7bdd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_3221dd83d33f7bdd", nil)
+}
+
+// DialogLabel79a3bdf11ca91016 says "Open File"
+// in the language the app shows.
+func DialogLabel79a3bdf11ca91016() string { return In(i18n.Locale()).DialogLabel79a3bdf11ca91016() }
+
+// DialogLabel79a3bdf11ca91016 says "Open File"
+// in the language of msgs.
+func (msgs Messages) DialogLabel79a3bdf11ca91016() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_79a3bdf11ca91016", nil)
+}
+
+// DialogLabelC6ebeafc75624735 says "Copy SHA"
+// in the language the app shows.
+func DialogLabelC6ebeafc75624735() string { return In(i18n.Locale()).DialogLabelC6ebeafc75624735() }
+
+// DialogLabelC6ebeafc75624735 says "Copy SHA"
+// in the language of msgs.
+func (msgs Messages) DialogLabelC6ebeafc75624735() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_c6ebeafc75624735", nil)
+}
+
+// DialogLabelA78102d12d3bad87 says "Refresh"
+// in the language the app shows.
+func DialogLabelA78102d12d3bad87() string { return In(i18n.Locale()).DialogLabelA78102d12d3bad87() }
+
+// DialogLabelA78102d12d3bad87 says "Refresh"
+// in the language of msgs.
+func (msgs Messages) DialogLabelA78102d12d3bad87() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_a78102d12d3bad87", nil)
+}
+
+// DialogLabel24eec08d6012da82 says "Soft Reset Here"
+// in the language the app shows.
+func DialogLabel24eec08d6012da82() string { return In(i18n.Locale()).DialogLabel24eec08d6012da82() }
+
+// DialogLabel24eec08d6012da82 says "Soft Reset Here"
+// in the language of msgs.
+func (msgs Messages) DialogLabel24eec08d6012da82() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_24eec08d6012da82", nil)
+}
+
 // DialogLabel5eef7c65b6322982 says "Image comparison"
 // in the language the app shows.
 func DialogLabel5eef7c65b6322982() string { return In(i18n.Locale()).DialogLabel5eef7c65b6322982() }

@@ -7,6 +7,7 @@ import (
 	"math"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/document"
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/mermaid"
@@ -181,6 +182,9 @@ func (e *Editor) exportVectorDecorations(
 		if d.rect.Y+d.rect.H < top-2 || d.rect.Y > bottom+2 {
 			continue
 		}
+		if d.kind == "raw" && e.isCommentRawID(d.id) {
+			continue
+		}
 		x, y, w, h := px(d.rect.X), py(d.rect.Y), pw(d.rect.W), ph(d.rect.H)
 		switch d.kind {
 		case "code", "raw":
@@ -234,7 +238,9 @@ func (e *Editor) exportVectorDecorations(
 			}
 
 		case "quote":
-			vp.FillRect(x, y, 2*sx, h, 1*sc, pdfRGBA(pg.QuoteBar))
+			for k := 0; k <= d.depth; k++ {
+				vp.FillRect(x+float64(k)*14*sx, y, 2*sx, h, 1*sc, pdfRGBA(pg.QuoteBar))
+			}
 
 		case "rule":
 			vp.Line(x, py(d.rect.Y+12.5), x+w, py(d.rect.Y+12.5), 1*sc, pdfRGBA(pg.Rule), false)
@@ -395,6 +401,12 @@ func (e *Editor) exportVectorRows(
 		if r.rect.Y+r.rect.H <= top || r.rect.Y >= bottom {
 			continue
 		}
+		if r.leaf.Block != nil && r.leaf.Block.Kind == "raw" && isHTMLCommentBlock(r.leaf.Block.Text()) {
+			continue
+		}
+		if b := r.leaf.Block; b != nil && document.AllowsBlockBackground(b.Kind) && b.Background != "" {
+			vp.FillRect(px(r.rect.X), py(r.rect.Y), pw(r.rect.W), ph(r.rect.H), 4*sc, pdfRGBA(pg.CellFills[b.Background]))
+		}
 		if r.picture != nil {
 			e.exportVectorImage(vp, o, t, pg, r, sx, sy, sc, px, py, pw, ph)
 			if !e.captionVisible(r.leaf.Block) {
@@ -432,6 +444,11 @@ func (e *Editor) exportVectorRows(
 			}
 		}
 
+		if r.dbEmbed {
+			ExportDatabaseEmbedToVectorPage(vp, r.dbPrintTitle, r.dbPrintRows, pg, t, px(r.dbRect.X), py(r.dbRect.Y), pw(r.dbRect.W), ph(r.dbRect.H), sc)
+			continue
+		}
+
 		if r.layout == nil {
 			continue
 		}
@@ -442,6 +459,15 @@ func (e *Editor) exportVectorRows(
 }
 
 func i18nErrorText(_ *ui.TextLayout, msg string) string { return msg }
+
+func (e *Editor) isCommentRawID(id string) bool {
+	if idx, ok := e.rowIDs[id]; ok {
+		if b := e.indexedRow(idx).leaf.Block; b != nil && b.Kind == "raw" {
+			return !isDatabaseBlock(b) && isHTMLCommentBlock(b.Text())
+		}
+	}
+	return false
+}
 
 func (e *Editor) exportVectorImage(
 	vp *pdf.VectorPage, o Options, t *ui.Theme, pg Page, r row,
@@ -531,6 +557,9 @@ func (e *Editor) exportVectorFormula(
 	sc := min(sx, sy) * float64(scale)
 	px := func(x float32) float64 { return float64(docX+x*scale) * sx }
 	py := func(y float32) float64 { return float64(docY+(box.Ascent+y)*scale-top+paperMargin) * sy }
+	drawRule := func(x, y, w, h float32) {
+		vp.FillRect(px(x), py(y), float64(w*scale)*sx, float64(h*scale)*sy, 0, pdfRGBA(t.Text))
+	}
 	for _, op := range box.Ops {
 		switch op.Kind {
 		case "text":
@@ -539,12 +568,46 @@ func (e *Editor) exportVectorFormula(
 				col = t.Danger
 			}
 			st := pdf.TextStyle{Family: pdf.FontMath, Bold: op.Bold, Italic: op.Italic}
-			if op.Italic {
+			if op.Face == tex.FaceAMS {
+				st.Family = pdf.FontMathAMS
+			} else if op.Italic {
 				st.Family = pdf.FontMathItalic
 			}
-			vp.DrawText(op.Text, px(op.X), py(op.Y), 0, float64(op.Size*scale)*sy, st, pdfRGBA(col))
+			if op.Unicode != 0 {
+				glyph, _ := utf8.DecodeRuneInString(op.Text)
+				vp.DrawMappedGlyph(glyph, op.Unicode, px(op.X), py(op.Y), float64(op.Size*scale)*sy, st, pdfRGBA(col))
+			} else {
+				vp.DrawText(op.Text, px(op.X), py(op.Y), 0, float64(op.Size*scale)*sy, st, pdfRGBA(col))
+			}
 		case "rule":
-			vp.FillRect(px(op.X), py(op.Y), float64(op.W*scale)*sx, float64(op.H*scale)*sy, 0, pdfRGBA(t.Text))
+			drawRule(op.X, op.Y, op.W, op.H)
+		case "dash-h", "dash-v":
+			op.DashRects(drawRule)
+		case "frame":
+			w := float64(op.W*scale) * sx
+			h := float64(op.H*scale) * sy
+			if w <= 0 || h <= 0 {
+				continue
+			}
+			stroke := min(max(0.5, float64(op.Width)*sc), min(w, h)/2)
+			vp.StrokeRect(px(op.X)+stroke/2, py(op.Y)+stroke/2, max(0, w-stroke), max(0, h-stroke), 0, stroke, pdfRGBA(t.Text), false)
+		case "outline":
+			segs := make([]pdf.PathSegment, 0, len(op.Outline))
+			for _, step := range op.Outline {
+				x, y := px(op.X+step.P[0]), py(op.Y+step.P[1])
+				switch step.Verb {
+				case tex.PathMove:
+					segs = append(segs, pdf.PathSegment{Op: 0, X0: x, Y0: y})
+				case tex.PathLine:
+					segs = append(segs, pdf.PathSegment{Op: 1, X0: x, Y0: y})
+				case tex.PathCurve:
+					segs = append(segs, pdf.PathSegment{Op: 3, X0: px(op.X + step.C1[0]), Y0: py(op.Y + step.C1[1]),
+						X1: px(op.X + step.C2[0]), Y1: py(op.Y + step.C2[1]), X2: x, Y2: y})
+				case tex.PathClose:
+					segs = append(segs, pdf.PathSegment{Op: 4})
+				}
+			}
+			vp.DrawPath(segs, pdfRGBA(t.Text), [4]uint8{}, 0, false)
 		case "path":
 			if len(op.Points) < 2 {
 				continue
@@ -566,14 +629,14 @@ func (e *Editor) exportVectorMermaid(
 	vp *pdf.VectorPage, diag mermaid.Diagram, docX, docY, scale float32,
 	sx, sy, sc float64, top, paperMargin float32, t *ui.Theme, pg Page,
 ) {
-	blue := pg.Callouts["blue"]
+	blue := mermaidBlueCallout(pg)
 	yellow := pg.Callouts["yellow"]
 	px := func(x float32) float64 { return float64(docX+x*scale) * sx }
 	py := func(y float32) float64 { return float64(docY+y*scale-top+paperMargin) * sy }
 	lineScale := sc * float64(scale)
 
 	for _, s := range diag.Shapes {
-		if s.Role == mermaid.RoleSubgraph || s.Role == mermaid.RoleFragment {
+		if isMermaidBackShape(s) {
 			exportMermaidShape(vp, s, px, py, sx*float64(scale), sy*float64(scale), lineScale, t, pg, blue, yellow)
 		}
 	}
@@ -581,16 +644,13 @@ func (e *Editor) exportVectorMermaid(
 		exportMermaidPath(vp, pOp, docX, docY, scale, sx, sy, lineScale, top, paperMargin, t, pg)
 	}
 	for _, s := range diag.Shapes {
-		if s.Role != mermaid.RoleSubgraph && s.Role != mermaid.RoleFragment {
+		if !isMermaidBackShape(s) {
 			exportMermaidShape(vp, s, px, py, sx*float64(scale), sy*float64(scale), lineScale, t, pg, blue, yellow)
 		}
 	}
 
 	for _, lb := range diag.Labels {
-		fg := t.Text
-		if lb.Role == mermaid.RoleSubgraph || lb.Role == mermaid.RoleFragment {
-			fg = pg.Caption
-		}
+		fg := mermaidLabelColor(lb, t, pg)
 		if lb.Pill {
 			vp.FillRect(px(lb.X-4), py(lb.Y-1), float64((lb.W+8)*scale)*sx, float64((lb.H+2)*scale)*sy, 4*lineScale, pdfRGBA(t.Background.Alpha(0.92)))
 		}
@@ -609,37 +669,45 @@ func (e *Editor) exportVectorMermaid(
 	}
 }
 
-func mermaidColorsFor(role mermaid.Role, kind mermaid.ShapeKind, t *ui.Theme, pg Page, blue, yellow Callout) (fill, border ui.Color, strokeW float32) {
-	strokeW = 1.25
-	switch role {
-	case mermaid.RoleSubgraph, mermaid.RoleFragment:
-		if kind == mermaid.ShapePentagon {
-			return pg.CodeHover.Alpha(0.28), pg.CodeBorder, 1
-		}
-		return pg.CodeFill.Alpha(0.50), pg.CodeBorder, 1
-	case mermaid.RoleActor:
-		return blue.Fill, blue.Border, strokeW
-	case mermaid.RoleNote:
-		return yellow.Fill, yellow.Border, strokeW
-	case mermaid.RoleActivation:
-		return t.Accent.Alpha(0.18), t.Accent.Alpha(0.68), 1
-	default:
-		return pg.CodeFill, t.Accent.Alpha(0.45), strokeW
-	}
-}
-
 func exportMermaidShape(
 	vp *pdf.VectorPage, s mermaid.ShapeOp,
 	px, py func(float32) float64,
 	sx, sy, sc float64,
 	t *ui.Theme, pg Page, blue, yellow Callout,
 ) {
-	fill, border, sw := mermaidColorsFor(s.Role, s.Kind, t, pg, blue, yellow)
+	fill, border, sw := mermaidShapeColors(s, t, pg, blue, yellow)
 	fc, bc := pdfRGBA(fill), pdfRGBA(border)
 	lw := float64(sw) * sc
 	x, y, w, h := px(s.X), py(s.Y), float64(s.W)*sx, float64(s.H)*sy
 
+	if sw == 0 && s.Kind != mermaid.ShapePolygon {
+		if s.Kind == mermaid.ShapeCircle {
+			vp.DrawCircle(x+w/2, y+h/2, min(w, h)/2, fc, [4]uint8{}, 0)
+		} else {
+			vp.FillRect(x, y, w, h, float64(s.Radius)*sc, fc)
+		}
+		return
+	}
+
 	switch s.Kind {
+	case mermaid.ShapePolygon:
+		if len(s.Points) < 3 {
+			return
+		}
+		var segs []pdf.PathSegment
+		for i, pt := range s.Points {
+			op := 1
+			if i == 0 {
+				op = 0
+			}
+			segs = append(segs, pdf.PathSegment{Op: op, X0: px(pt[0]), Y0: py(pt[1])})
+		}
+		segs = append(segs, pdf.PathSegment{Op: 4})
+		stroke := bc
+		if sw == 0 {
+			stroke = [4]uint8{}
+		}
+		vp.DrawPath(segs, fc, stroke, lw, false)
 	case mermaid.ShapeRect:
 		vp.FillRect(x, y, w, h, float64(s.Radius)*sc, fc)
 		vp.StrokeRect(x, y, w, h, float64(s.Radius)*sc, lw, bc, s.Dashed)
@@ -647,6 +715,10 @@ func exportMermaidShape(
 		rad := float64(max(s.Radius, 6)) * sc
 		vp.FillRect(x, y, w, h, rad, fc)
 		vp.StrokeRect(x, y, w, h, rad, lw, bc, s.Dashed)
+		if s.DividerY > 0 && s.DividerY < s.H {
+			dy := py(s.Y + s.DividerY)
+			vp.Line(x, dy, x+w, dy, 1*sc, bc, false)
+		}
 	case mermaid.ShapeStadium:
 		rad := min(w, h) / 2
 		vp.FillRect(x, y, w, h, rad, fc)
@@ -736,6 +808,17 @@ func exportMermaidShape(
 		vp.Line(cx-headR*1.5, armY, cx+headR*1.5, armY, lw, bc, false)
 		vp.Line(cx, hipY, cx-headR*1.2, y+h-1*sy, lw, bc, false)
 		vp.Line(cx, hipY, cx+headR*1.2, y+h-1*sy, lw, bc, false)
+	case mermaid.ShapeStartState:
+		rad := min(w, h) / 2
+		vp.DrawCircle(x+w/2, y+h/2, rad, pdfRGBA(t.Text.Alpha(0.85)), [4]uint8{}, 0)
+	case mermaid.ShapeEndState:
+		cx, cy, rad := x+w/2, y+h/2, min(w, h)/2
+		ink := pdfRGBA(t.Text.Alpha(0.85))
+		vp.DrawCircle(cx, cy, rad, pdfRGBA(t.Background), ink, 1.5*sc)
+		vp.DrawCircle(cx, cy, rad*0.52, ink, [4]uint8{}, 0)
+	case mermaid.ShapeBar:
+		rad := float64(min(float32(3), min(s.W, s.H)/2)) * sc
+		vp.FillRect(x, y, w, h, rad, pdfRGBA(t.Text.Alpha(0.85)))
 	}
 }
 
@@ -750,15 +833,7 @@ func exportMermaidPath(
 	for i, pt := range op.Points {
 		pts[i] = [2]float32{docX + pt[0]*scale, docY + pt[1]*scale}
 	}
-	col := pg.Caption
-	width := float32(1.35)
-	if op.Style == mermaid.EdgeThick {
-		width = 2.3
-		col = t.Text.Alpha(0.72)
-	} else if op.Role == mermaid.RoleFragment {
-		col = pg.CodeBorder
-		width = 1
-	}
+	col, width := mermaidPathStyle(op, t, pg)
 
 	drawPts := append([][2]float32(nil), pts...)
 	if op.StartMarker == mermaid.MarkerArrow {
@@ -897,11 +972,13 @@ func (e *Editor) exportVectorRowText(
 		}
 	}
 
+	kRuns := kbdRuns(r.leaf.Block.Runs)
+
 	for _, line := range r.layout.Lines() {
 		if r.y+line.Rect.Y+line.Rect.H < top-2 || r.y+line.Rect.Y > bottom+2 {
 			continue
 		}
-		// Pass 1: inline span backgrounds (code pills, highlights, tags).
+		// Pass 1: inline span backgrounds (code pills, highlights, tags) and 3D keycaps.
 		for _, sg := range segs {
 			if sg.span.Background.A == 0 {
 				continue
@@ -916,6 +993,30 @@ func (e *Editor) exportVectorRowText(
 					}
 					vp.FillRect(px(r.x-scrollX+rx), py(r.y+ry), pw(rw), ph(rh), rad, pdfRGBA(sg.span.Background))
 				}
+			}
+		}
+
+		for _, kr := range kRuns {
+			a, z := max(line.Start, kr.start), min(line.End, kr.end)
+			if a >= z {
+				continue
+			}
+			rects := r.layout.SelectionRects(ui.TextInputRange{Start: a, End: z})
+			if k := len(rects) - 1; k >= 0 && z == kr.end && kr.trimLast {
+				rects[k].W -= trailingPadAt(r.leaf.Block.Runs, kr.end, font.Size)
+			}
+			for _, rc := range rects {
+				if rc.W < 1 || rc.H <= 0 {
+					continue
+				}
+				faceX := r.x - scrollX + rc.X - 3.5
+				faceW := rc.W + 7
+				faceH := min(rc.H-1, max(15, font.Size*0.84*1.55))
+				faceY := r.y + rc.Y + (rc.H-faceH)/2 - 0.5
+				rad := 4.5 * sc
+				vp.FillRect(px(faceX), py(faceY+1.5), pw(faceW), ph(faceH), rad, pdfRGBA(pg.CodeBorder))
+				vp.FillRect(px(faceX), py(faceY), pw(faceW), ph(faceH), rad, pdfRGBA(pg.Popover))
+				vp.StrokeRect(px(faceX), py(faceY), pw(faceW), ph(faceH), rad, 1*sc, pdfRGBA(pg.CodeBorder), false)
 			}
 		}
 
@@ -1128,7 +1229,7 @@ func splitEmojiSubranges(blockText string, uStart, uEnd int) []textChunk {
 	if sub == "" {
 		return nil
 	}
-	if !containsColorEmoji(sub) {
+	if !containsColorEmoji(sub) && !strings.ContainsRune(sub, '\t') {
 		return []textChunk{{start: uStart, end: uEnd}}
 	}
 	var out []textChunk
@@ -1138,6 +1239,15 @@ func splitEmojiSubranges(blockText string, uStart, uEnd int) []textChunk {
 	first := true
 	for _, r := range sub {
 		n := document.Len(string(r))
+		if r == '\t' {
+			if !first && pos > curStart {
+				out = append(out, textChunk{start: curStart, end: pos, emoji: curEmoji})
+			}
+			pos += n
+			curStart = pos
+			first = true
+			continue
+		}
 		em := isColorEmojiRune(r)
 		if first {
 			curEmoji = em
@@ -1152,7 +1262,7 @@ func splitEmojiSubranges(blockText string, uStart, uEnd int) []textChunk {
 		}
 		pos += n
 	}
-	if pos > curStart {
+	if !first && pos > curStart {
 		out = append(out, textChunk{start: curStart, end: pos, emoji: curEmoji})
 	}
 	return out
@@ -1220,8 +1330,8 @@ func (e *Editor) exportVectorAnnotations(
 		}
 		color := e.annotationColor(run.variant, run.color)
 		rects := r.layout.SelectionRects(ui.TextInputRange{Start: run.start, End: run.end})
-		if k := len(rects) - 1; k >= 0 && look.pad > 0 {
-			rects[k].W -= look.pad * size
+		if k := len(rects) - 1; k >= 0 {
+			rects[k].W -= trailingPadAt(r.leaf.Block.Runs, run.end, size)
 		}
 		for i, rect := range rects {
 			if rect.W < 1 {

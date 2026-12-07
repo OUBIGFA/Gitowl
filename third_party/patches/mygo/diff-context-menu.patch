@@ -1,25 +1,19 @@
-diff --git a/ui/editor/diffview.go b/ui/editor/diffview.go
---- a/ui/editor/diffview.go
-+++ b/ui/editor/diffview.go
-@@ -71,6 +71,8 @@
- 	Theme      *Theme
- 	// Bindings add key bindings to the editors of the sides.
- 	Bindings []Binding
-+	// ContextMenu appends native review actions after the standard editor commands.
-+	ContextMenu func(m *ui.Menu)
- 	// HunkActions shows Revert and Keep on the change under the pointer,
- 	// or the caret's, which put the old lines back in New, or make the
- 	// new lines Old's, as an agent's changes are reviewed.
-@@ -579,6 +581,7 @@
- 		scrollPastEnd:  d.ScrollPastEnd && !d.FitContent,
- 		keepScrollbars: d.KeepScrollbars, hideScrollbars: d.NoScrollbars,
- 		renderFindBar: d.RenderFindBar, renderGoToLine: d.RenderGoToLine,
-+		contextMenu: d.ContextMenu,
- 	}
- 	o.scrollMargin = defaultScrollMargin
- 	if d.NoLineNumbers {
+diff --git a/docs/ui/diff-viewer.md b/docs/ui/diff-viewer.md
+index ae88745..e568614 100644
+--- a/docs/ui/diff-viewer.md
++++ b/docs/ui/diff-viewer.md
+@@ -139,6 +139,8 @@ keystroke. Cmd+F8 and Shift+Cmd+F8 go to the next and previous changes
+   lines, say, acts once it is released.
+ - `OnGutterButton` shows a + on the gutter of the line under the pointer,
+   as to comment on it, and is called with the line when it is clicked.
++- `ContextMenu` appends review items after the standard editing commands in
++  both split and unified layouts. A nil callback keeps the standard menu.
+ - `Annotations` leave room under lines for what `RenderAnnotation` builds
+   there, as the comments of a review, each as high as it asks; the other
+   side of a split view leaves the room empty, so that the lines stay
 diff --git a/ui/editor/diff_context_menu_test.go b/ui/editor/diff_context_menu_test.go
 new file mode 100644
+index 0000000..c41d360
 --- /dev/null
 +++ b/ui/editor/diff_context_menu_test.go
 @@ -0,0 +1,60 @@
@@ -83,15 +77,24 @@ new file mode 100644
 +		}
 +	}
 +}
-diff --git a/docs/ui/diff-viewer.md b/docs/ui/diff-viewer.md
---- a/docs/ui/diff-viewer.md
-+++ b/docs/ui/diff-viewer.md
-@@ -130,6 +130,8 @@
-   of a review does.
- - `OnGutterButton` shows a + on the gutter of the line under the pointer,
-   as to comment on it, and is called with the line when it is clicked.
-+- `ContextMenu` appends review items after the standard editing commands in
-+  both split and unified layouts. A nil callback keeps the standard menu.
- - `Annotations` leave room under lines for what `RenderAnnotation` builds
-   there, as the comments of a review, each as high as it asks; the other
-   side of a split view leaves the room empty, so that the lines stay
+diff --git a/ui/editor/diffview.go b/ui/editor/diffview.go
+index 36d2545..3c86ec6 100644
+--- a/ui/editor/diffview.go
++++ b/ui/editor/diffview.go
+@@ -75,6 +75,8 @@ type DiffState struct {
+ 	Theme      *Theme
+ 	// Bindings add key bindings to the editors of the sides.
+ 	Bindings []Binding
++	// ContextMenu appends native review actions after the standard editor commands.
++	ContextMenu func(m *ui.Menu)
+ 	// HunkActions shows Revert and Keep on the change under the pointer,
+ 	// or the caret's, which put the old lines back in New, or make the
+ 	// new lines Old's, as an agent's changes are reviewed.
+@@ -597,6 +599,7 @@ func (d *DiffState) sideOptions(old bool) options {
+ 		scrollPastEnd:  d.ScrollPastEnd && !d.FitContent,
+ 		keepScrollbars: d.KeepScrollbars, hideScrollbars: d.NoScrollbars,
+ 		renderFindBar: d.RenderFindBar, renderGoToLine: d.RenderGoToLine,
++		contextMenu: d.ContextMenu,
+ 	}
+ 	o.scrollMargin = defaultScrollMargin
+ 	if d.NoLineNumbers {

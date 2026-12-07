@@ -129,14 +129,14 @@ func fetchNotebookImage(ctx context.Context, client *http.Client, src string) ri
 		return failed
 	}
 	if resp.ContentLength > notebookImageLimit {
-		return rich.ImageResource{Problem: rich.ImageTooLarge}
+		return rich.ImageResource{Problem: rich.ImageUnsupported}
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, notebookImageLimit+1))
 	if err != nil {
 		return failed
 	}
 	if len(data) > notebookImageLimit {
-		return rich.ImageResource{Problem: rich.ImageTooLarge}
+		return rich.ImageResource{Problem: rich.ImageUnsupported}
 	}
 	resource := decodeNotebookImage(bytes.NewReader(data))
 	if resource.Bitmap != nil && len(data) >= 13 && bytes.HasPrefix(data, []byte("GIF8")) && notebookGIFAnimation(data, resource.Width, resource.Height) {
@@ -225,7 +225,7 @@ func decodeNotebookImage(f io.ReadSeeker) rich.ImageResource {
 		return rich.ImageResource{Problem: rich.ImageUnsupported}
 	}
 	if size.Width > 32_000_000/size.Height {
-		return rich.ImageResource{Problem: rich.ImageTooLarge}
+		return rich.ImageResource{Problem: rich.ImageUnsupported}
 	}
 	if _, err := f.Seek(0, 0); err != nil {
 		return rich.ImageResource{Problem: rich.ImageUnreadable}

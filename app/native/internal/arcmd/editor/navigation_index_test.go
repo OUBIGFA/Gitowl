@@ -5,14 +5,13 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/document"
+	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/wordboundary"
 	"github.com/egoist/mygo/ui"
 )
 
-// These references use the previous flattened-string behavior to check chunk
+// The line reference checks unchanged flattened-string behavior across chunk
 // boundaries, including positions between a CR and LF and surrogate halves.
 func referenceLineRange(text string, at int) (int, int) {
 	i := ui.UTF16ByteOffset(text, at)
@@ -26,61 +25,6 @@ func referenceLineRange(text string, at int) (int, int) {
 	}
 	return ui.UTF16Len(text[:a]), ui.UTF16Len(text[:z])
 }
-func referenceWordBoundary(text string, at, direction int) int {
-	pos := ui.UTF16ByteOffset(text, at)
-	if direction < 0 {
-		for pos > 0 {
-			r, n := utf8.DecodeLastRuneInString(text[:pos])
-			if !unicode.IsSpace(r) {
-				break
-			}
-			pos -= n
-		}
-		for pos > 0 {
-			r, n := utf8.DecodeLastRuneInString(text[:pos])
-			if unicode.IsSpace(r) {
-				break
-			}
-			pos -= n
-		}
-	} else {
-		for pos < len(text) {
-			r, n := utf8.DecodeRuneInString(text[pos:])
-			if unicode.IsSpace(r) {
-				break
-			}
-			pos += n
-		}
-		for pos < len(text) {
-			r, n := utf8.DecodeRuneInString(text[pos:])
-			if !unicode.IsSpace(r) {
-				break
-			}
-			pos += n
-		}
-	}
-	return ui.UTF16Len(text[:pos])
-}
-func referenceSelectWord(text string, at int) (int, int) {
-	a, z := referenceLineRange(text, at)
-	start, end := ui.UTF16ByteOffset(text, at), ui.UTF16ByteOffset(text, at)
-	left, right := ui.UTF16ByteOffset(text, a), ui.UTF16ByteOffset(text, z)
-	for start > left {
-		r, n := utf8.DecodeLastRuneInString(text[:start])
-		if strings.ContainsRune(" \t\r\n", r) {
-			break
-		}
-		start -= n
-	}
-	for end < right {
-		r, n := utf8.DecodeRuneInString(text[end:])
-		if strings.ContainsRune(" \t\r\n", r) {
-			break
-		}
-		end += n
-	}
-	return ui.UTF16Len(text[:start]), ui.UTF16Len(text[:end])
-}
 func TestChunkedNavigationMatchesFlattenedText(t *testing.T) {
 	d := document.New()
 	d.Blocks = []*document.Block{document.NewBlock("paragraph", "前😀 e\u0301\t word\u2003next"), document.NewBlock("paragraph", ""), document.Table(2, 2), document.NewBlock("code", "first\r\n👨‍👩‍👧‍👦\n\r\nend\r"), document.NewBlock("paragraph", "  \u00a0  "), document.NewBlock("paragraph", "last😀")}
@@ -93,15 +37,29 @@ func TestChunkedNavigationMatchesFlattenedText(t *testing.T) {
 			if x, y := e.lineRange(at); x != a || y != z {
 				t.Fatalf("line at %d: %d:%d, want %d:%d", at, x, y, a, z)
 			}
+			// The boundary service is tested against explicit language examples.
+			// Here its flat result is an independent oracle for chunk/UTF-16
+			// conversion, empty leaves, separators and surrogate positions.
 			for _, direction := range []int{-1, 1} {
-				if got, want := e.wordBoundary(at, direction), referenceWordBoundary(text, at, direction); got != want {
+				bytePos := ui.UTF16ByteOffset(text, at)
+				want := ui.UTF16Len(text[:wordboundary.Move(text, bytePos, direction)])
+				if got := e.wordBoundary(at, direction); got != want {
 					t.Fatalf("word at %d direction %d: %d, want %d", at, direction, got, want)
 				}
 			}
-			a, z = referenceSelectWord(text, at)
+			at := e.clamp(at)
+			a, z = referenceLineRange(text, at)
+			start, end := a, z
+			if at > z {
+				start, end = at, at
+			} else {
+				line := text[ui.UTF16ByteOffset(text, a):ui.UTF16ByteOffset(text, z)]
+				span := wordboundary.At(line, ui.UTF16ByteOffset(line, at-a))
+				start, end = a+ui.UTF16Len(line[:span.Start]), a+ui.UTF16Len(line[:span.End])
+			}
 			e.selectWord(at)
-			if e.Anchor != a || e.Caret != z {
-				t.Fatalf("select at %d: %d:%d, want %d:%d", at, e.Anchor, e.Caret, a, z)
+			if e.Anchor != start || e.Caret != end {
+				t.Fatalf("selection at %d: %d:%d, want %d:%d", at, e.Anchor, e.Caret, start, end)
 			}
 		}
 	}
@@ -151,7 +109,7 @@ func TestVirtualOutlineDragAcrossOffscreenRows(t *testing.T) {
 			var target string
 			for i := 270; i > 230; i-- {
 				name := fmt.Sprintf("跳到 Heading %d", i)
-				if r, ok := tt.Find(name); ok && r.Y > 120 && r.Y+r.H < 600 {
+				if r, ok := tt.Find(name); ok && r.Y > 120 && r.Y+r.H < 500 { // above the page position buttons
 					target = name
 					x, y = r.X+r.W/2, r.Y+r.H/2
 					break

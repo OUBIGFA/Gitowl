@@ -1,5 +1,6 @@
 diff --git a/gitowl_editing.go b/gitowl_editing.go
 new file mode 100644
+index 0000000..c7ed847
 --- /dev/null
 +++ b/gitowl_editing.go
 @@ -0,0 +1,10 @@
@@ -15,6 +16,7 @@ new file mode 100644
 +}
 diff --git a/gitowl_editing_test.go b/gitowl_editing_test.go
 new file mode 100644
+index 0000000..ecc2235
 --- /dev/null
 +++ b/gitowl_editing_test.go
 @@ -0,0 +1,28 @@

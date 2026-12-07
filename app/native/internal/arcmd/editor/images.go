@@ -22,7 +22,9 @@ const (
 	ImageUnsupported
 	ImageUnreadable
 	ImageRemote
-	ImageTooLarge
+	// ImageEmbed is an embedded post that is gone or cannot be reached: it
+	// shows as a quiet notice rather than a picture to choose again.
+	ImageEmbed
 )
 
 // ImageResource is a decoded picture, a picture whose header dimensions are
@@ -33,6 +35,7 @@ type ImageResource struct {
 	Bitmap        *ui.Bitmap
 	Width, Height int
 	Loading       bool
+	Deferred      bool // dimensions are known; pixels wait until this image is visible
 	LoadedAt      time.Time
 	Problem       ImageProblem
 	Local         bool
@@ -40,6 +43,9 @@ type ImageResource struct {
 	// prints, and shows when the system reduces motion.
 	Frames []*ui.Bitmap
 	Delays []time.Duration
+	// Video, when set, is the address of a video the picture is the
+	// poster of, which plays in its place (video.go).
+	Video string
 }
 
 // InvalidateImage drops a cached image entry (such as a placeholder whose
@@ -47,6 +53,21 @@ type ImageResource struct {
 func (e *Editor) InvalidateImage(src string) {
 	if e.images != nil {
 		delete(e.images, src)
+	}
+	// Text holding the image in its line, and HTML blocks naming it, were
+	// laid out around its placeholder: they shape again.
+	for id, c := range e.cache {
+		for _, r := range c.runs {
+			if strings.Contains(r.Text, src) {
+				delete(e.cache, id)
+				break
+			}
+		}
+	}
+	for id, b := range e.htmls {
+		if strings.Contains(b.src, src) {
+			delete(e.htmls, id)
+		}
 	}
 	e.ready = false
 }
@@ -76,7 +97,7 @@ func (e *Editor) FocusInsertedImage(id string) {
 }
 
 func (e *Editor) captionVisible(b *document.Block) bool {
-	if e.printing || b == nil {
+	if e.printing || b == nil || isWhiteboardEmbed(b) {
 		return false
 	}
 	if e.imageCaptionID == b.ID {
@@ -178,9 +199,9 @@ func (p ImageProblem) text() string {
 	case ImageUnreadable:
 		return i18n.T("无法读取图片，请检查文件及访问权限")
 	case ImageRemote:
-		return i18n.T("未能直接连接；可使用当前网络重新加载")
-	case ImageTooLarge:
-		return i18n.T("图片过大，无法预览")
+		return i18n.T("无法加载网络图片，请检查链接或网络")
+	case ImageEmbed:
+		return i18n.T("嵌入的内容不存在或无法访问")
 	default:
 		return i18n.T("图片路径无效，请重新选择图片")
 	}
@@ -200,18 +221,34 @@ func (e *Editor) imageResource(src string, o Options) ImageResource {
 
 func (e *Editor) layoutImage(r *row, o Options) float32 {
 	b := r.leaf.Block
-	f := &imageFigure{resource: e.imageResource(b.URL, o), name: imageName(b.URL)}
+	resource := ImageResource{}
+	if !e.printing && o.ProbeImage != nil {
+		if cached, ok := e.images[b.URL]; ok && !cached.Deferred {
+			resource = cached
+		} else {
+			resource = o.ProbeImage(b.URL)
+		}
+	} else {
+		resource = e.imageResource(b.URL, o)
+	}
+	f := &imageFigure{resource: resource, name: imageName(b.URL)}
 	r.picture = f
 	x, y, w := r.rect.X, r.rect.Y+16, r.rect.W
 	iw, ih := 0, 0
 	if bitmap := f.resource.Bitmap; bitmap != nil {
 		iw, ih = bitmap.Size()
+		// A rasterized SVG holds more pixels than its own size: lay it out
+		// at the size the resource names.
+		if f.resource.Width > 0 && f.resource.Height > 0 {
+			iw, ih = f.resource.Width, f.resource.Height
+		}
 	} else if f.resource.Loading && f.resource.Width > 0 && f.resource.Height > 0 {
 		iw, ih = f.resource.Width, f.resource.Height
 	}
 	if iw > 0 && ih > 0 {
-		scale := min(float32(1), w/float32(max(1, iw)))
-		preferred := b.ImageWidth
+		z := e.zoomFactor()
+		scale := min(z, w/float32(max(1, iw)))
+		preferred := b.ImageWidth * z
 		if e.imageResize.id == b.ID {
 			preferred = e.imageResize.width
 		}
@@ -223,7 +260,7 @@ func (e *Editor) layoutImage(r *row, o Options) float32 {
 			// fixed height limit, so tall screenshots remain readable.
 			scale = min(scale, 850/float32(max(1, ih)))
 		}
-		pw, ph := float32(iw)*scale, float32(ih)*scale
+		pw, ph := min(w, float32(iw)*scale), float32(ih)*scale
 		f.bounds = ui.Rect{X: x + (w-pw)/2, Y: y, W: pw, H: ph}
 		r.x, r.y = x, y+ph+8
 		bottom := y + ph
@@ -240,6 +277,9 @@ func (e *Editor) layoutImage(r *row, o Options) float32 {
 		r.x, r.y = x, y+ph+8
 		r.rect.H = y + ph - r.rect.Y + 18
 		return r.rect.H
+	}
+	if f.resource.Problem == ImageEmbed && !e.printing {
+		return e.layoutEmbedNotice(r, f, x, y, w)
 	}
 	title := i18n.T("无法显示图片：") + f.name
 	if f.resource.Problem == ImageMissing {
@@ -278,7 +318,7 @@ func (e *Editor) layoutImage(r *row, o Options) float32 {
 	if !e.printing {
 		var actions []imageAction
 		if o.RetryImage != nil && f.resource.Problem == ImageRemote {
-			actions = append(actions, imageAction{key: "retry", label: i18n.T("重新加载")})
+			actions = append(actions, imageAction{key: "retry", label: i18n.T("重试")})
 		}
 		if o.ReplaceImage != nil {
 			actions = append(actions, imageAction{key: "choose", label: i18n.T("重新选择图片")})
@@ -316,6 +356,30 @@ func (e *Editor) layoutImage(r *row, o Options) float32 {
 	return r.rect.H
 }
 
+// syncVisibleImages resolves pixels only after block geometry identifies the
+// visible region. Dimensions stay stable while asynchronous decoding finishes.
+func (e *Editor) syncVisibleImages(c *ui.Context, o Options) bool {
+	if o.ProbeImage == nil || o.LoadImage == nil || e.printing {
+		return false
+	}
+	changed := false
+	for i := range e.visibleRows(1) {
+		r := e.indexedRow(i)
+		if r.picture == nil || r.leaf.Block == nil || !r.picture.resource.Deferred {
+			continue
+		}
+		url := r.leaf.Block.URL
+		resource := o.LoadImage(url)
+		e.images[url] = resource
+		r.picture.resource = resource
+		// Errors also replace the loading placeholder with recovery actions.
+		e.ready = false
+		changed = true
+		c.After(0)
+	}
+	return changed
+}
+
 func (e *Editor) paintImage(p *ui.Painter, bounds ui.Rect, row row, t *ui.Theme) {
 	f := row.picture
 	dx, dy := e.visualOffset(row)
@@ -333,7 +397,6 @@ func (e *Editor) paintImage(p *ui.Painter, bounds ui.Rect, row row, t *ui.Theme)
 					p.After(next)
 				}
 			}
-			p.Shadow(r, 8, 0, 2, 10, 0, e.page.ImageShadow)
 			p.Clip(r, 8, func() {
 				p.Image(bitmap, r, ui.Contain)
 				if !e.printing && !e.reduceMotion && !f.resource.LoadedAt.IsZero() {
@@ -361,6 +424,12 @@ func (e *Editor) paintImage(p *ui.Painter, bounds ui.Rect, row row, t *ui.Theme)
 			if ic >= 12 {
 				p.Icon(iconImage, ui.Rect{X: r.X + (r.W-ic)/2, Y: r.Y + (r.H-ic)/2, W: ic, H: ic}, e.page.Placeholder)
 			}
+		} else if f.resource.Problem == ImageEmbed && !e.printing {
+			// The notice: a hairline band, the icon over one line, centered.
+			p.Stroke(r, e.page.TableLine, 8, 1)
+			p.Icon(iconGone, ui.Rect{X: r.X + (r.W-18)/2, Y: r.Y + embedPadY, W: 18, H: 18}, t.Text)
+			tw, _ := f.reason.Size()
+			p.TextLayout(f.reason, r.X+(r.W-tw)/2, r.Y+f.reasonY, t.Text)
 		} else {
 			p.StrokeDashed(r, e.page.Caption, 8, 1)
 			p.Icon(iconImage, ui.Rect{X: r.X + 14, Y: r.Y + 12, W: 16, H: 16}, e.page.Caption)
@@ -417,7 +486,7 @@ func (e *Editor) paintFileDropPreview(p *ui.Painter, bounds ui.Rect, t *ui.Theme
 		return
 	}
 	y := bounds.Y + e.fileOver - 4
-	slot := ui.Rect{X: bounds.X + e.padding, Y: y - 14, W: max(48, e.width-2*e.padding), H: 28}
+	slot := ui.Rect{X: bounds.X + e.padding, Y: y - 14, W: max(48, e.bodyWidth()), H: 28}
 	p.Fill(slot, t.Accent.Alpha(0.06), 7)
 	p.StrokeDashed(slot, t.Accent.Alpha(0.65), 7, 1.25)
 	hint := ui.ShapeText(i18n.T("松手插入图片"), ui.Font{Family: "system-ui", Size: 12, Weight: 500}, 0)
@@ -426,7 +495,7 @@ func (e *Editor) paintFileDropPreview(p *ui.Painter, bounds ui.Rect, t *ui.Theme
 		p.TextLayout(hint, slot.X+(slot.W-hw)/2, slot.Y+(slot.H-hh)/2, t.Accent.Alpha(0.85))
 	}
 
-	if !e.pointerInside {
+	if !e.pointerInside && !e.fileDragInside {
 		return
 	}
 	card := ui.Rect{
@@ -466,20 +535,56 @@ func (e *Editor) imageControls(c *ui.Context, o Options) {
 		row := *e.indexedRow(i)
 		f := row.picture
 		id, src := row.leaf.Block.ID, row.leaf.Block.URL
-		key := c.Key("image:" + id)
+		// Each control takes a key of its own, made from the block's:
+		// Context.Key only names the next control, so keys chained from
+		// one Context would name several alike and collide between two
+		// pictures in view.
+		key := "image:" + id
 		if f.resource.Loading {
-			r := f.bounds
-			ui.Box(key.Key("loading")).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
-				Role(ui.RoleStatus).Label(i18n.T("正在加载图片") + " " + f.name)
+			continue
+		}
+		if f.resource.Problem == ImageEmbed {
+			e.embedNotice(c, key, row, o)
 			continue
 		}
 		if f.resource.Bitmap == nil {
 			r := f.bounds
-			ui.Box(key.Key("status")).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
-				Role(ui.RoleImage).Label(i18n.T("无法显示图片：") + f.name + " · " + row.leaf.Block.Text() + " · " + f.resource.Problem.text()).Tooltip(src)
+			status := ui.Box(c.Key(key+":status")).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
+				Role(ui.RoleImage).Label(i18n.T("无法显示图片：") + f.name + "；" + row.leaf.Block.Text() + "；" + f.resource.Problem.text()).Tooltip(src)
+			// A picture that failed to load can still be picked, replaced,
+			// revealed or deleted (ArcMD 14e92c1).
+			if status.Hovered() {
+				e.hoverID = row.leaf.Owner
+			}
+			if status.Clicked() {
+				e.clearBlocks()
+				if e.imageCaptionID != "" {
+					e.imageCaptionID, e.ready = "", false
+				}
+				e.FocusBlock(id)
+				e.RequestFocus = true
+			}
+			local := f.resource.Local
+			status.ContextMenu(func(m *ui.Menu) {
+				if !e.ReadOnly && o.ReplaceImage != nil {
+					menuAction(m, i18n.T("重新选择图片"), func() { o.ReplaceImage(id, src) })
+				}
+				if o.RevealImage != nil && local {
+					menuAction(m, i18n.T("在文件夹中显示"), func() { o.RevealImage(src) })
+				}
+				if !e.ReadOnly {
+					if o.ReplaceImage != nil || (o.RevealImage != nil && local) {
+						m.Separator()
+					}
+					menuAction(m, i18n.T("删除"), func() {
+						e.deleteAtomicBlock(id, true)
+						e.RequestFocus = true
+					})
+				}
+			})
 		}
 		for _, action := range f.actions {
-			b := e.imageButton(key.Key(action.key), action.label, action.bounds)
+			b := e.imageButton(c.Key(key+":"+action.key), action.label, action.bounds)
 			if b.Clicked() {
 				if action.key == "retry" {
 					o.RetryImage(src)
@@ -490,13 +595,20 @@ func (e *Editor) imageControls(c *ui.Context, o Options) {
 				}
 			}
 		}
+		if f.resource.Loading {
+			continue
+		}
 		if f.resource.Bitmap == nil {
 			continue
 		}
 		r := f.bounds
-		picture := ui.Box(key).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
+		picture := ui.Box(c.Key(key)).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
 			Focusable().Role(ui.RoleButton).Label(i18n.T("查看图片：") + f.name).Tooltip(row.leaf.Block.Text()).Cursor(ui.CursorPointer)
+		if picture.Hovered() {
+			e.hoverID = row.leaf.Owner
+		}
 		if picture.Clicked() {
+			e.imageChosen = id
 			e.FocusBlock(id)
 			if e.imageCaptionID != "" {
 				e.imageCaptionID, e.ready = "", false
@@ -508,7 +620,11 @@ func (e *Editor) imageControls(c *ui.Context, o Options) {
 			}
 			switch ev.Key {
 			case ui.KeyBackspace, ui.KeyDelete:
-				e.DeleteBlock(id)
+				if e.ReadOnly {
+					e.refused = true
+					return true
+				}
+				e.deleteAtomicBlock(id, ev.Key == ui.KeyBackspace)
 			case ui.KeyLeft, ui.KeyUp:
 				e.SetSelection(max(0, row.leaf.Start-1), max(0, row.leaf.Start-1))
 			case ui.KeyRight, ui.KeyDown:
@@ -552,9 +668,11 @@ func (e *Editor) imageControls(c *ui.Context, o Options) {
 				menuAction(m, i18n.T("在文件夹中显示"), func() { o.RevealImage(src) })
 			}
 		})
-		e.imageHandles(c, row)
-		if (picture.Hovered() || picture.Focused() || e.hovered(r, 0)) && r.W >= 100 && r.H >= 56 {
-			button := e.imageButton(key.Key("zoom"), i18n.T("放大查看"), ui.Rect{X: r.X + r.W - 82, Y: r.Y + 8, W: 74, H: 28})
+		e.imageHandles(c, row, picture.FocusVisible())
+		// The zoom button, as the handles, waits for the user to choose the
+		// picture: a click, or the keyboard's focus on it.
+		if (e.imageChosenAt(id) || picture.FocusVisible()) && r.W >= 100 && r.H >= 56 {
+			button := e.imageButton(c.Key(key+":zoom"), i18n.T("放大查看"), ui.Rect{X: r.X + r.W - 82, Y: r.Y + 8, W: 74, H: 28})
 			button.Background(e.page.Popover)
 			if button.Clicked() {
 				open()
@@ -565,7 +683,7 @@ func (e *Editor) imageControls(c *ui.Context, o Options) {
 
 func (e *Editor) imageButton(c *ui.Context, label string, r ui.Rect) ui.Element {
 	b := ui.ButtonBase(c).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
-		Radius(14).Border(1, e.page.TableLine).Label(label).Cursor(ui.CursorPointer)
+		Radius(999).Border(1, e.page.TableLine).Label(label).Cursor(ui.CursorPointer)
 	if b.Hovered() {
 		b.Background(e.page.Hover)
 	}
@@ -579,7 +697,7 @@ func (e *Editor) imageButton(c *ui.Context, label string, r ui.Rect) ui.Element 
 // Explicit typing reveals the editable description; reading and pasting keep
 // filenames and alt text out of a successfully loaded picture's layout.
 func (e *Editor) editImageCaption() {
-	if b := e.Engine.LeafAt(e.Caret).Block; b.Kind == "image" {
+	if b := e.Engine.LeafAt(e.Caret).Block; b.Kind == "image" && !isWhiteboardEmbed(b) {
 		if e.captionedImages == nil {
 			e.captionedImages = map[string]bool{}
 		}
@@ -602,12 +720,12 @@ func (e *Editor) imagePreview(c *ui.Context) {
 			Duration: 150 * time.Millisecond,
 			Enter:    &ui.Motion{Opacity: 0},
 		})
-		panel.Size(w, h).Padding(12).Gap(10).Radius(12).Background(c.Theme().Background).Label(i18n.T("图片预览")).
+		panel.Size(w, h).Padding(20).Gap(16).Radius(12).Background(c.Theme().Background).Label(i18n.T("图片预览")).
 			Transition(ui.ElementTransition{
 				Duration: 165 * time.Millisecond,
 				Enter:    &ui.Motion{Opacity: 0, Scale: 0.97},
 			})
-		ui.Row(c).Height(32).Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Height(32).Gap(12).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, v.name).Grow(1).MinWidth(0).MaxLines(1).FontSize(14).FontWeight(600)
 			label := i18n.T("原始大小")
 			if v.actual {
@@ -632,4 +750,114 @@ func (e *Editor) imagePreview(c *ui.Context) {
 		})
 		e.imageCanvas(c, w-24, h-66)
 	})
+}
+
+// embedPadY is the room above the notice's icon and below its last line.
+const embedPadY = 18
+
+// layoutEmbedNotice lays out an embed that cannot show, as the reference
+// apps show a post that is gone: the icon over one line in a band the
+// width of the text. While its address is edited (embedEdit), an input
+// takes a line under the text.
+func (e *Editor) layoutEmbedNotice(r *row, f *imageFigure, x, y, w float32) float32 {
+	b := r.leaf.Block
+	f.reason = ui.ShapeText(f.resource.Problem.text(), ui.Font{Family: "system-ui", Size: 14, LineHeight: 1.45}, max(1, w-28))
+	_, th := f.reason.Size()
+	f.reasonY = embedPadY + 18 + 6
+	h := f.reasonY + th + embedPadY
+	if e.embedEdit.id == b.ID {
+		h += embedInputH + 10
+	}
+	f.bounds = ui.Rect{X: x, Y: y, W: w, H: h}
+	r.x, r.y = x, y+h+8
+	if e.captionVisible(b) {
+		_, ch := r.layout.Size()
+		r.rect.H = r.y + max(20, ch) - r.rect.Y + 18
+	} else {
+		r.rect.H = y + h - r.rect.Y + 18
+	}
+	return r.rect.H
+}
+
+// embedInputH is the height of the address input in an embed's notice.
+const embedInputH = 30
+
+// embedNotice makes an embed's notice act: a click, Enter or Space opens
+// its address for editing, so the block stays editable although nothing
+// shows; Backspace and Delete take the block out as for a picture. In the
+// input, Enter replaces the address and Escape or leaving it closes it.
+func (e *Editor) embedNotice(c *ui.Context, key string, row row, o Options) {
+	f := row.picture
+	id, src := row.leaf.Block.ID, row.leaf.Block.URL
+	r := f.bounds
+	label := f.resource.Problem.text() + "：" + src
+	notice := ui.Box(c.Key(key+":notice")).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).
+		Focusable().Role(ui.RoleButton).Label(label).Tooltip(src).Cursor(ui.CursorPointer)
+	editing := e.embedEdit.id == id && !e.ReadOnly
+	if e.ReadOnly {
+		// Nothing opens on a read-only page, so the notice shows no hand.
+		notice.Cursor(ui.CursorDefault)
+	}
+	open := func() {
+		if e.ReadOnly {
+			return
+		}
+		e.FocusBlock(id)
+		e.embedEdit.id, e.embedEdit.draft, e.ready = id, src, false
+	}
+	if notice.Clicked() && !editing {
+		open()
+	}
+	notice.HandleInput(func(ev ui.InputEvent) bool {
+		if ev.Kind != ui.InputKeyDown || editing {
+			return false
+		}
+		switch ev.Key {
+		case ui.KeyEnter, ui.KeySpace:
+			open()
+		case ui.KeyBackspace, ui.KeyDelete:
+			if e.ReadOnly {
+				return false
+			}
+			e.DeleteBlock(id)
+			e.RequestFocus = true
+		default:
+			return false
+		}
+		return true
+	})
+	if notice.FocusVisible() {
+		notice.Border(2, c.Theme().Accent).Radius(8)
+	}
+	if !editing {
+		return
+	}
+	in := ui.TextInput(c.Key(key+":address"), &e.embedEdit.draft).Label(i18n.T("嵌入地址")).FontSize(13).
+		Absolute().Left(r.X+14).Top(r.Y+r.H-embedPadY-embedInputH).Size(r.W-28, embedInputH).AutoFocus()
+	close := func() { e.embedEdit.id, e.embedEdit.draft, e.ready = "", "", false }
+	switch {
+	case in.Submitted():
+		if next := strings.TrimSpace(e.embedEdit.draft); next != "" && next != src {
+			e.ReplaceImage(id, src, next)
+		}
+		close()
+	case in.Focused() && c.Shortcut(0, ui.KeyEscape), in.FocusLeft():
+		close()
+	}
+}
+
+func (e *Editor) ClearImages() {
+	if e == nil {
+		return
+	}
+	for _, section := range e.noteSections {
+		if section.editor != nil {
+			section.editor.ClearImages()
+		}
+	}
+	e.noteSections = nil
+	clear(e.images)
+	clear(e.htmls)
+	clear(e.cache)
+	e.images = nil
 }

@@ -1,9 +1,12 @@
 package editor
 
-// Tables show bars above their columns and left of their rows: a press on
-// a bar selects its row or column and shows a toolbar to insert beside it
-// or delete it; dragging a row bar reorders rows with live sliding neighbors;
-// a "+" pin on a boundary previews a dashed seam and inserts a line there.
+// Tables keep a strip above their columns and left of their rows that
+// paints nothing: the pointer over it turns to a hand, a press selects the
+// row or column (its cells tinted inside the grid) and shows a toolbar to
+// insert beside it, sort or delete it, and a drag moves it with live
+// sliding neighbors; a "+" pin on a boundary, drawn only under the pointer
+// in the page's neutral ink, inserts a line there. A cell's context menu
+// does the same for the caret's row and column.
 
 import (
 	"fmt"
@@ -87,10 +90,30 @@ func (e *Editor) barsShown(d decoration) bool {
 	return e.hovered(ui.Rect{X: d.rect.X - 24, Y: d.rect.Y - 24, W: d.rect.W + 24, H: d.rect.H + 24}, 0)
 }
 
+// tableStripAt reports whether x, y is on table d's pins or bars, where
+// tableControl acts.
+func (e *Editor) tableStripAt(d decoration, x, y float32) bool {
+	if len(d.cols) < 2 || !e.barsShown(d) {
+		return false
+	}
+	in := func(r ui.Rect) bool { return x >= r.X && x <= r.X+r.W && y >= r.Y && y <= r.Y+r.H }
+	for k := range d.cols {
+		if in(pin(d, true, k)) || k < len(d.cols)-1 && in(columnBar(d, k)) {
+			return true
+		}
+	}
+	for k := range d.rows {
+		if in(pin(d, false, k)) || k < len(d.rows)-1 && in(rowBar(d, k)) {
+			return true
+		}
+	}
+	return false
+}
+
 // hoveredPin is the boundary pin under the pointer, if any.
 func (e *Editor) hoveredPin(d decoration) (cols bool, k int, ok bool) {
 	p := e.pointer
-	if !e.pointerInside || e.dragging || e.tableDrag.holding || e.tableColDrag.holding || e.resizing != nil {
+	if !e.pointerInside || e.selecting() || e.tableDrag.holding || e.tableColDrag.holding || e.resizing != nil {
 		return false, 0, false
 	}
 	near := func(r ui.Rect) bool { return p.X >= r.X && p.X <= r.X+r.W && p.Y >= r.Y && p.Y <= r.Y+r.H }
@@ -221,8 +244,11 @@ func clampedResizeDelta(r *columnHandle, resizeX float32, movedFar bool) (delta 
 		return 0, false
 	}
 	raw := resizeX - r.x
-	lo := 48 - r.widths[r.col]
-	hi := r.widths[r.col+1] - 48
+	// Neither column narrows below what its cell text needs to wrap
+	// inside it; a column already under that cannot be squeezed further.
+	floor := tableColumnMin(14)
+	lo := min(0, floor-r.widths[r.col])
+	hi := max(0, r.widths[r.col+1]-floor)
 	equalDelta := (r.widths[r.col+1] - r.widths[r.col]) * 0.5
 	if equalDelta >= lo && equalDelta <= hi && abs32(raw-equalDelta) <= 6 && (abs32(equalDelta) > 1 || movedFar) {
 		return equalDelta, true
@@ -428,8 +454,9 @@ func (e *Editor) cellEnter() bool {
 	return true
 }
 
-// paintTables draws the bars, pins, dashed seam previews, row/column drag slots,
-// and live column-width resize feedback.
+// paintTables draws the selected line's cells, the pin under the pointer
+// with its dashed seam, row/column drag slots and live column-width resize
+// feedback; the strips around the grid paint nothing.
 func (e *Editor) paintTables(p *ui.Painter, bounds ui.Rect) {
 	pg := e.page
 	for i := range e.visibleDecorations(24) {
@@ -445,7 +472,6 @@ func (e *Editor) paintTables(p *ui.Painter, bounds ui.Rect) {
 			return r
 		}
 		sel := e.tableSel
-		selected := func(rows bool, i int) bool { return sel.ok && sel.id == d.id && sel.rows == rows && sel.index == i }
 		// The selected line's cells, red while its delete is under the
 		// pointer.
 		if sel.ok && sel.id == d.id {
@@ -466,26 +492,6 @@ func (e *Editor) paintTables(p *ui.Painter, bounds ui.Rect) {
 		if id, r, ok := e.cellRange(); ok && id == d.id {
 			cells := ui.Rect{X: d.cols[r.Col0], Y: d.rows[r.Row0], W: d.cols[r.Col1+1] - d.cols[r.Col0], H: d.rows[r.Row1+1] - d.rows[r.Row0]}
 			p.Clip(offset(d.rect), 8, func() { p.Fill(offset(cells), pg.CellSelected, 0) })
-		}
-		for i := 0; i < len(d.cols)-1; i++ {
-			cb := columnBar(d, i)
-			cx := e.tableColVisualDX(d.id, i)
-			if e.tableColDrag.active && e.tableColDrag.id == d.id && e.tableColDrag.from == i {
-				cx += e.tableColDrag.x - e.tableColDrag.startX
-			}
-			vis := offset(cb)
-			vis.X += cx
-			e.paintBar(p, vis, cb, selected(false, i) || e.tableColDrag.active && e.tableColDrag.id == d.id && e.tableColDrag.from == i)
-		}
-		for i := 0; i < len(d.rows)-1; i++ {
-			rb := rowBar(d, i)
-			ry := e.tableRowVisualDY(d.id, i)
-			if e.tableDrag.active && e.tableDrag.id == d.id && e.tableDrag.from == i {
-				ry += e.tableDrag.y - e.tableDrag.startY
-			}
-			vis := offset(rb)
-			vis.Y += ry
-			e.paintBar(p, vis, rb, selected(true, i) || e.tableDrag.active && e.tableDrag.id == d.id && e.tableDrag.from == i)
 		}
 		if e.tableColDrag.active && e.tableColDrag.id == d.id && e.tableColDrag.from < len(d.cols)-1 {
 			dragW := d.cols[e.tableColDrag.from+1] - d.cols[e.tableColDrag.from]
@@ -516,17 +522,15 @@ func (e *Editor) paintTables(p *ui.Painter, bounds ui.Rect) {
 		}
 		if cols, k, ok := e.hoveredPin(d); ok {
 			r := offset(pin(d, cols, k))
+			// Under the pointer only, in neutral ink: hover adds no accent.
+			slot := ui.Rect{X: bounds.X + d.rect.X, Y: r.Y + 4, W: d.rect.W, H: 8}
 			if cols {
-				slot := ui.Rect{X: r.X + 4, Y: bounds.Y + d.rect.Y + ownerDY, W: 8, H: d.rect.H}
-				p.Fill(slot, pg.Marker.Alpha(0.10), 3)
-				p.StrokeDashed(slot, pg.Marker.Alpha(0.75), 3, 1)
-			} else {
-				slot := ui.Rect{X: bounds.X + d.rect.X, Y: r.Y + 4, W: d.rect.W, H: 8}
-				p.Fill(slot, pg.Marker.Alpha(0.10), 3)
-				p.StrokeDashed(slot, pg.Marker.Alpha(0.75), 3, 1)
+				slot = ui.Rect{X: r.X + 4, Y: bounds.Y + d.rect.Y + ownerDY, W: 8, H: d.rect.H}
 			}
-			p.Fill(r, pg.Marker, 8)
-			p.Icon(iconPlus, ui.Rect{X: r.X + 3, Y: r.Y + 3, W: 10, H: 10}, pg.OnMarker)
+			p.StrokeDashed(slot, pg.Caption.Alpha(0.6), 3, 1)
+			p.Fill(r, pg.Popover, 8)
+			p.Stroke(r, pg.Caption.Alpha(0.6), 8, 1)
+			p.Icon(iconPlus, ui.Rect{X: r.X + 3, Y: r.Y + 3, W: 10, H: 10}, pg.Caption)
 		}
 	}
 }
@@ -565,26 +569,6 @@ func (e *Editor) paintColumnResizePreview(p *ui.Painter, bounds ui.Rect, d decor
 		p.Stroke(pill, lineColor.Alpha(0.85), 6, 1)
 	}
 	p.RichText(pill.X+7, pill.Y+(ph-th)/2, 0, span)
-}
-
-// paintBar draws one bar segment at r (local is its page rectangle).
-func (e *Editor) paintBar(p *ui.Painter, r, local ui.Rect, selected bool) {
-	pg := e.page
-	fill := pg.BarFill
-	switch {
-	case selected && e.tableDanger:
-		fill = pg.Danger
-	case selected:
-		fill = pg.BarSelected
-	case e.hovered(local, 0):
-		fill = pg.BarHover
-	}
-	if r.W > r.H {
-		r.X, r.W = r.X+1, r.W-2
-	} else {
-		r.Y, r.H = r.Y+1, r.H-2
-	}
-	p.Fill(r, fill, 3)
 }
 
 // tableControl runs a press on table d's pins or bars.
@@ -679,7 +663,7 @@ func (e *Editor) caretCell() (*document.Block, bool) {
 
 // cellFillButton opens the cell background panel.
 func (e *Editor) cellFillButton(c *ui.Context) {
-	b := ui.ButtonBase(c.Key("table:fill")).Size(24, 24).Radius(4).Center().Label(i18n.T("单元格背景颜色")).Tooltip(i18n.T("单元格背景颜色")).KeepFocus().Cursor(ui.CursorPointer)
+	b := ui.ButtonBase(c.Key("table:fill")).Size(24, 24).Radius(8).Center().Label(i18n.T("单元格背景颜色")).Tooltip(i18n.T("单元格背景颜色")).KeepFocus().Cursor(ui.CursorPointer)
 	if b.Hovered() || e.cellFillOpen {
 		b.Background(e.page.Hover)
 	}
@@ -696,11 +680,11 @@ func (e *Editor) cellFillPanel(c *ui.Context, x, y float32, id string, r documen
 	}
 	t := c.Theme()
 	pg := e.page
-	panel := ui.Column(c.Key("cell-fill-panel")).Absolute().Left(max(8, x)).Top(y).Width(230).Padding(4, 10, 12, 10)
+	panel := ui.Column(c.Key("cell-fill-panel")).Absolute().Left(max(8, x)).Top(y).Width(230).Padding(8, 16, 20, 16)
 	e.popover(c, panel).Children(func() {
-		ui.Text(c, i18n.T("单元格背景颜色")).FontSize(12).TextColor(t.Text).Margin(7, 0, 4, 0)
+		ui.Text(c, i18n.T("单元格背景颜色")).FontSize(12).TextColor(t.Text).Margin(12, 0, 8, 0)
 		names := append([]string{""}, document.TextHighlights...)
-		ui.Column(c).Gap(4).Children(func() {
+		ui.Column(c).Gap(8).Children(func() {
 			for row := 0; row < len(names); row += 8 {
 				ui.Row(c.Key(row)).Justify(ui.SpaceBetween).Children(func() {
 					for _, name := range names[row:min(row+8, len(names))] {
@@ -708,14 +692,14 @@ func (e *Editor) cellFillPanel(c *ui.Context, x, y float32, id string, r documen
 						if name != "" {
 							label = i18n.T("单元格背景：") + ColorName(name, true)
 						}
-						s := ui.ButtonBase(c.Key("cf:"+name)).Size(26, 26).Radius(4).Center().Label(label).Tooltip(label).KeepFocus().Cursor(ui.CursorPointer)
+						s := ui.ButtonBase(c.Key("cf:"+name)).Size(26, 26).Radius(8).Center().Label(label).Tooltip(label).KeepFocus().Cursor(ui.CursorPointer)
 						if current == name {
 							s.Border(2, pg.CodeHover)
 						} else if s.Hovered() {
 							s.Background(pg.Hover)
 						}
 						s.Children(func() {
-							box := ui.Box(c).Size(22, 22).Radius(2).Border(1, pg.Hover)
+							box := ui.Box(c).Size(22, 22).Radius(8).Border(1, pg.Hover)
 							if name == "" {
 								box.Background(t.Background).Center().Children(func() {
 									ui.Icon(c, iconSlash).FontSize(20).TextColor(pg.Placeholder)
@@ -755,10 +739,15 @@ func (e *Editor) tableToolbar(c *ui.Context, surface ui.Element) {
 		return
 	}
 	sel := e.tableSel
-	x, y := d.cols[sel.index], d.rect.Y-tableBarGap-tableBar-46
+	// A row selection must not index the column edges with its row number:
+	// a table with more rows than columns would panic here.
+	x, y := d.rect.X, d.rect.Y-tableBarGap-tableBar-46
 	before, after, remove := i18n.T("在左侧插入列"), i18n.T("在右侧插入列"), i18n.T("删除列")
 	beforeIcon, afterIcon := iconInsertLeft, iconInsertRight
 	lines := document.CellRange{Row0: 0, Col0: sel.index, Row1: len(d.rows) - 2, Col1: sel.index}
+	if !sel.rows {
+		x = d.cols[sel.index]
+	}
 	if sel.rows {
 		x, y = d.rect.X, d.rows[sel.index]-46
 		before, after, remove = i18n.T("在上方插入行"), i18n.T("在下方插入行"), i18n.T("删除行")
@@ -766,7 +755,7 @@ func (e *Editor) tableToolbar(c *ui.Context, surface ui.Element) {
 		lines = document.CellRange{Row0: sel.index, Col0: 0, Row1: sel.index, Col1: len(d.cols) - 2}
 	}
 	ui.Overlay(c, func() {
-		bar := ui.Row(c.Key("table-toolbar")).Absolute().Left(bounds.X + x).Top(bounds.Y + y).Height(40).PaddingX(8).Gap(8).AlignItems(ui.Center)
+		bar := ui.Row(c.Key("table-toolbar")).Absolute().Left(bounds.X + x).Top(bounds.Y + y).Height(40).PaddingX(12).Gap(12).AlignItems(ui.Center)
 		e.popover(c, bar).Children(func() {
 			insert := func(at int) {
 				id, rows := sel.id, sel.rows
@@ -798,8 +787,51 @@ func (e *Editor) tableToolbar(c *ui.Context, surface ui.Element) {
 					}
 				}
 			}
+			e.tableAlignButton(c, "table:align", sel.id, lines)
+			more := markButton(c, e.page, "table:more", iconMore, i18n.T("更多表格操作"), false)
+			more.Menu(func(m *ui.Menu) {
+				id, rows, at := sel.id, sel.rows, sel.index
+				done := func() {
+					e.tableSel, e.tableDanger = tableSelection{}, false
+					e.sync()
+					e.RequestFocus = true
+				}
+				copyLabel, clearLabel := i18n.T("复制此列"), i18n.T("清空此列")
+				back, forward := i18n.T("左移"), i18n.T("右移")
+				last := len(d.cols) - 2
+				if rows {
+					copyLabel, clearLabel = i18n.T("复制此行"), i18n.T("清空此行")
+					back, forward = i18n.T("上移"), i18n.T("下移")
+					last = len(d.rows) - 2
+				}
+				if m.Item(copyLabel).Chosen() {
+					e.Engine.DuplicateTableLine(id, rows, at)
+					done()
+				}
+				if m.Item(clearLabel).Chosen() {
+					e.Engine.ClearCells(id, lines)
+					done()
+				}
+				m.Separator()
+				move := func(to int) {
+					if rows {
+						e.Engine.MoveTableRow(id, at, to)
+					} else {
+						e.Engine.MoveTableColumn(id, at, to)
+					}
+					e.sync()
+					e.tableSel.index = to
+					e.RequestFocus = true
+				}
+				if m.Item(back).Disabled(at == 0).Chosen() {
+					move(at - 1)
+				}
+				if m.Item(forward).Disabled(at >= last).Chosen() {
+					move(at + 1)
+				}
+			})
 			ui.Box(c).Size(1, 20).Background(c.Theme().Border)
-			del := ui.ButtonBase(c.Key("table:delete")).Size(24, 24).Radius(4).Center().Label(remove).Tooltip(remove + " (⌫)").KeepFocus().Cursor(ui.CursorPointer)
+			del := ui.ButtonBase(c.Key("table:delete")).Size(24, 24).Radius(8).Center().Label(remove).Tooltip(remove + " (⌫)").KeepFocus().Cursor(ui.CursorPointer)
 			e.tableDanger = del.Hovered()
 			if e.tableDanger {
 				del.Background(e.page.DangerCell)
@@ -839,7 +871,7 @@ func (e *Editor) cellToolbar(c *ui.Context, bounds ui.Rect, id string, r documen
 	x, y := d.cols[r.Col0], d.rows[r.Row0]-46
 	current := table.Children[r.Row0].Children[r.Col0].Background
 	ui.Overlay(c, func() {
-		bar := ui.Row(c.Key("cell-toolbar")).Absolute().Left(bounds.X + x).Top(bounds.Y + y).Height(40).PaddingX(8).Gap(8).AlignItems(ui.Center)
+		bar := ui.Row(c.Key("cell-toolbar")).Absolute().Left(bounds.X + x).Top(bounds.Y + y).Height(40).PaddingX(12).Gap(12).AlignItems(ui.Center)
 		e.popover(c, bar).Children(func() {
 			if !single && markButton(c, e.page, "cell:merge", iconMerge, i18n.T("合并单元格"), false).Clicked() {
 				e.Engine.MergeCells(id, r)
@@ -860,8 +892,35 @@ func (e *Editor) cellToolbar(c *ui.Context, bounds ui.Rect, id string, r documen
 				e.RequestFocus = true
 			}
 			e.cellFillButton(c)
+			e.tableAlignButton(c, "cell:align", id, r)
+			if markButton(c, e.page, "cell:clear", iconEraser, i18n.T("清空单元格内容"), false).Clicked() {
+				e.Engine.ClearCells(id, r)
+				e.sync()
+				e.RequestFocus = true
+			}
 		})
 		e.cellFillPanel(c, bounds.X+x, bounds.Y+y+44, id, r, current)
+	})
+}
+
+// tableAlignButton aligns the text of the cells r of table id from a menu.
+func (e *Editor) tableAlignButton(c *ui.Context, key, id string, r document.CellRange) {
+	current := ""
+	if table := e.blockByID(id); table != nil && r.Row0 < len(table.Children) && r.Col0 < len(table.Children[r.Row0].Children) {
+		current = table.Children[r.Row0].Children[r.Col0].Align
+	}
+	icon := map[string]*ui.SVG{"center": iconAlignCenter, "right": iconAlignRight}[current]
+	if icon == nil {
+		icon = iconAlignLeft
+	}
+	markButton(c, e.page, key, icon, i18n.T("单元格对齐"), false).Menu(func(m *ui.Menu) {
+		for _, a := range []struct{ name, value string }{{i18n.T("左对齐"), "left"}, {i18n.T("居中对齐"), "center"}, {i18n.T("右对齐"), "right"}} {
+			if m.Item(a.name).Checked(current == a.value || a.value == "left" && current == "").Chosen() {
+				e.Engine.AlignCells(id, r, a.value)
+				e.sync()
+				e.RequestFocus = true
+			}
+		}
 	})
 }
 

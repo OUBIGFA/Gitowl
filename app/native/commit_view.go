@@ -19,13 +19,16 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 	// label stays) to keep a usable code viewport. Padding is unchanged so Save
 	// keeps its exact position when review opens.
 	compact := height < 700
-	margin, gap := float32(16), float32(8)
-	if compact {
+	tight := height < 660
+	margin, padTop, gap := float32(16), float32(16), float32(8)
+	if tight {
+		margin, padTop, gap = 4, 8, 4
+	} else if compact {
 		margin, gap = 8, 8
 	}
 	// One separator distinguishes review from writing; the inputs own their
 	// borders, so the draft is not another card enclosing smaller cards.
-	ui.Column(c.Key("commit-form:"+a.repo.Path)).Shrink(0).FillWidth().Margin(margin, 0, 0, 0).Padding(16, 0, 0, 0).Gap(gap).
+	ui.Column(c.Key("commit-form:"+a.repo.Path)).Shrink(0).FillWidth().Margin(margin, 0, 0, 0).Padding(padTop, 0, 0, 0).Gap(gap).
 		BorderWidth(1, 0, 0, 0).BorderColor(workspaceHairline(c)).
 		OnShortcut(ui.Ctrl, ui.KeyEnter, a.saveVersion).Children(func() {
 		// Sources and output language remain visible; they are negotiated and
@@ -93,7 +96,14 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 				if compact {
 					editorHeight = c.Theme().Rem(40.0 / 15)
 				}
-				ui.TextArea(c.Key("commit-description"), &a.commitDescription).FillWidth().Height(editorHeight).MinHeight(editorHeight).MaxHeight(editorHeight).Padding(12, 12).
+				if tight {
+					editorHeight = c.Theme().Rem(36.0 / 15)
+				}
+				descPadY := float32(12)
+				if tight {
+					descPadY = 8
+				}
+				ui.TextArea(c.Key("commit-description"), &a.commitDescription).FillWidth().Height(editorHeight).MinHeight(editorHeight).MaxHeight(editorHeight).Padding(descPadY, 12).
 					Placeholder(tx.DescriptionPlaceholder()).Label(tx.VersionDescription()).KeepScrollbars(true).Disabled(a.composerLocked()).OnChange(a.generationDraftEdited)
 			})
 		}

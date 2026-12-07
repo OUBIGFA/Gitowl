@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/solar"
 	"strings"
 	"time"
 	"unicode"
@@ -28,9 +29,8 @@ const (
 )
 
 var (
-	iconBookmark = solar("bookmark")
-	// A set bookmark is the same Solar glyph in its Bold style.
-	iconBookmarkFilled = solar("bookmark-bold")
+	iconBookmark       = solar.Must("bookmark")
+	iconBookmarkFilled = solar.Must("bookmark@bold")
 )
 
 // bookmarkState is the page's share of the bookmarks: which blocks have
@@ -46,8 +46,14 @@ type bookmarkState struct {
 	// reveal is the block RevealBlock asked for, scrolled to once laid out;
 	// quiet skips moving focus/flashing when syncing reading mode scroll;
 	// flash the block lit up since flashAt.
-	reveal  string
-	quiet   bool
+	reveal string
+	quiet  bool
+	// revealFrac is how far into the revealed block a quiet reveal
+	// scrolls, a share of its height; 0 keeps the block just below the top.
+	revealFrac float32
+	// waits counts the frames a quiet reveal waited for the page's
+	// scroll range to reach it.
+	waits   int
 	flash   string
 	flashAt time.Time
 	// renaming is the outline entry whose label is being typed.
@@ -131,6 +137,32 @@ func (e *Editor) RevealBlock(id string) {
 	e.RequestFocus = true
 }
 
+// ReadingBlock is the index of the top-level block at the top of the view,
+// where reading stands; 0 at the top of the page.
+func (e *Editor) ReadingBlock() int {
+	anchor := e.resizeAnchor()
+	if anchor.id == "" {
+		return 0
+	}
+	if leaf, ok := e.Engine.LeafByID(anchor.id); ok {
+		for i, b := range e.Doc.Blocks {
+			if b.ID == leaf.Owner {
+				return i
+			}
+		}
+	}
+	return 0
+}
+
+// ScrollToReadingBlock brings the top-level block at index i, as
+// ReadingBlock gave it, to the top of the view once laid out; an index the
+// document no longer has leaves the view at the top.
+func (e *Editor) ScrollToReadingBlock(i int) {
+	if i > 0 && i < len(e.Doc.Blocks) {
+		e.ScrollToBlock(e.Doc.Blocks[i].ID)
+	}
+}
+
 // ScrollToBlock places the top-level block near the top of the viewport once
 // laid out, without stealing selection or flashing it.
 func (e *Editor) ScrollToBlock(id string) {
@@ -139,6 +171,46 @@ func (e *Editor) ScrollToBlock(id string) {
 	}
 	e.bookmarks.reveal = id
 	e.bookmarks.quiet = true
+	e.bookmarks.revealFrac = 0
+	e.bookmarks.waits = 0
+}
+
+// ReadingPlace is where reading stands more finely than ReadingBlock: the
+// top-level block at the top of the view and how far into it the view's
+// top is, a share of its height. A file of one long block, as a source
+// file is, keeps its place so. It is 0, 0 at the top of the page.
+func (e *Editor) ReadingPlace() (int, float32) {
+	i := e.ReadingBlock()
+	if e.Scroll.Y <= 0 || i >= len(e.Doc.Blocks) {
+		return 0, 0
+	}
+	span, ok := e.blockSpan(e.Doc.Blocks[i].ID)
+	if !ok || span.H <= 0 {
+		return i, 0
+	}
+	top := span.Y + 4
+	return i, min(max((e.Scroll.Y-top)/span.H, 0), 0.999)
+}
+
+// ScrollToReadingPlace brings the view back to a place ReadingPlace gave,
+// once laid out; a block the document no longer has leaves the view at
+// the top.
+func (e *Editor) ScrollToReadingPlace(i int, frac float32) {
+	if i < 0 || i >= len(e.Doc.Blocks) || i == 0 && frac <= 0 {
+		return
+	}
+	b := e.Doc.Blocks[i]
+	if frac > 0 && b.Kind == "code" {
+		// Read to inside a code block, it was open: a folded one would be
+		// too short to scroll into.
+		if e.codeOpen == nil {
+			e.codeOpen = map[string]bool{}
+		}
+		e.codeOpen[b.ID] = true
+		e.ready = false
+	}
+	e.ScrollToBlock(b.ID)
+	e.bookmarks.revealFrac = min(max(frac, 0), 0.999)
 }
 
 // ActiveOrTopBlockID returns the top-level block owning the caret when it is
@@ -188,13 +260,32 @@ func (e *Editor) revealPending(c *ui.Context) {
 	if b.reveal == "" {
 		return
 	}
-	id, quiet := b.reveal, b.quiet
-	b.reveal, b.quiet = "", false
+	if _, ok := e.handleIDs[b.reveal]; !ok && len(e.handles) == 0 {
+		// A page not laid out yet, as one just opened, has no blocks to
+		// find: the reveal waits for the frame that lays it out.
+		c.After(0)
+		return
+	}
+	id, quiet, frac := b.reveal, b.quiet, b.revealFrac
+	b.reveal, b.quiet, b.revealFrac = "", false, 0
 	if hi, ok := e.handleIDs[id]; ok {
 		h := *e.indexedHandle(hi)
 		if quiet {
+			y := max(0, h.top-48)
+			if span, ok := e.blockSpan(id); ok && frac > 0 {
+				y = max(0, h.top+frac*span.H)
+			}
+			if y > e.Scroll.MaxY+1 && b.waits < 4 {
+				// The scroll box of a page just opened does not reach this far
+				// yet and would pull the view back: try again next frame.
+				b.reveal, b.quiet, b.revealFrac = id, quiet, frac
+				b.waits++
+				c.After(0)
+				return
+			}
+			b.waits = 0
 			e.scrollGlide = scrollGlideState{}
-			e.Scroll.Y = max(0, h.top-48)
+			e.Scroll.Y = y
 			c.After(0)
 			return
 		}
@@ -214,7 +305,7 @@ func (e *Editor) blockSpan(id string) (ui.Rect, bool) {
 		if j+1 < len(e.handles) {
 			bottom = e.indexedHandle(j + 1).top
 		}
-		return ui.Rect{X: e.padding - 8, Y: h.top - 4, W: e.width - 2*e.padding + 16, H: bottom - h.top}, true
+		return ui.Rect{X: e.padding - 8, Y: h.top - 4, W: e.bodyWidth() + 16, H: bottom - h.top}, true
 	}
 	return ui.Rect{}, false
 }
@@ -272,7 +363,7 @@ func (e *Editor) bookmarkMarks(c *ui.Context) {
 		return
 	}
 	t := c.Theme()
-	x := e.width - e.padding + 12
+	x := e.width - e.rightPadding + 12
 	ghost := ""
 	winTop := e.Scroll.Y - 1200
 	winBottom := e.Scroll.Y + max(e.viewport, 900) + 64
@@ -303,7 +394,7 @@ func (e *Editor) bookmarkMarks(c *ui.Context) {
 			color = t.Text.Alpha(.3)
 		}
 		mark := ui.ButtonBase(c.Key("bookmark-mark:"+id)).Absolute().Left(x).Top(top).Size(bookmarkMark, bookmarkMark).
-			Radius(4).Center().Label(label).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
+			Radius(8).Center().Label(label).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
 		if mark.Hovered() {
 			mark.Background(t.Text.Alpha(.06))
 			color = t.Accent
@@ -345,7 +436,7 @@ func (e *Editor) bookmarkSection(c *ui.Context) {
 		return
 	}
 	t := c.Theme()
-	ui.Row(c.Key("outline-bookmarks")).Height(outlineRow).Padding(0, 8, 0, 8).Margin(12, 0, 0, 0).AlignItems(ui.Center).Children(func() {
+	ui.Row(c.Key("outline-bookmarks")).Height(outlineRow).Padding(0, 12, 0, 12).Margin(20, 0, 0, 0).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, i18n.T("书签 · ")+itoa(len(blocks))).FontSize(12).FontWeight(500).TextColor(t.Text.Alpha(.5))
 	})
 	for _, block := range blocks {
@@ -367,7 +458,7 @@ func (e *Editor) bookmarkSection(c *ui.Context) {
 		}
 		if b.renaming == id {
 			input := ui.TextInput(c.Key("bookmark-name:"+id), &b.name).Placeholder(BlockExcerpt(block)).
-				Label(i18n.T("书签名称")).FontSize(14).Padding(4, 8)
+				Label(i18n.T("书签名称")).FontSize(14).Padding(8, 12)
 			// The field asks for the focus until it has it; only then does
 			// leaving it keep the name.
 			if !b.focused {
@@ -391,7 +482,7 @@ func (e *Editor) bookmarkSection(c *ui.Context) {
 			}
 			continue
 		}
-		row := ui.ButtonBase(c.Key("outline-bookmark:"+id)).Height(height).Radius(6).Padding(0, 4, 0, 8).
+		row := ui.ButtonBase(c.Key("outline-bookmark:"+id)).Height(height).Radius(8).Padding(0, 8, 0, 12).
 			Label(i18n.T("跳到书签 ") + title).Tooltip(title).KeepFocus().Cursor(ui.CursorPointer)
 		hovered := row.Hovered()
 		if hovered {
@@ -407,7 +498,7 @@ func (e *Editor) bookmarkSection(c *ui.Context) {
 		})
 		removed := false
 		row.Children(func() {
-			ui.Row(c).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Grow(1).MinWidth(0).Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Icon(c, iconBookmark).FontSize(13).TextColor(t.Accent.Alpha(.8))
 				if formula != nil {
 					ui.Box(c.Key("bookmark-formula:" + id)).Height(height).MinWidth(0).Shrink(1).Grow(1).
@@ -416,7 +507,7 @@ func (e *Editor) bookmarkSection(c *ui.Context) {
 					ui.Text(c, title).FontSize(14).TextColor(t.Text.Alpha(.72)).SingleLine().MinWidth(0).Shrink(1).Grow(1)
 				}
 				if hovered {
-					x := ui.ButtonBase(c.Key("outline-bookmark-remove:"+id)).Size(20, 20).Radius(4).Center().
+					x := ui.ButtonBase(c.Key("outline-bookmark-remove:"+id)).Size(20, 20).Radius(8).Center().
 						Label(i18n.T("移除书签")).Tooltip(i18n.T("移除书签")).KeepFocus().Cursor(ui.CursorPointer)
 					color := t.Text.Alpha(.45)
 					if x.Hovered() {

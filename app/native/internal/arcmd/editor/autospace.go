@@ -1,10 +1,8 @@
 package editor
 
 import (
-	"unicode"
-	"unicode/utf8"
-
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/document"
+	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/editrules"
 )
 
 // spaced puts a space before text typed at a collapsed caret where it
@@ -17,24 +15,10 @@ func (e *Editor) spaced(text string, at int) string {
 		return text
 	}
 	leaf := e.Engine.LeafAt(at)
-	if k := leaf.Block.Kind; k == "code" || k == "raw" || k == "math" || e.Engine.CurrentStyle().Code {
+	if k := leaf.Block.Kind; k == "code" || k == "raw" || k == "math" || e.Engine.CurrentStyle().Code || e.Engine.CurrentStyle().Kbd {
 		return text
 	}
 	block := leaf.Block.Text()
 	before := block[:document.ByteOffset(block, at-leaf.Start)]
-	if before == "" {
-		return text
-	}
-	prev, _ := utf8.DecodeLastRuneInString(before)
-	next, _ := utf8.DecodeRuneInString(text)
-	if han(prev) && latin(next) || latin(prev) && han(next) {
-		return " " + text
-	}
-	return text
+	return editrules.Spaced(before, text)
 }
-
-func han(r rune) bool { return unicode.Is(unicode.Han, r) }
-
-// latin is an ASCII letter or digit: other scripts and punctuation take no
-// space.
-func latin(r rune) bool { return r < 128 && (unicode.IsLetter(r) || unicode.IsDigit(r)) }

@@ -77,8 +77,8 @@ func (e *Editor) cropView(c *ui.Context) {
 	pw, ph := float32(iw)*scale, float32(ih)*scale
 	ui.DialogBase(c.Key("image-crop"), &k.open, func(backdrop, panel ui.Element) {
 		backdrop.Background(e.page.Scrim)
-		panel.Padding(16).Gap(12).Radius(12).Background(t.Background).Label(i18n.T("裁剪图片"))
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+		panel.Padding(24).Gap(20).Radius(12).Background(t.Background).Label(i18n.T("裁剪图片"))
+		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, i18n.T("裁剪图片")).FontSize(15).FontWeight(600).Grow(1)
 			r := k.cropRect()
 			ui.Text(c, fmt.Sprintf("%d × %d", r.Dx(), r.Dy())).FontSize(12).TextColor(t.TextMuted)
@@ -131,13 +131,13 @@ func (e *Editor) cropView(c *ui.Context) {
 					cursor = ui.CursorResizeNESW
 				}
 				h := ui.Box(c.Key(fmt.Sprintf("crop-corner-%d", i))).Absolute().Left(at[0]-7).Top(at[1]-7).Size(14, 14).
-					Radius(3).Background(cropWhite).Border(1, t.Accent).Cursor(cursor).Label(i18n.T("调整裁剪框"))
+					Radius(8).Background(cropWhite).Border(1, t.Accent).Cursor(cursor).Label(i18n.T("调整裁剪框"))
 				if dx, dy, held := h.Dragged(); held {
 					k.resize(i, dx/scale, dy/scale)
 				}
 			}
 		})
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 			if ui.Button(c.Key("crop-reset"), i18n.T("重置")).Clicked() {
 				k.x0, k.y0, k.x1, k.y1 = 0, 0, float32(iw), float32(ih)
 			}

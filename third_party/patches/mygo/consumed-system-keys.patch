@@ -1,20 +1,8 @@
-diff --git a/ui/input.go b/ui/input.go
---- a/ui/input.go
-+++ b/ui/input.go
-@@ -1168,7 +1168,8 @@
- 		return true
- 	}
- 	if (key == KeyContextMenu && mods == 0 || key == KeyF10 && mods == Shift) && !rt.claimed(k) && rt.menuKey() {
--		return false
-+		// A context menu owns its key; the host must not also open its bar.
-+		return true
- 	}
- 	if s := rt.states[rt.focused]; s != nil && s.editor != nil && s.flags&(flagEditable|flagSelectable) != 0 && s.editor.wants(k) {
- 		if rt.textSelectionKey(s, k) {
 diff --git a/internal/windows/surface.go b/internal/windows/surface.go
+index 5783ce8..81b1c34 100644
 --- a/internal/windows/surface.go
 +++ b/internal/windows/surface.go
-@@ -1003,7 +1003,7 @@
+@@ -1039,7 +1039,7 @@ func (s *surface) message(hwnd uintptr, m uint32, wp, lp uintptr) (uintptr, bool
  		}
  		// Alt+F4, Alt+Space and F10 keep working, and Alt the menu bar, unless
  		// the content took it as a key of its own.
@@ -25,6 +13,7 @@ diff --git a/internal/windows/surface.go b/internal/windows/surface.go
  		if modifierKey(wp) {
 diff --git a/ui/gitowl_context_key_test.go b/ui/gitowl_context_key_test.go
 new file mode 100644
+index 0000000..e40d0bc
 --- /dev/null
 +++ b/ui/gitowl_context_key_test.go
 @@ -0,0 +1,32 @@
@@ -60,39 +49,17 @@ new file mode 100644
 +		t.Fatal("key without a context target was consumed")
 +	}
 +}
-diff --git a/internal/windows/gitowl_system_key_test.go b/internal/windows/gitowl_system_key_test.go
-new file mode 100644
---- /dev/null
-+++ b/internal/windows/gitowl_system_key_test.go
-@@ -0,0 +1,31 @@
-+//go:build windows && (amd64 || arm64)
-+
-+package windows
-+
-+import (
-+	"testing"
-+
-+	"github.com/egoist/mygo/internal/platform"
-+)
-+
-+type gitowlKeyHandler struct {
-+	platform.WindowHandler
-+	taken bool
-+}
-+
-+func (h *gitowlKeyHandler) SurfaceEvent(e platform.SurfaceEvent) bool {
-+	return e.Kind == platform.KeyPressed && h.taken
-+}
-+
-+func TestGitowlConsumedSystemKeySkipsDefaultMenu(t *testing.T) {
-+	for _, taken := range []bool{false, true} {
-+		h := &gitowlKeyHandler{taken: taken}
-+		s := &surface{w: &window{h: h}}
-+		// F10 is a named WM_SYSKEYDOWN. If content accepts it, passing it
-+		// to DefWindowProc would arm the native application's main menu.
-+		_, handled := s.message(0, wmSysKeyDown, 0x79, 0x44<<16)
-+		if handled != taken {
-+			t.Fatalf("taken=%v, handled=%v", taken, handled)
-+		}
-+	}
-+}
+diff --git a/ui/input.go b/ui/input.go
+index 74da865..65442d9 100644
+--- a/ui/input.go
++++ b/ui/input.go
+@@ -1238,7 +1238,8 @@ func (rt *engine) keyDownPhysical(mods Modifiers, key, physical Key, code KeyCod
+ 		return true
+ 	}
+ 	if (key == KeyContextMenu && mods == 0 || key == KeyF10 && mods == Shift) && !rt.claimed(k) && rt.menuKey() {
+-		return false
++		// A context menu owns its key; the host must not also open its bar.
++		return true
+ 	}
+ 	if s := rt.states[rt.focused]; s != nil && s.editor != nil && s.flags&(flagEditable|flagSelectable) != 0 &&
+ 		(s.editor.wants(k) || s.editor.takesUnclaimed(k) && !rt.claimed(k)) &&

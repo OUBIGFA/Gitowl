@@ -8,20 +8,27 @@ package editor
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/document"
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/i18n"
 	"github.com/egoist/mygo/ui"
 )
 
+// marqueeDragThreshold is the pointer travel in DIPs required before a press
+// in the left margin turns into a block-selection marquee instead of a blur click.
+const marqueeDragThreshold float32 = 4
+
 // blockSelection is the selected top-level blocks, in page order, and the
 // block a range grows from.
 type blockSelection struct {
 	ids    []string
 	anchor string
-	// marquee is a drag down the left margin, from y0.
-	marquee bool
-	y0      float32
+	// marquee is a drag down the left margin, from (x0, y0); marqueeArm holds
+	// a left-margin press until travel exceeds marqueeDragThreshold.
+	marquee    bool
+	marqueeArm bool
+	x0, y0     float32
 	// pending is a range to select once the next layout has its blocks;
 	// told how many blocks screen readers last heard were selected.
 	pending [2]string
@@ -214,16 +221,21 @@ func (e *Editor) blockKeys(ev ui.InputEvent, write func(string)) bool {
 		}
 		e.copyBlocks(ids, write)
 		return edit(func() { e.Engine.DeleteBlocks(ids); e.clearBlocks() })
-	case mods == ui.Cmd|ui.Alt:
-		for i, k := range []ui.Key{ui.Key0, ui.Key1, ui.Key2, ui.Key3, ui.Key4, ui.Key5, ui.Key6} {
-			if key == k {
-				kind := "heading"
-				if i == 0 {
-					kind = "paragraph"
-				}
-				return edit(func() { e.Engine.SetBlocksKind(ids, kind, i) })
-			}
+	case e.boundCommand(mods, key) == "clear-format":
+		return edit(func() {
+			e.Engine.ClearBlocksFormatting(ids)
+			e.annotatePanel = false
+			e.markPop.open = false
+			e.drawIn = annotationReveal{}
+		})
+	case strings.HasPrefix(e.boundCommand(mods, key), "heading-"):
+		cmd := e.boundCommand(mods, key)
+		level := int(cmd[len(cmd)-1] - '0')
+		kind := "heading"
+		if level == 0 {
+			kind = "paragraph"
 		}
+		return edit(func() { e.Engine.SetBlocksKind(ids, kind, level) })
 	}
 	if key == ui.KeyUnknown {
 		return true
@@ -261,20 +273,30 @@ func (e *Editor) blockPointer(ev ui.InputEvent) bool {
 				}
 			}
 		}
-		// The margin left of the handles, beside the page's blocks.
-		if ev.Mods == 0 && len(e.handles) > 0 && ev.X < e.padding-60 && ev.Y >= e.indexedHandle(0).top-8 && ev.Y <= e.contentEnd {
-			e.blocks.marquee, e.blocks.y0 = true, ev.Y
-			e.marqueeTo(ev.Y)
-			return true
-		}
 	case ui.InputPointerMove:
-		if e.blocks.marquee {
+		if e.blocks.marquee || e.blocks.marqueeArm {
+			if !e.blocks.marquee {
+				dx, dy := ev.X-e.blocks.x0, ev.Y-e.blocks.y0
+				if dx*dx+dy*dy <= marqueeDragThreshold*marqueeDragThreshold {
+					return true
+				}
+				e.blocks.marquee = true
+				e.blurStage = blurIdle
+				e.RequestFocus = true
+			}
 			e.marqueeTo(min(max(ev.Y, e.Scroll.Y), e.Scroll.Y+e.viewport))
 			return true
 		}
 	case ui.InputPointerUp:
 		if e.blocks.marquee {
-			e.blocks.marquee = false
+			e.blocks.marquee, e.blocks.marqueeArm = false, false
+			return true
+		}
+		if e.blocks.marqueeArm {
+			e.blocks.marqueeArm = false
+			if !ev.Canceled {
+				e.blur()
+			}
 			return true
 		}
 	}
@@ -324,10 +346,10 @@ func (e *Editor) paintBlockSelection(p *ui.Painter, bounds ui.Rect, t *ui.Theme)
 	if last+1 < len(e.handles) {
 		bottom = e.indexedHandle(last + 1).top
 	}
-	p.Fill(ui.Rect{X: bounds.X + e.padding - 8, Y: bounds.Y + top - 4, W: e.width - 2*e.padding + 16, H: bottom - top}, t.Selection, 6)
+	p.Fill(ui.Rect{X: bounds.X + e.padding - 8, Y: bounds.Y + top - 4, W: e.bodyWidth() + 16, H: bottom - top}, t.Selection, 6)
 }
 
-// writeFragment puts a fragment on the clipboard as ArcMD's structure,
+// writeFragment puts a fragment on the clipboard as FreeFolio's structure,
 // Markdown, HTML and text; text "" is the fragment's Markdown.
 func (e *Editor) writeFragment(fragment *document.Document, text string, write func(string)) {
 	fragment.ImportSource = ""
@@ -340,7 +362,11 @@ func (e *Editor) writeFragment(fragment *document.Document, text string, write f
 		return
 	}
 	if text == "" {
-		text = trimNewline(ExportMarkdown(fragment))
+		if !rich(fragment) {
+			text = plainFragmentText(fragment)
+		} else {
+			text = trimNewline(ExportMarkdown(fragment))
+		}
 	}
 	if e.services == (ui.Services{}) {
 		write(text)

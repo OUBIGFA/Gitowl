@@ -198,10 +198,15 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 	c.SetTheme(&listTheme)
 	defer c.SetTheme(baseTheme)
 	small := c.Theme().Rem(textSecondary / textBody)
+	_, winH := c.Size()
+	dayTopPad, rowPad, rowGap, listGap := float32(16), float32(16), float32(12), float32(12)
+	if winH < 660 {
+		dayTopPad, rowPad, rowGap, listGap = 4, 8, 4, 8
+	}
 	list := ui.List(c.Key("workspace-history-list"), listState, len(rows), func(i int) {
 		if rows[i].commit < 0 {
 			// The pinned heading needs the canvas color, or records show through.
-			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(16, 4, 4, 4).Gap(12).AlignItems(ui.Center).Background(baseTheme.Background).Children(func() {
+			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(dayTopPad, 4, 4, 4).Gap(12).AlignItems(ui.Center).Background(baseTheme.Background).Children(func() {
 				ui.Text(c, historyDayLabel(c, rows[i].date)).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(600).TextColor(baseTheme.TextMuted).NoWrap().Role(ui.RoleHeading).Level(2)
 			})
 			return
@@ -214,7 +219,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 		}
 		// Records are one continuous reading surface. Only selection adds a
 		// background; a system-contrast outline remains available when needed.
-		row := ui.Column(c.Key(commit.SHA)).FillWidth().Padding(16).Gap(12).Background(surface).Radius(radiusControl).Label(commit.Summary)
+		row := ui.Column(c.Key(commit.SHA)).FillWidth().Padding(rowPad).Gap(rowGap).Background(surface).Radius(radiusControl).Label(commit.Summary)
 		if c.Preferences().HighContrast {
 			row.Background(baseTheme.Background).Border(1, baseTheme.Text)
 			if chosen {
@@ -333,7 +338,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 		row.PopoverMenu(func(m *ui.Menu) { renderWorkspaceMenu(m, locale, workspaceMenu(workspace, "commit", commit.SHA), send) })
 		// MyGo draws native scrollbars over the container. Reserve their full hit
 		// area beside the rows, so neither the thumb nor dragging covers a record.
-	}).Gap(12).Padding(0, 20, 0, 0).ScrollbarStyle(ui.ScrollbarStyle{TrackWidth: 12}).KeepScrollbars(true).TrackScroll(&state.workspaceHistoryScroll).Grow(1).MinHeight(0).FillWidth().Label(workspaceLabel(locale, "workspace.history")).Children(func() {
+	}).Gap(listGap).Padding(0, 20, 0, 0).ScrollbarStyle(ui.ScrollbarStyle{TrackWidth: 12}).KeepScrollbars(true).TrackScroll(&state.workspaceHistoryScroll).Grow(1).MinHeight(0).FillWidth().Label(workspaceLabel(locale, "workspace.history")).Children(func() {
 		if len(commits) == 0 && showEmpty {
 			emptyStateIcon(c, "history", locales.In(locale).NoHistory())
 		}

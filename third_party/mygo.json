@@ -1,42 +1,41 @@
 {
   "module": "github.com/egoist/mygo",
-  "version": "v0.10.0",
-  "revision": "ebde9399baf2734b3361856a53f4036859973d1d",
+  "version": "v0.11.1",
+  "revision": "a6b1443931c10e6308c5fec726ec9544ee54bba5",
   "go": "1.27.3",
   "license": "MIT",
-  "archive_sha256": "53b0ce8c4bf7581deb3891a2e8cf75267a5804a82ed6de0d5d68b8440d8c395a",
+  "archive_sha256": "4c65a63d8632c1ee75fdc608cbf8932aa7f1da35fd56769b289f0b0772320e0a",
   "patches": [
     {
       "path": "third_party/patches/mygo/diff-scrollbar-gutters.patch",
-      "sha256": "9d7b8861abe5b40caabfa493dda28f4579bb4623d167f11f5e7174ed13bb53f6",
-      "reason": "MyGo v0.10.0 paints text beneath persistent scrollbars and counts their horizontal track as readable viewport height. KeepScrollbars now reserves the bottom gutter in unwrapped scrolling editors and clips content out of both tracks. Gitowl enables the existing option on its native diff; default, wrapped, hidden-scrollbar and fit-content behavior remain unchanged. Tests cover split/unified bottom-line visibility, wrapping, hidden bars and existing viewport behavior.",
+      "sha256": "38debdd53176c09d872234c98a901beca93c479b0bd9541a59b0e0b5d89b2c15",
       "files": [
         {
           "path": "ui/editor/paint.go",
-          "before": "6715bcf1ce2a01796acb007337df1dbcf9bd3a86483ce51bef3480fdf73fa684",
-          "after": "3ac26f88d82817d01c2c0bdde7d2c596989869bd69d3b0fbb79ed4d036faaa1a"
+          "before": "38b0ec9a6de7907ee6fe4f6d4085445b761133a40b8ec0b7698fc6dccea47318",
+          "after": "108542257f42680ecb60e08ef3366f9dc21a43fc31c08b3a0bae5be00be07bda"
         },
         {
           "path": "ui/editor/gitowl_scrollbar_test.go",
           "before": null,
           "after": "df8c575c9be1b90746511a99082d4a48643a485200ab910f211437d3e3fc60a0"
         }
-      ]
+      ],
+      "reason": "MyGo v0.11.1 paints text beneath persistent scrollbars and counts their horizontal track as readable viewport height. KeepScrollbars now reserves the bottom gutter in unwrapped scrolling editors and clips content out of both tracks. Gitowl enables the existing option on its native diff; default, wrapped, hidden-scrollbar and fit-content behavior remain unchanged. Tests cover split/unified bottom-line visibility, wrapping, hidden bars and existing viewport behavior."
     },
     {
       "path": "third_party/patches/mygo/installer-languages.patch",
-      "sha256": "1cb4ee4e46edf759ba66326d49f45c776ec4af257de712e973d1b9898653339f",
-      "reason": "NSIS process and removal errors follow the selected English, Simplified Chinese or Traditional Chinese language. A real installed lifecycle exposed unchecked deletion leaving electron.exe while reporting success. Retry transient deletion locks for five seconds, report persistent failure, and retain registration until file removal succeeds. The original Desktop CLI hook still runs before removal; no application shutdown deadline or termination policy changes. Real compiled NSIS tests cover unlocked, temporary-lock and persistent-lock removal. Reviewed against v0.10.0; upstream still lacks these checks.",
+      "sha256": "4b896ad631f679fc9b3e64484f523ce94b5e7b1e4de1e08ca48b9533fcb26b33",
       "files": [
         {
           "path": "cmd/mygo/nsis.go",
-          "before": "1a666c780024f42d80b5659e251e519aa21a7727bfdff809c019add37b4b1adb",
-          "after": "cebb79c88f4d4332c2acd347d5c5ce48c02f016cf2ec2541f8ff546776347237"
+          "before": "6bb70b993168cc7b8bdeabbb178a9aef0ef053dcda589f36045920eb5d669a87",
+          "after": "986997a4ef1d34c47f06d5106d65eac6abbf10a634f937375e15870c443e34d6"
         },
         {
           "path": "cmd/mygo/nsis_test.go",
-          "before": "61ed3235953ccddf911899dc67ab20d9abd2f36f05fa7c1d083a3a9900b82929",
-          "after": "f760e27abfa321a9486db9ce49b694389dc3288ee37ccd869c67040f752798ac"
+          "before": "f065f5ded8ffb46c14bd99b021bbf99d3a5350c54f0fbf397e77b626ebc97b68",
+          "after": "88e5e47c13210165391121f6c91b23dcc9d97fd5f969aaec818ef06ff2b0e697"
         },
         {
           "path": "cmd/mygo/gitowl_installer_test.go",
@@ -48,17 +47,17 @@
           "before": null,
           "after": "77e409036d99e10e81ebef8b352fc3bf65128b58cefb53d077857bb53794e3ee"
         }
-      ]
+      ],
+      "reason": "NSIS process and removal errors follow the selected English, Simplified Chinese or Traditional Chinese language. A real installed lifecycle exposed unchecked deletion leaving electron.exe while reporting success. Retry transient deletion locks for five seconds, report persistent failure, and retain registration until file removal succeeds. The original Desktop CLI hook still runs before removal; no application shutdown deadline or termination policy changes. Real compiled NSIS tests cover unlocked, temporary-lock and persistent-lock removal. Reviewed against v0.11.1; upstream still lacks these checks."
     },
     {
       "path": "third_party/patches/mygo/diff-context-menu.patch",
-      "sha256": "32efc2ea10badbe3098f32de04a570dffe33403651f8f60cbcf6f67c01a400d7",
-      "reason": "MyGo v0.10.0's inner diff editors own their context menus. Forward the existing editor context-menu extension to both DiffState sides so original expand/discard/options remain reachable without replacing native editing or retaining frame objects. Reviewed locked sideOptions/build/menu implementations; nil preserves upstream behavior. Covers split/unified and system/popover menus.",
+      "sha256": "15fbbc664e5b1d9a6fce71b91d3017496f69ad5fa888875ffcba64e41ba61e02",
       "files": [
         {
           "path": "ui/editor/diffview.go",
-          "before": "c0c1944ba50ea7555bc7a95b71a85a0f0e66f7e0fcae3b7b076b9f13a97f9ddc",
-          "after": "06387477ee77f6cc3c5dac74d6a632ddf664bf2e7c2cded701688fed7d0317b9"
+          "before": "1eb5b9f2c10dd6220828e5b64e1117c2174895109a07948e1d194359f3a2b60f",
+          "after": "48092fc1b0085c72d84b049afc1d2d1284aef250e8a0c0436ee2d9e9f2515e5b"
         },
         {
           "path": "ui/editor/diff_context_menu_test.go",
@@ -67,15 +66,15 @@
         },
         {
           "path": "docs/ui/diff-viewer.md",
-          "before": "c8a6ef3b0cd8fc3000a1df1393f74b558132183c9070934c2049ad98f11e7ff1",
-          "after": "ff56b7b2d7e82a86c9c666de4f9dbc71c40bedc3e761968a1b0756d534c7b73d"
+          "before": "345729e55d91407cd169836f4ca319b0600ce2cb91613b1c3f893f3b7b489c83",
+          "after": "b375195d0b1694d16306c7920caed394ea738469eea24d85b65bd2054f3e936f"
         }
-      ]
+      ],
+      "reason": "MyGo v0.11.1's inner diff editors own their context menus. Forward the existing editor context-menu extension to both DiffState sides so original expand/discard/options remain reachable without replacing native editing or retaining frame objects. Reviewed locked sideOptions/build/menu implementations; nil preserves upstream behavior. Covers split/unified and system/popover menus."
     },
     {
       "path": "third_party/patches/mygo/native-editing-role.patch",
-      "sha256": "49f54eb8caf80fc6d5ed43ea7f04965083fdaf1f928f3d33b0083812a94520e7",
-      "reason": "Windows Select All is an application action for repository lists, but native text focus must retain the original toolkit editing role. Expose only Window.SelectAll forwarding the existing performRole implementation. No editing algorithm, engine input behavior, web UI or synthetic keys are added; verified against v0.10.0 menu.go/content.go. Remove once upstream exposes equivalent role dispatch.",
+      "sha256": "2ed9a157f1533a241a5181ce72fe2059a496140c716b7b5b0706bda5c8011f30",
       "files": [
         {
           "path": "gitowl_editing.go",
@@ -87,97 +86,76 @@
           "before": null,
           "after": "64dfafc9a9b61d7a0667f7ad86ec7e736014350b4009ec64666ea0136562f2d3"
         }
-      ]
+      ],
+      "reason": "Windows Select All is an application action for repository lists, but native text focus must retain the original toolkit editing role. Expose only Window.SelectAll forwarding the existing performRole implementation. No editing algorithm, engine input behavior, web UI or synthetic keys are added; verified against v0.11.1 menu.go/content.go. Remove once upstream exposes equivalent role dispatch."
     },
     {
       "path": "third_party/patches/mygo/number-labels.patch",
-      "sha256": "7fb6d2a62edca32ec8bb065966851beccec06c68d29963c4174a5bcecddd05bb",
-      "reason": "The v0.10.0 NumberInput exposes hard-coded English Increase/Decrease accessibility actions in Chinese interfaces. Translate only those action labels for the two shipped Chinese locales, preserving the original control, parser, bounds and stepping. Covered by the production-control regression TestNativeNumberActionsFollowInterfaceLanguage; remove once upstream localizes these labels.",
+      "sha256": "eb27be3e0b8d3f103ec93f787bc6a23ad384f5568c3aac1f300d8aad07b3719b",
       "files": [
         {
           "path": "ui/number.go",
-          "before": "f1255340efdd1c752ffe7b1477a91fab64bc54b0e0372d79d78bf4e05dffa9b5",
-          "after": "0f02cedd8fd72ed7526be06d95720deec0044b0fd60fba5829e673b425739e98"
+          "before": "a67d836e278d941706e96fa642b48b7698e6f67cd34d1cba44a5f3ebfcc2fe9e",
+          "after": "d853ec86e9facaa069cc7e7630abdbfd5861e7f61e18ec709d467f89f169ce22"
         }
-      ]
+      ],
+      "reason": "The v0.11.1 NumberInput exposes hard-coded English Increase/Decrease accessibility actions in Chinese interfaces. Translate only those action labels for the two shipped Chinese locales, preserving the original control, parser, bounds and stepping. Covered by the production-control regression TestNativeNumberActionsFollowInterfaceLanguage; remove once upstream localizes these labels."
     },
     {
       "path": "third_party/patches/mygo/consumed-system-keys.patch",
-      "sha256": "fd5c8e78bd05434a01f074d8698cc5bbb94d3a45707a2dadc60d98a170b566be",
-      "reason": "MyGo v0.10.0 opens Shift+F10 context menus but returns the key as unconsumed, while its Windows surface also ignores consumed named system keys. Report successful context-menu ownership and honor the existing SurfaceEvent consumption contract so Windows does not open a second main menu. Unconsumed Alt/F10 keep their native path. Covered by UI consumption and Windows dispatch regressions plus native desktop acceptance. Remove once upstream contains equivalent fixes.",
+      "sha256": "e50f6bbe37a7f7b3239de180a6e00225c98f8306d2ae719d8a50dd5b36273b12",
       "files": [
         {
           "path": "ui/input.go",
-          "before": "9d2bd9fbac0d01ef71c5454229f9d44f5b6f23a6dad8be586525d7c5f8e7ce9f",
-          "after": "92adacd18eaa5180c0e762104e0dae1c28d01f899e4f60075573b64b6e25c917"
+          "before": "600eee1f7216ab559fad8331ac50590dbf63fc2ee677f8b1d92d0e11bd052408",
+          "after": "12a9c7c4afa7ddc2760b16c09c8088edbdd4fab2a86afbec70debea933278c7f"
         },
         {
           "path": "internal/windows/surface.go",
-          "before": "6b9cdb85684b730a94081b632ad82d0affab38310aa2da91e2ca0d9b3d14cf95",
-          "after": "0cf86630e87b5de35ad6b0e19e3fa736ef9f97f27e7219c48c644288ac05a7b3"
+          "before": "69c941235c60ef5569405f3caf5eebbbfaa01df23f5c169d15cf9d712487ad6c",
+          "after": "a8ddb61546bf50038ebacd9766cf0d1796bb94cef6e5d141245a099c4dc57310"
         },
         {
           "path": "ui/gitowl_context_key_test.go",
           "before": null,
           "after": "f7e9116d327de4c61cbfb304e2e093214f63d4e35df9ab9bf162eb71eb4ec4e9"
-        },
-        {
-          "path": "internal/windows/gitowl_system_key_test.go",
-          "before": null,
-          "after": "590ecc99f47659df9affb7cc0e210f9404588dde6c1f93391bda17dc99b102d5"
         }
-      ]
-    },
-    {
-      "path": "third_party/patches/mygo/single-instance-framing.patch",
-      "sha256": "7ffd785b1b00619d417a739bfecbb8987292a060090fce86ca1ad8a0e185c4c6",
-      "reason": "MyGo v0.10.0 waits for EOF after receiving the complete single-instance JSON object. Windows AF_UNIX can delay write-side EOF, so the two-second read deadline discards valid CLI/deep-link launches. Decode one bounded JSON object as the message boundary; retain the size limit, deadline, schema, original event dispatch and sender protocol. Regression keeps the sender open, checks fragmented delivery, and runs original single-instance/identifier tests. Remove once upstream provides equivalent object framing.",
-      "files": [
-        {
-          "path": "single_instance.go",
-          "before": "d48f5e54c4c921b768d2277db0f608cc52adcb40d5e8331b74b356fe4fec03b0",
-          "after": "ae0449a89e3e79428570f209c2fe5c0ef0f81d8082c8b72bc610c5e137d945f9"
-        },
-        {
-          "path": "gitowl_single_instance_test.go",
-          "before": null,
-          "after": "9461cd3afe4b31db4897a5fa3693ddd3747c49cf94cfe98eff654907f5932c73"
-        }
-      ]
+      ],
+      "reason": "MyGo v0.11.1 opens Shift+F10 context menus but returns the key as unconsumed, while its Windows surface also ignores consumed named system keys. Report successful context-menu ownership and honor the existing SurfaceEvent consumption contract so Windows does not open a second main menu. Unconsumed Alt/F10 keep their native path. Covered by UI consumption and Windows dispatch regressions plus native desktop acceptance. Remove once upstream contains equivalent fixes."
     },
     {
       "path": "third_party/patches/mygo/resource-hidden-directories.patch",
-      "sha256": "a757bc6b92ffd9c2902171c91bcbe76ea9a7632b762232eb56118ec774fcfae2",
-      "reason": "MyGo v0.10.0 skips hidden directories while copying explicitly listed resources. The original Desktop runtime contains Copilot plugin manifests and Git ignore templates under .plugin/.github directories, so the fixed package must preserve those directories while continuing to omit hidden entries from the project's own resources tree. The regression covers both listed-resource preservation and the existing repository-resource exclusions; remove once upstream preserves listed hidden directories equivalently.",
+      "sha256": "5de910d3fd3c9d8c7a13d937f11fd429366d1742f8cfc380e115c7075955e975",
       "files": [
         {
           "path": "cmd/mygo/resources.go",
-          "before": "bf43dd41389ae631cbeb085d33769cd7e7b5cf7d33b2f2f075cf52dadbe55726",
-          "after": "619f64e4c6668bd77eb2a57730535dbe559a463c084b008bb263afbb88f02583"
+          "before": "46967ecdeb48c0934f280994b72bb8b076f83497f7dde3f5f52d86232286d4c1",
+          "after": "e524d12a47f24b9af9d116b5c25a786112bffc4b56c1e468980674aa9ee3b25c"
         },
         {
           "path": "cmd/mygo/resources_test.go",
-          "before": "9ca74de9d9c86b68b86f0913235206e57a98dcc9831f647aa4b3b9809b0164f2",
-          "after": "bd285e2575a4dd7589fb90aa80ba7fc3f1aa7a810d3a20135e13989697aa5e88"
+          "before": "5f855995d2614e956606d9f391e9672255df2f38d82d9a4b3bb852bda3aafa3c",
+          "after": "bbb007f1ed86e17e826b1e3543013dc450a80f2fa6535ab52ec055b1e4b5951c"
         }
-      ]
+      ],
+      "reason": "MyGo v0.11.1 skips hidden directories while copying explicitly listed resources. The original Desktop runtime contains Copilot plugin manifests and Git ignore templates under .plugin/.github directories, so the fixed package must preserve those directories while continuing to omit hidden entries from the project's own resources tree. The regression covers both listed-resource preservation and the existing repository-resource exclusions; remove once upstream preserves listed hidden directories equivalently."
     },
     {
       "path": "third_party/patches/mygo/fixed-split.patch",
-      "sha256": "4103e5a6a335a5040566c0969832e5d5d0213c9a693ff7ce0d29d6085fab62c7",
-      "reason": "MyGo v0.10.0 Split always allows divider pointer and keyboard resizing. SplitFixed reuses the same native pane tree but disables only the divider and its drag handle, preserving child focus, draft undo and scrolling when Gitowl collapses its diff. Existing split constructors keep their behavior; the public facade is regenerated with go generate ./ui. Gitowl view tests cover locked changes/history panels, reopening, resizing and retained drafts.",
+      "sha256": "f24fe578d91024856c75678db7b6bea1c53f167888c0d6c60b44482af48b40c6",
       "files": [
         {
           "path": "ui/split.go",
-          "before": "840610f3372efb71dcbf382715019ae71b32b5c26ada6b7bf4f4b0954aa18b9b",
-          "after": "196bc7bbeeea422b47c53e86f7bf079398538e6f275a1b9d6f7e351dc7b7f34a"
+          "before": "538026b045403fb849257c9e2d3aaa84e362e7c19cd5215250087c28040e7c7b",
+          "after": "f920e48bd8501050edd1cca24bc6d02b8da46e192bc36764f6875ffbe80a99b3"
         },
         {
           "path": "ui/api_gen.go",
-          "before": "f867043afe7c8d0b49fb3467acadeb5b2b399a0026408ac978e5a56924b0cef2",
-          "after": "cc2995a626c80cc39577952cb441b12f9a920506b975d8cc0a017a13d94e9dce"
+          "before": "3f77a59a34b532ce6f76b12c48833336e135be3b903b7478a8e6e573802ab99f",
+          "after": "4d712f7e0092c308e95c423727a569f89766bbb02d2e52ebd4d32b6065cdc9a5"
         }
-      ]
+      ],
+      "reason": "MyGo v0.11.1 Split always allows divider pointer and keyboard resizing. SplitFixed reuses the same native pane tree but disables only the divider and its drag handle, preserving child focus, draft undo and scrolling when Gitowl collapses its diff. Existing split constructors keep their behavior; the public facade is regenerated with go generate ./ui. Gitowl view tests cover locked changes/history panels, reopening, resizing and retained drafts."
     }
   ],
   "update_policy": "Review latest official stable release before upgrades; remove each patch if the equivalent is provided upstream; rerun native, editor-menu and installer acceptance."

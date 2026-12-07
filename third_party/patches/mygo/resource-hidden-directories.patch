@@ -1,7 +1,8 @@
 diff --git a/cmd/mygo/resources.go b/cmd/mygo/resources.go
+index 0d97ee1..e579a38 100644
 --- a/cmd/mygo/resources.go
 +++ b/cmd/mygo/resources.go
-@@ -916,7 +916,7 @@
+@@ -941,7 +941,7 @@ func (r resource) walk(fn func(path string, info fs.FileInfo) error) error {
  			}
  			// See junkName: dotfiles ship, hidden directories and the
  			// droppings of a file manager do not.
@@ -11,9 +12,10 @@ diff --git a/cmd/mygo/resources.go b/cmd/mygo/resources.go
  			}
  			if r.filter.excludes(filepath.Join(path, e.Name()), child.IsDir()) {
 diff --git a/cmd/mygo/resources_test.go b/cmd/mygo/resources_test.go
+index 4c10e8a..0453960 100644
 --- a/cmd/mygo/resources_test.go
 +++ b/cmd/mygo/resources_test.go
-@@ -24,16 +24,17 @@
+@@ -24,16 +24,17 @@ func resourceProject(t *testing.T, json string) *Config {
  	t.Helper()
  	dir := t.TempDir()
  	writeFiles(t, dir, map[string]string{
@@ -41,7 +43,7 @@ diff --git a/cmd/mygo/resources_test.go b/cmd/mygo/resources_test.go
  	})
  	tool := filepath.Join(dir, "resources", "bin", "tool")
  	writeFiles(t, dir, map[string]string{"resources/bin/tool": "#!/bin/sh\n"})
-@@ -82,10 +83,11 @@
+@@ -82,10 +83,11 @@ func TestResources(t *testing.T) {
  		t.Fatal(err)
  	}
  	for name, content := range map[string]string{
@@ -57,16 +59,16 @@ diff --git a/cmd/mygo/resources_test.go b/cmd/mygo/resources_test.go
  	} {
  		if got, err := os.ReadFile(filepath.Join(dst, filepath.FromSlash(name))); err != nil || string(got) != content {
  			t.Errorf("%s = %q, %v", name, got, err)
-@@ -99,6 +101,12 @@
- 	}
+@@ -100,6 +102,12 @@ func TestResources(t *testing.T) {
  	if _, err := os.Lstat(filepath.Join(dst, "data", ".DS_Store")); err == nil {
  		t.Error("a file manager's droppings were copied")
-+	}
+ 	}
 +	// An explicitly listed resource keeps hidden directories that are part of
 +	// its runtime layout, while the project's own resources/.gitkeep and the
 +	// hidden data directory above remain excluded.
 +	if _, err := os.Lstat(filepath.Join(dst, "models", ".catalog", "manifest.json")); err != nil {
 +		t.Errorf("a hidden directory inside a listed resource was not copied: %v", err)
- 	}
++	}
  	if _, err := os.Lstat(filepath.Join(dst, ".gitkeep")); err == nil {
  		t.Error("a hidden entry of resources/ was copied")
+ 	}

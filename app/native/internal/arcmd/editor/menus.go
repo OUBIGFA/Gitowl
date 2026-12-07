@@ -48,7 +48,7 @@ var insertions = []insertion{
 	{name: "三级标题", kind: "heading", level: 3, search: "h3 heading sanjibiaoti sjbt", icon: iconHeading3, grid: true, tint: "blue", md: "### 空格"},
 	{name: "四级标题", kind: "heading", level: 4, search: "h4 heading sijibiaoti sjbt", icon: iconHeading4, grid: true, tint: "blue", md: "#### 空格"},
 	{name: "五级标题", kind: "heading", level: 5, search: "h5 heading wujibiaoti wjbt", icon: iconHeading5, grid: true, tint: "blue", md: "##### 空格"},
-	{name: "有序列表", kind: "numbered", search: "ordered numbered list youxuliebiao yxlb", icon: iconOrdered, grid: true, tint: "indigo", md: "1. 空格"},
+	{name: "有序列表", kind: "numbered", search: "ordered numbered list youxuliebiao yxlb", icon: iconOrdered, grid: true, tint: "indigo", md: "1; 空格"},
 	{name: "无序列表", kind: "bullet", search: "bullet unordered list wuxuliebiao wxlb", icon: iconList, grid: true, tint: "indigo", md: "- 空格"},
 	{name: "任务", kind: "task", search: "todo task renwu rw", icon: iconTodo, group: 1, grid: true, tint: "indigo", md: "[] 空格"},
 	{name: "代码块", kind: "code", search: "code daimakuai dmk", icon: iconCodeBlock, grid: true, tint: "green", md: "``` 空格"},
@@ -62,6 +62,7 @@ var insertions = []insertion{
 	{name: "公式", kind: "math", search: "math formula equation latex tex gongshi gs", icon: iconSigma, group: 1, tint: "teal"},
 	{name: "流程图", kind: "mermaid-flow", search: "mermaid flowchart graph diagram liuchengtu lct", icon: iconWorkflow, group: 1, tint: "teal", md: "```mermaid"},
 	{name: "时序图", kind: "mermaid-seq", search: "mermaid sequence diagram shixutu sxt", icon: iconSequence, group: 1, tint: "teal"},
+	{name: "状态图", kind: "mermaid-state", search: "mermaid state statediagram diagram zhuangtaitu ztt", icon: iconState, group: 1, tint: "teal"},
 	{name: "链接到文档", kind: "wiki", search: "wiki link backlink shuanglian sl lianjie wendang", icon: iconLink, group: 1, tint: "blue", md: "[["},
 }
 
@@ -95,7 +96,7 @@ func (e *Editor) slashEntries() []slashEntry {
 	}
 	ranked := [4][]slashEntry{}
 	for _, it := range insertions {
-		if e.attach == nil && it.kind == "image" {
+		if (e.attach == nil && it.kind == "image") {
 			continue
 		}
 		words := strings.Fields(strings.ToLower(it.label() + " " + it.search))
@@ -139,7 +140,7 @@ var popoverTransition = ui.ElementTransition{
 	Position: true,
 	Size:     true,
 	Colors:   true,
-	Enter:    &ui.Motion{Opacity: 0.9, Scale: 1, Y: 3},
+	Enter:    &ui.Motion{Opacity: 0.9, Y: 3},
 }
 
 type slashPillMatch struct{ ed *Editor }
@@ -154,18 +155,18 @@ func slidingPill(c *ui.Context, match any, fill ui.Color, radius float32) {
 // soft drop, and smooth position/size/enter transitions.
 func (e *Editor) popover(c *ui.Context, el ui.Element) ui.Element {
 	t := c.Theme()
-	return el.Background(e.page.Popover).Border(1, t.Border).Radius(6).Shadow(0, 4, 16, 0, t.Text.Alpha(.12)).Transition(popoverTransition).KeepFocus()
+	return el.Background(e.page.Popover).Border(1, t.Border).Radius(8).Shadow(0, 8, 24, 0, floatShadow(t.Dark)).Transition(popoverTransition).KeepFocus()
 }
 
 // menuRow is a 32 tall row: an 18 icon, the label, an optional hint.
 func (e *Editor) menuRow(c *ui.Context, key string, icon *ui.SVG, iconColor ui.Color, label, hint string, on bool) ui.Element {
 	t := c.Theme()
-	row := ui.ButtonBase(c.Key(key)).Height(32).PaddingX(8).Radius(4).KeepFocus().Label(label).Cursor(ui.CursorPointer)
+	row := ui.ButtonBase(c.Key(key)).Height(32).PaddingX(12).Radius(8).KeepFocus().Label(label).Cursor(ui.CursorPointer)
 	if on || row.Hovered() {
 		row.Background(e.page.Hover)
 	}
 	row.Children(func() {
-		ui.Row(c).Grow(1).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Grow(1).Gap(20).AlignItems(ui.Center).Children(func() {
 			ui.Icon(c, icon).FontSize(18).TextColor(iconColor)
 			ui.Text(c, label).FontSize(14).TextColor(t.Text).Grow(1).NoWrap()
 			switch hint {
@@ -187,7 +188,7 @@ func menuSeparator(c *ui.Context) {
 
 // groupTitle names a group of the slash menu.
 func (e *Editor) groupTitle(c *ui.Context, title string) {
-	ui.Row(c).Height(32).PaddingX(4).AlignItems(ui.Center).Children(func() {
+	ui.Row(c).Height(32).PaddingX(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, title).FontSize(14).TextColor(e.page.Caption)
 	})
 }
@@ -198,7 +199,7 @@ func (e *Editor) gridCell(c *ui.Context, key string, it insertion, on, active bo
 	if it.md != "" {
 		tip += "\nMarkdown：" + it.md
 	}
-	cell := ui.ButtonBase(c.Key(key)).Size(24, 24).Radius(4).Center().Label(it.label()).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
+	cell := ui.ButtonBase(c.Key(key)).Size(24, 24).Radius(8).Center().Label(it.label()).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
 	switch {
 	case active:
 		cell.Background(e.page.TurnActive)
@@ -220,7 +221,7 @@ func (e *Editor) gridCell(c *ui.Context, key string, it insertion, on, active bo
 
 // iconGrid lays cells out six to a row, spread across the menu.
 func iconGrid[T any](c *ui.Context, items []T, cell func(i int, item T)) {
-	ui.Column(c).Gap(12).PaddingX(4).Margin(0, 0, 8, 0).Children(func() {
+	ui.Column(c).Gap(20).PaddingX(8).Margin(0, 0, 12, 0).Children(func() {
 		for start := 0; start < len(items); start += gridCols {
 			ui.Row(c.Key(start)).Justify(ui.SpaceBetween).Children(func() {
 				for i := start; i < min(start+gridCols, len(items)); i++ {
@@ -295,15 +296,15 @@ func (e *Editor) slashMenu(c *ui.Context, surface ui.Element) {
 	anchor := ui.Rect{X: bounds.X + caret.X, Y: bounds.Y + caret.Y, W: caret.W, H: caret.H}
 	x, y, maxH := placeMenu(anchor, menuWidth, naturalH, 4, windowW, windowH)
 	ui.Overlay(c, func() {
-		menu := ui.Column(c.Key("slash-menu")).Absolute().Left(x).Top(y).Width(menuWidth).Padding(1)
+		menu := ui.Column(c.Key("slash-menu")).Absolute().Left(x).Top(y).Width(menuWidth).Padding(4)
 		e.popover(c, menu).Children(func() {
 			ui.Scroll(c.Key("slash-scroll")).MaxHeight(min(float32(slashMaxH), maxH) - 4).TrackScroll(&e.slashScroll).Children(func() {
 				topAnchor := ui.Box(c.Key("slash-top")).Height(0)
 				var selectedEl ui.Element
 				var hasSelected bool
-				ui.Column(c).Padding(8).Children(func() {
+				ui.Column(c).Padding(12).Children(func() {
 					if len(entries) == 0 {
-						ui.Row(c).Height(32).PaddingX(8).AlignItems(ui.Center).Children(func() {
+						ui.Row(c).Height(32).PaddingX(12).AlignItems(ui.Center).Children(func() {
 							ui.Text(c, i18n.T("未能找到相关结果")).FontSize(14).TextColor(e.page.Caption)
 						})
 						return
@@ -339,7 +340,7 @@ func (e *Editor) slashMenu(c *ui.Context, surface ui.Element) {
 						}
 						it := en.item
 						selected := i == e.slashIndex
-						row := ui.ButtonBase(c.Key("slash-row:" + it.label())).Height(32).PaddingX(4).Radius(4).KeepFocus().Label(it.label()).Cursor(ui.CursorPointer)
+						row := ui.ButtonBase(c.Key("slash-row:" + it.label())).Height(32).PaddingX(8).Radius(8).KeepFocus().Label(it.label()).Cursor(ui.CursorPointer)
 						if !selected && row.Hovered() {
 							row.Background(e.page.Hover)
 						}
@@ -351,7 +352,7 @@ func (e *Editor) slashMenu(c *ui.Context, surface ui.Element) {
 								ui.Box(c).Size(24, 24).Center().Children(func() {
 									ui.Icon(c, it.icon).FontSize(18).TextColor(e.tint(it.tint))
 								})
-								ui.Text(c, it.label()).FontSize(14).TextColor(t.Text).Margin(0, 0, 0, 16).Grow(1)
+								ui.Text(c, it.label()).FontSize(14).TextColor(t.Text).Margin(0, 0, 0, 24).Grow(1)
 							})
 						})
 						if selected {
@@ -382,25 +383,34 @@ func (e *Editor) slashMenu(c *ui.Context, surface ui.Element) {
 }
 
 // slashKeys moves through the slash menu: the arrows step through the
-// grid and the rows in order, Enter runs, Escape closes.
+// grid and the rows in order (or let the caret move horizontally when
+// filtered to a single column), Enter runs, Escape closes. Modified keys
+// and keys with nothing to act on pass through to the text.
 func (e *Editor) slashKeys(ev ui.InputEvent) bool {
-	if !e.slashOpen || e.mark != nil {
+	if !e.slashOpen || e.mark != nil || ev.Mods != 0 {
 		return false
 	}
 	entries := e.slashEntries()
 	switch ev.Key {
 	case ui.KeyEscape:
-		e.slashOpen, e.slashDismissed = false, true
+		e.dismissSlash(e.Engine.LeafAt(e.Caret).Block.ID)
 	case ui.KeyDown, ui.KeyRight:
+		if len(entries) == 0 || (ev.Key == ui.KeyRight && !entries[0].grid) {
+			return false
+		}
 		e.slashIndex = min(len(entries)-1, e.slashIndex+1)
 		e.slashReveal = true
 	case ui.KeyUp, ui.KeyLeft:
+		if len(entries) == 0 || (ev.Key == ui.KeyLeft && !entries[0].grid) {
+			return false
+		}
 		e.slashIndex = max(0, e.slashIndex-1)
 		e.slashReveal = true
 	case ui.KeyEnter:
-		if len(entries) > 0 {
-			e.insertItem(entries[max(0, min(e.slashIndex, len(entries)-1))].item)
+		if len(entries) == 0 {
+			return false
 		}
+		e.insertItem(entries[max(0, min(e.slashIndex, len(entries)-1))].item)
 	default:
 		return false
 	}
@@ -419,7 +429,7 @@ func turnItems(b *document.Block) []insertion {
 	}
 	for _, it := range insertions {
 		switch {
-		case it.kind == "rule" || it.kind == "table" || it.kind == "columns" || it.kind == "image" || it.kind == "mermaid-flow" || it.kind == "mermaid-seq":
+		case it.kind == "rule" || it.kind == "table" || it.kind == "columns" || it.kind == "image" || it.kind == "mermaid-flow" || it.kind == "mermaid-seq" || it.kind == "whiteboard" || it.kind == "mermaid-state" || it.kind == "db-link" || it.kind == "db-new":
 		case b.Kind == "code" && it.kind == "callout":
 		case b.Kind == "callout" && (it.kind == "code" || it.kind == "quote"):
 		default:
@@ -505,7 +515,7 @@ func (e *Editor) blockMenu(c *ui.Context, surface ui.Element) {
 		menu := ui.Column(c.Key("block-menu")).Absolute().Left(x).Top(y).Width(menuWidth)
 		e.popover(c, menu).Children(func() {
 			ui.Scroll(c.Key("block-menu-scroll")).MaxHeight(maxH - 2).TrackScroll(&e.menuScroll).Children(func() {
-				ui.Column(c).Padding(8).Children(func() {
+				ui.Column(c).Padding(12).Children(func() {
 					if items := turnItems(b); len(items) > 0 {
 						iconGrid(c, items, func(_ int, it insertion) {
 							if e.gridCell(c, "turn:"+it.label(), it, false, sameKind(b, it)).Clicked() {
@@ -538,7 +548,7 @@ func (e *Editor) blockMenu(c *ui.Context, surface ui.Element) {
 						icon       *ui.SVG
 						run        func()
 					}{
-						{"bm-cut", i18n.T("剪切"), iconScissors, func() { e.copyBlockContent(id); e.Engine.DeleteBlock(id) }},
+						{"bm-cut", i18n.T("剪切"), iconScissors, func() { e.cutBlock(id) }},
 						{"bm-copy", i18n.T("复制"), iconCopy, func() { e.copyBlockContent(id) }},
 						{"bm-duplicate", i18n.T("创建副本"), iconDuplicate, func() { e.Engine.Duplicate(id) }},
 						{"bm-delete", i18n.T("删除"), iconTrash, func() { e.Engine.DeleteBlock(id) }},
@@ -602,7 +612,7 @@ func (e *Editor) blockMenu(c *ui.Context, surface ui.Element) {
 			side := ui.Column(c.Key("block-menu-side")).Absolute().Left(sideX).Top(sideY).Width(menuWidth)
 			e.popover(c, side).Children(func() {
 				ui.Scroll(c.Key("block-menu-side-scroll")).MaxHeight(sideMaxH - 2).Children(func() {
-					ui.Column(c).Padding(8).Children(func() {
+					ui.Column(c).Padding(12).Children(func() {
 						switch e.menuSub {
 						case "indent":
 							if b.Kind != "code" && b.Kind != "callout" && b.Kind != "rule" && b.Kind != "table" && b.Kind != "columns" {
@@ -622,7 +632,7 @@ func (e *Editor) blockMenu(c *ui.Context, surface ui.Element) {
 								act(func() { e.Engine.FocusBlock(id); e.Engine.Indent(-1) })()
 							}
 						case "color":
-							ui.Text(c, i18n.T("高亮块颜色")).FontSize(12).TextColor(t.Text).Margin(0, 0, 6, 0)
+							ui.Text(c, i18n.T("高亮块颜色")).FontSize(12).TextColor(t.Text).Margin(0, 0, 8, 0)
 							e.colorSwatches(c, id, done)
 						}
 					})
@@ -638,9 +648,18 @@ func (e *Editor) blockMenu(c *ui.Context, surface ui.Element) {
 	})
 }
 
-// copyBlockContent puts block id on the clipboard with ArcMD's structured
-// fragment, as the block menu's copy does.
-func (e *Editor) copyBlockContent(id string) {
+// cutBlock puts block id on the clipboard, as copyBlockContent does, and
+// deletes it in one undoable step. Without a clipboard the block stays, so a
+// cut never loses what it removes.
+func (e *Editor) cutBlock(id string) {
+	if e.copyBlockContent(id) {
+		e.Engine.DeleteBlock(id)
+	}
+}
+
+// copyBlockContent puts block id on the clipboard with FreeFolio's structured
+// fragment, as the block menu's copy does, and reports whether it did.
+func (e *Editor) copyBlockContent(id string) bool {
 	start, end := -1, -1
 	for _, leaf := range e.Doc.Leaves() {
 		if leaf.Block.ID == id || leaf.Owner == id {
@@ -651,17 +670,18 @@ func (e *Editor) copyBlockContent(id string) {
 		}
 	}
 	if start < 0 || e.services == (ui.Services{}) {
-		return
+		return false
 	}
 	e.SetSelection(start, end)
 	e.copySelection(e.services.WriteClipboard)
 	e.SetSelection(start, start)
+	return true
 }
 
 // selectionBar floats over selected text once the pointer lets go:
-// block type and alignment menus, the marks, the
+// OneBot's edits of the selection, block type and alignment menus, the marks, the
 // link, then the block's other actions.
-func (e *Editor) selectionBar(c *ui.Context, surface ui.Element) {
+func (e *Editor) selectionBar(c *ui.Context, surface ui.Element, o Options) {
 	sel := e.Selection().Range
 	if !e.focused || sel.Start == sel.End || e.dragging || e.slashOpen || e.mark != nil || e.menuOpen || e.linkOpen {
 		e.annotatePanel = false
@@ -678,7 +698,12 @@ func (e *Editor) selectionBar(c *ui.Context, surface ui.Element) {
 	}
 	last, _, _ := e.BoundsForRange(ui.TextInputRange{Start: sel.End, End: sel.End})
 	bounds := surface.Bounds()
-	width, height := float32(390), float32(42)
+	// The marks and menus, then the separator and "more" menu (61).
+	width, height := float32(422+61), float32(42)
+	ai := o.EditWithAI != nil && !e.ReadOnly
+	if ai {
+		width += 52
+	}
 	windowW, windowH := c.Size()
 	x := max(8, min(bounds.X+first.X-12, windowW-width-12))
 	if first.Y == last.Y {
@@ -700,22 +725,42 @@ func (e *Editor) selectionBar(c *ui.Context, surface ui.Element) {
 	leaf := e.Engine.LeafAt(e.Caret)
 	style := e.Engine.CurrentStyle()
 	ui.Overlay(c, func() {
-		bar := ui.Row(c.Key("selection-bar")).Absolute().Left(x).Top(y).Height(height).PaddingX(8).Gap(8).AlignItems(ui.Center)
+		bar := ui.Row(c.Key("selection-bar")).Absolute().Left(x).Top(y).Height(height).PaddingX(12).Gap(12).AlignItems(ui.Center)
 		e.popover(c, bar).Children(func() {
 			drop := func(key, tip string, icon *ui.SVG, build func(m *ui.Menu)) {
-				b := ui.ButtonBase(c.Key(key)).Size(44, 24).Radius(4).Label(tip).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
+				b := ui.ButtonBase(c.Key(key)).Size(44, 24).Radius(8).Label(tip).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
 				if b.Hovered() {
 					b.Background(e.page.Hover)
 				}
 				b.Menu(build)
 				b.Children(func() {
-					ui.Row(c).Grow(1).Gap(6).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
+					ui.Row(c).Grow(1).Gap(8).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
 						ui.Icon(c, icon).FontSize(18).TextColor(e.page.CodeText)
 						ui.Icon(c, iconChevron).FontSize(12).TextColor(e.page.Placeholder)
 					})
 				})
 			}
 			sep := func() { ui.Box(c).Size(1, 20).Background(c.Theme().Border) }
+			if ai {
+				// OneBot first, as the action that rewrites the selection
+				// rather than styling it. Presets run at once; the custom
+				// item opens OneBot for an instruction of the user's own.
+				drop("float:onebot", i18n.T("OneBot 修改选区"), iconSparkles, func(m *ui.Menu) {
+					if m.Item(i18n.T("自定义修改")).Chosen() {
+						o.EditWithAI("")
+					}
+					if o.AddToAI != nil && m.Item(i18n.T("添加到 OneBot")).Chosen() {
+						o.AddToAI()
+					}
+					m.Separator()
+					for _, p := range selectionAIPresets {
+						if m.Item(i18n.T(p.label)).Chosen() {
+							o.EditWithAI(i18n.T(p.instruction))
+						}
+					}
+				})
+				sep()
+			}
 			drop("float:turn", i18n.T("转换为"), kindIcon(leaf.Block), func(m *ui.Menu) {
 				for _, it := range turnItems(leaf.Block) {
 					if m.Item(it.label()).Checked(sameKind(leaf.Block, it)).Chosen() {
@@ -753,6 +798,16 @@ func (e *Editor) selectionBar(c *ui.Context, surface ui.Element) {
 			mark("float:`", iconCode, i18n.T("行内代码 (⌘E)\nMarkdown：`代码`"), "`", style.Code)
 			sep()
 			e.annotateSplit(c)
+			clearTip := i18n.T("清除格式")
+			if combo := e.binding("clear-format"); combo.Valid() {
+				clearTip = fmt.Sprintf("%s (%s)", clearTip, combo.Label())
+			}
+			clearBtn := markButton(c, e.page, "float:clear", iconRemoveFormatting, clearTip, false).Label(i18n.T("清除格式"))
+			if clearBtn.Clicked() {
+				e.ClearFormatting()
+			}
+			sep()
+			drop("float:more", i18n.T("更多操作"), iconFormat, func(m *ui.Menu) { e.selectionMoreItems(m, style) })
 		})
 		if e.annotatePanel {
 			// Below the bar, or above it when the window ends first.
@@ -765,6 +820,60 @@ func (e *Editor) selectionBar(c *ui.Context, surface ui.Element) {
 			e.annotationPanel(c, px, py)
 		}
 	})
+}
+
+// selectionMoreItems are the selection bar's other actions on the
+// selection, as an office suite's floating bar offers them: copy, find
+// and replace it, script, and taking the formatting away.
+func (e *Editor) selectionMoreItems(m *ui.Menu, style document.Style) {
+	if e.services != (ui.Services{}) {
+		menuAction(m, i18n.T("复制"), func() { e.copySelection(e.services.WriteClipboard) })
+		menuAction(m, i18n.T("复制为纯文本"), e.CopyAsPlainText)
+	}
+	if m.Item(i18n.T("查找选中文字")).Shortcut(e.binding("find").Mods, e.binding("find").Key).Chosen() {
+		e.OpenFind(false)
+	}
+	if m.Item(i18n.T("替换选中文字")).Shortcut(e.binding("replace").Mods, e.binding("replace").Key).Chosen() {
+		e.OpenFind(true)
+	}
+	m.Separator()
+	if m.Item(i18n.T("上标")).Checked(style.Script == "sup").Chosen() {
+		e.SetScript("sup")
+	}
+	if m.Item(i18n.T("下标")).Checked(style.Script == "sub").Chosen() {
+		e.SetScript("sub")
+	}
+	if m.Item(i18n.T("键盘按键")).Checked(style.Kbd).Chosen() {
+		e.Wrap("<kbd>")
+	}
+	m.Separator()
+	if m.Item(i18n.T("清除格式")).Chosen() {
+		e.ClearFormat()
+	}
+}
+
+// ClearFormat takes the selection's character formatting away, keeping
+// its text and links.
+func (e *Editor) ClearFormat() {
+	if e.ReadOnly {
+		return
+	}
+	e.UnmarkText()
+	e.Engine.ClearFormat()
+	e.sync()
+	e.RequestFocus = true
+}
+
+// selectionAIPresets are the selection bar's one-click OneBot edits. Each
+// instruction keeps the edit inside the selection and its Markdown, so the
+// result replaces exactly what was selected after review.
+var selectionAIPresets = []struct{ label, instruction string }{
+	{"润色", "润色选中内容：让表达更清晰流畅，保持原意、语言和 Markdown 格式"},
+	{"修正错别字和语法", "修正选中内容中的错别字、标点和语法错误，不改变原意、语气和 Markdown 格式"},
+	{"精简", "精简选中内容：删去冗余表达，保留全部要点和 Markdown 格式"},
+	{"扩写", "扩写选中内容：补充细节和解释，保持原有观点、语气和 Markdown 格式"},
+	{"翻译为中文", "将选中内容翻译为简体中文，保留 Markdown 格式"},
+	{"翻译为英文", "将选中内容翻译为英文，保留 Markdown 格式"},
 }
 
 // colorNames name the text colors and highlights for people.
@@ -788,7 +897,7 @@ func ColorName(name string, highlight bool) string {
 func markButton(c *ui.Context, pg Page, key string, icon *ui.SVG, tip string, on bool) ui.Element {
 	label := strings.SplitN(tip, " ", 2)[0]
 	label = strings.SplitN(label, "\n", 2)[0]
-	b := ui.ButtonBase(c.Key(key)).Size(24, 24).Radius(4).Center().Label(label).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
+	b := ui.ButtonBase(c.Key(key)).Size(24, 24).Radius(8).Center().Label(label).Tooltip(tip).KeepFocus().Cursor(ui.CursorPointer)
 	color := pg.CodeText
 	switch {
 	case on:
@@ -840,8 +949,8 @@ func (e *Editor) blocksMenu(c *ui.Context, surface ui.Element, handle *blockHand
 		menu := ui.Column(c.Key("blocks-menu")).Absolute().Left(x).Top(y).Width(menuWidth)
 		e.popover(c, menu).Children(func() {
 			ui.Scroll(c.Key("blocks-menu-scroll")).MaxHeight(maxH - 2).TrackScroll(&e.menuScroll).Children(func() {
-				ui.Column(c).Padding(8).Children(func() {
-					ui.Row(c).Height(28).PaddingX(4).AlignItems(ui.Center).Children(func() {
+				ui.Column(c).Padding(12).Children(func() {
+					ui.Row(c).Height(28).PaddingX(8).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, fmt.Sprintf(i18n.T("已选 %d 个内容块"), len(ids))).FontSize(12).TextColor(e.page.Caption)
 					})
 					iconGrid(c, items, func(_ int, it insertion) {

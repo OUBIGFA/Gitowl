@@ -1,6 +1,9 @@
 package document
 
-import "strings"
+import (
+	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/wiki"
+	"strings"
+)
 
 // SetPageIcon gives the page an icon, an emoji, or none, as one step of the
 // history.
@@ -28,6 +31,16 @@ func (e *Engine) SetCoverY(y float64) {
 	e.Edit(func() { e.Doc.CoverY = y })
 }
 
+// SetFrontmatter updates the document's preserved user YAML frontmatter as
+// one step of the history.
+func (e *Engine) SetFrontmatter(fm string) {
+	trimmed := strings.TrimRight(fm, "\r\n")
+	if trimmed == e.Doc.Frontmatter {
+		return
+	}
+	e.Edit(func() { e.Doc.Frontmatter = trimmed })
+}
+
 // ReplaceDocument puts the blocks, icon and cover of doc in place of the
 // document's, as one step of the history, as restoring an earlier version
 // does; the caret goes to the start.
@@ -35,7 +48,7 @@ func (e *Engine) ReplaceDocument(doc *Document) {
 	fresh := doc.Clone()
 	e.Edit(func() {
 		e.Doc.Blocks, e.Doc.Icon, e.Doc.Cover, e.Doc.CoverY = fresh.Blocks, fresh.Icon, fresh.Cover, fresh.CoverY
-		e.Doc.Goal, e.Doc.Frontmatter = fresh.Goal, fresh.Frontmatter
+		e.Doc.Goal, e.Doc.Frontmatter, e.Doc.ImportSource = fresh.Goal, fresh.Frontmatter, fresh.ImportSource
 		if len(e.Doc.Blocks) == 0 {
 			e.Doc.Blocks = []*Block{NewBlock("paragraph", "")}
 		}
@@ -52,9 +65,19 @@ func (e *Engine) MapText(change func(string) string) bool {
 		var walk func([]*Block)
 		walk = func(blocks []*Block) {
 			for _, b := range blocks {
-				for i := range b.Runs {
-					b.Runs[i].Text = change(b.Runs[i].Text)
+				// Section references are text-bearing links stored in an image
+				// block; apply text edits to their serialized reference as well.
+				if b.Kind == "image" {
+					if _, _, ok := wiki.ParseSectionRef(b.URL); ok {
+						raw := "![[" + b.URL + "|" + b.Text() + "]]"
+						updated := change(raw)
+						if refs := wiki.Embeds(updated); updated != raw && len(refs) == 1 {
+							b.URL = refs[0].Target + "#" + refs[0].Heading
+							b.Runs = []Run{{Text: refs[0].Label}}
+						}
+					}
 				}
+				MapBlockRunText(b, nil, change)
 				walk(b.Children)
 			}
 		}
@@ -131,15 +154,12 @@ func (e *Engine) SetGoal(words int) {
 func (e *Engine) MapProse(change func(string) string) bool {
 	before := e.version
 	e.Edit(func() {
+		prose := func(r Run) bool { return !r.Style.Code && !r.Style.Kbd }
 		var walk func([]*Block)
 		walk = func(blocks []*Block) {
 			for _, b := range blocks {
 				if !isVerbatim(b) {
-					for i := range b.Runs {
-						if !b.Runs[i].Style.Code {
-							b.Runs[i].Text = change(b.Runs[i].Text)
-						}
-					}
+					MapBlockRunText(b, prose, change)
 				}
 				walk(b.Children)
 			}

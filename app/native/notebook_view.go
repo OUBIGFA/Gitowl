@@ -189,6 +189,11 @@ func (a *app) reloadNotebookTree(p *notebookProject, root string, byTime, descen
 
 func (a *app) openNote(name string) {
 	a.notebook.editorHidden = false
+	if a.core != nil {
+		a.ensureWorkbenchInitialized()
+		a.wb.diffPath = ""
+		a.openWorkbenchPage(wbPageEditor)
+	}
 	p := a.notes()
 	p.openGeneration++
 	generation := p.openGeneration
@@ -426,6 +431,14 @@ func notebookTab(c *ui.Context, title, icon, path string, active bool, selectTab
 }
 
 func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceColors, width float32) {
+	arclang.SetLanguage(c.Locale())
+	_, winH := c.Size()
+	tabBarHeight := float32(44)
+	tabBarMargin := float32(12)
+	if winH < 660 {
+		tabBarHeight = controlHeight
+		tabBarMargin = 4
+	}
 	n := &a.notebook
 	p := a.notes()
 	if n.shown != 0 && n.width != n.shown {
@@ -462,7 +475,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 	split := buildSplit(c.Key("notebook-split"), &splitWidth, func() {
 		c.SetTheme(baseTheme)
 		ui.Column(c.Key("note-pane")).Hidden(n.editorHidden).Fill().MinWidth(0).Padding(0, 12, 0, 0).Children(func() {
-			ui.Row(c.Key("note-tabs-bar")).Height(44).FillWidth().Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
+			ui.Row(c.Key("note-tabs-bar")).Height(tabBarHeight).FillWidth().Padding(0, 0, 4, 0).Margin(0, 0, tabBarMargin, 0).
 				AlignItems(ui.Center).Gap(8).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				ui.ScrollHorizontal(c.Key("note-tabs")).Height(compactHeight).Grow(1).MinWidth(0).Children(func() {
 					ui.Row(c).AlignItems(ui.Center).Gap(4).Children(func() {
@@ -545,7 +558,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			tools := ui.Row(c.Key("note-tools")).MinHeight(controlHeight).FillWidth().Padding(0, 4).Margin(0, 0, 12, 0).AlignItems(ui.Center).Gap(4)
 			tools.Children(func() {
 				ui.Text(c, filepath.ToSlash(d.name)).FontSize(c.Theme().Rem(textSecondary / textBody)).SingleLine().TruncateMiddle().Grow(1).MinWidth(0).Tooltip(d.name).TextColor(c.Theme().TextMuted)
-				if d.rich != nil && d.rich.OutlineAvailable() {
+				if d.rich != nil {
 					toggle := quietButton(c.Key("note-outline"), bookLabel(c, "Outline"), "").Height(compactHeight).MinHeight(compactHeight).Padding(4, 12).
 						Expanded(d.rich.OutlineOpen()).OnClick(d.rich.ToggleOutline)
 					if d.rich.OutlineOpen() {
@@ -575,7 +588,8 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 					a.notebookImage(d, src, true)
 					d.rich.InvalidateImage(src)
 				},
-				Outline: n.outline, OutlineInToolbar: true, SetOutline: func(open bool) { n.outline = open },
+				Outline:   n.outline,
+				SetOutline: func(open bool) { n.outline = open },
 				OpenWiki: func(name string) { a.startNotebookSearch("wiki", name) },
 				OpenLink: func(url string) { a.openNotebookLink(d, url) },
 			}).Grow(1).FillWidth().MinHeight(0)
@@ -587,7 +601,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			inset = 0
 		}
 		ui.Column(c.Key("review-pane")).Fill().MinWidth(0).Padding(0, 0, 0, inset).Children(func() {
-			ui.Row(c.Key("review-tabs")).FillWidth().Height(44).Padding(0, 0, 8, 0).Margin(0, 0, 12, 0).
+			ui.Row(c.Key("review-tabs")).FillWidth().Height(tabBarHeight).Padding(0, 0, 4, 0).Margin(0, 0, tabBarMargin, 0).
 				AlignItems(ui.Center).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				a.reviewTabs(c, tx, colors)
 				ui.Spacer(c)

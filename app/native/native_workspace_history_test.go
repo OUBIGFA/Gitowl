@@ -572,6 +572,7 @@ func TestHistorySyncLabelsDescribeReachabilityWithoutInventingPushOrPullEvents(t
 				w.LocalCommitSHAs = []string{a.commits[0].SHA}
 			}
 			w.Compare.Mode, w.Compare.Ref = scenario.mode, &scenario.ref
+			a.openWorkbenchPage(wbPageEditor)
 			tt := designEvidenceTester(a, 900, 620, "zh-Hans", false)
 			label := workspaceLabel("zh-Hans", scenario.label)
 			tag := visibleControl(t, tt, label, 900, 620)

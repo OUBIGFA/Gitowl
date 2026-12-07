@@ -3,10 +3,12 @@ module github.com/OUBIGFA/Gitowl/app/native
 go 1.27.3
 
 require (
-	github.com/egoist/mygo v0.10.0
+	github.com/clipperhouse/uax29/v2 v2.7.0
+	github.com/egoist/mygo v0.11.1
 	github.com/github/copilot-sdk/go v1.0.27-preview.1
 	github.com/google/uuid v1.6.0
 	github.com/kettek/apng v0.0.0-20250827064933-2bb5f5fcf253
+	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/image v0.46.0
 	golang.org/x/net v0.59.0
 	golang.org/x/sys v0.48.0

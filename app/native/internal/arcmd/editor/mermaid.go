@@ -26,12 +26,26 @@ const (
 
 	defaultMermaidFlowchart = "flowchart LR\n    A[开始] --> B{条件判断}\n    B -- 通过 --> C[执行]\n    B -. 拒绝 .-> D[结束]"
 	defaultMermaidSequence  = "sequenceDiagram\n    participant U as 客户端\n    participant S as 服务端\n    U->>+S: 请求数据\n    S-->>-U: 返回结果"
+	defaultMermaidState     = "stateDiagram-v2\n    [*] --> 待处理\n    待处理 --> 处理中: 开始\n    处理中 --> 已完成: 成功\n    处理中 --> 失败: 异常\n    已完成 --> [*]\n    失败 --> [*]"
 )
 
 type mermaidShape struct {
 	src  string
 	diag mermaid.Diagram
 	err  error
+}
+
+type mermaidViewer struct {
+	open       bool
+	fitAll     bool
+	needsAlign bool
+	zoom       float32
+	pan        ui.Point
+	shownScale float32
+	shownPan   ui.Point
+	zoomAtTime time.Time
+	title      string
+	diag       mermaid.Diagram
 }
 
 // watchMermaid tracks the Mermaid block currently under the caret so it opens
@@ -83,6 +97,9 @@ func (e *Editor) InsertMermaidFlowchart() { e.insertMermaidBlock(defaultMermaidF
 // InsertMermaidSequence inserts a starter Mermaid sequence diagram at the caret.
 func (e *Editor) InsertMermaidSequence() { e.insertMermaidBlock(defaultMermaidSequence) }
 
+// InsertMermaidState inserts a starter Mermaid state diagram at the caret.
+func (e *Editor) InsertMermaidState() { e.insertMermaidBlock(defaultMermaidState) }
+
 func (e *Editor) insertMermaidBlock(src string) {
 	if e.ReadOnly {
 		return
@@ -95,6 +112,7 @@ func (e *Editor) insertMermaidBlock(src string) {
 			leaf.Block.Kind = "code"
 			leaf.Block.Language = "mermaid"
 			leaf.Block.Runs = []document.Run{{Text: src}}
+			leaf.Block.Comments = nil
 			e.Engine.FocusBlock(leaf.Block.ID)
 		})
 	} else {
@@ -143,15 +161,22 @@ func (e *Editor) measureMermaid(text string, size float32, bold bool) (w, h floa
 	return l.Size()
 }
 
-func (e *Editor) diagram(id, src string) mermaidShape {
-	if s, ok := e.mermaids[id]; ok && s.src == src {
+func (e *Editor) diagram(id, lang, src string) mermaidShape {
+	key := strings.ToLower(strings.TrimSpace(lang)) + "\x00" + src
+	if s, ok := e.mermaids[id]; ok && s.src == key {
 		return s
 	}
 	if e.mermaids == nil {
 		e.mermaids = map[string]mermaidShape{}
 	}
-	diag, err := mermaid.ParseAndLayout(src, e.measureMermaid)
-	s := mermaidShape{src: src, diag: diag, err: err}
+	var diag mermaid.Diagram
+	var err error
+	if strings.EqualFold(strings.TrimSpace(lang), "echarts") {
+		diag, err = mermaid.ParseECharts(src, e.measureMermaid)
+	} else {
+		diag, err = mermaid.ParseAndLayout(src, e.measureMermaid)
+	}
+	s := mermaidShape{src: key, diag: diag, err: err}
 	e.mermaids[id] = s
 	return s
 }
@@ -185,7 +210,7 @@ func (e *Editor) mermaidRow(r *row, textH, gap float32) (total float32, wellOff 
 
 	previewH := float32(36)
 	if src != "" {
-		shape := e.diagram(b.ID, src)
+		shape := e.diagram(b.ID, b.Language, src)
 		if shape.err != nil {
 			r.mermaidErr = i18n.T("图表语法有误：") + shape.err.Error()
 			r.mermaidError = ui.ShapeText(r.mermaidErr, ui.Font{Family: "system-ui", Size: 12}, max(24, r.rect.W-2*mermaidPadX))
@@ -201,12 +226,23 @@ func (e *Editor) mermaidRow(r *row, textH, gap float32) (total float32, wellOff 
 			if !r.mermaidHidden {
 				availW = max(24, r.rect.W-2*mermaidPadX)
 			}
-			scale := float32(1)
-			if diag.W > availW {
+			z := e.zoomFactor()
+			scale := z
+			if diag.W*scale > availW {
 				scale = availW / diag.W
 			}
-			if diag.H*scale > mermaidMaxH {
-				scale = min(scale, mermaidMaxH/diag.H)
+			if !r.mermaidHidden {
+				maxH := mermaidMaxH * z
+				if diag.H*scale > maxH {
+					scale = min(scale, maxH/diag.H)
+				}
+			} else if e.printing && e.printPageH > 0 && e.printPageH < 1e6 {
+				// Fit a printed diagram onto a single A4 page, while interactive
+				// reading lets tall sequence diagrams flow naturally at full width.
+				const mermaidPrintMaxH = float32(850)
+				if diag.H*scale > mermaidPrintMaxH {
+					scale = min(scale, mermaidPrintMaxH/diag.H)
+				}
 			}
 			r.mermaidScale = max(0.1, scale)
 			previewH = max(36, diag.H*r.mermaidScale)
@@ -246,6 +282,40 @@ func mermaidEditButton(d decoration) ui.Rect {
 		return ui.Rect{}
 	}
 	return ui.Rect{X: d.rect.X + d.rect.W - 138, Y: d.rect.Y + 6, W: 62, H: 22}
+}
+
+func mermaidZoomButton(d decoration, readOnly bool) ui.Rect {
+	if !d.mermaidHidden {
+		return ui.Rect{}
+	}
+	x := d.rect.X + d.rect.W - 206
+	if readOnly {
+		x = d.rect.X + d.rect.W - 138
+	}
+	return ui.Rect{X: x, Y: d.rect.Y + 6, W: 62, H: 22}
+}
+
+func (e *Editor) openMermaidPreview(id string) bool {
+	b := e.blockByID(id)
+	if b == nil || !isMermaidBlock(b) {
+		return false
+	}
+	src := strings.TrimSpace(b.Text())
+	if src == "" {
+		return false
+	}
+	shape := e.diagram(id, b.Language, src)
+	if shape.err != nil {
+		return false
+	}
+	title := diagramTitle(shape.diag.Kind)
+	e.mermaidViewer = mermaidViewer{
+		open:       true,
+		needsAlign: true,
+		title:      title,
+		diag:       shape.diag,
+	}
+	return true
 }
 
 func (e *Editor) focusBlockStart(id string) bool {
@@ -321,6 +391,21 @@ func (e *Editor) paintMermaidHover(p *ui.Painter, bounds ui.Rect, d decoration, 
 		return
 	}
 
+	if d.mermaidHidden && hoveredCard && d.rect.W >= 220 {
+		zrDoc := mermaidZoomButton(d, e.ReadOnly)
+		if zrDoc.W > 0 {
+			zr := offset(zrDoc)
+			if e.hovered(zrDoc, 0) {
+				p.Fill(zr, e.page.Hover, 4)
+			}
+			fg := e.page.Caption
+			p.Icon(iconMaximize, ui.Rect{X: zr.X + 4, Y: zr.Y + 4, W: 14, H: 14}, fg)
+			span := ui.Span{Text: i18n.T("放大"), Size: 13, Color: fg}
+			_, th := p.MeasureText(0, span)
+			p.RichText(zr.X+22, zr.Y+(zr.H-th)/2, 0, span)
+		}
+	}
+
 	if d.mermaidHidden && hoveredCard && !e.ReadOnly {
 		erDoc := mermaidEditButton(d)
 		if erDoc.W > 0 {
@@ -384,7 +469,11 @@ func (e *Editor) paintMermaid(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme)
 	}
 	if r.mermaid == nil {
 		if !e.printing {
-			hint := ui.ShapeText(i18n.T("输入 Mermaid 流程图或时序图"), ui.Font{Family: "system-ui", Size: 14}, 0)
+			msg := i18n.T("输入 Mermaid 流程图、时序图、状态图、甘特图或饼图")
+			if strings.EqualFold(strings.TrimSpace(r.leaf.Block.Language), "echarts") {
+				msg = i18n.T("输入 ECharts 图表配置（JSON）")
+			}
+			hint := ui.ShapeText(msg, ui.Font{Family: "system-ui", Size: 14}, 0)
 			hw, hh := hint.Size()
 			p.TextLayout(hint, x+(r.rect.W-hw)/2, y+r.mermaidTop+(36-hh)/2, e.page.Placeholder)
 		}
@@ -405,14 +494,22 @@ func (e *Editor) paintMermaid(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme)
 	return r.mermaidHidden
 }
 
+func mermaidBlueCallout(pg Page) Callout {
+	if c, ok := pg.Callouts[""]; ok && c.Fill.A > 0 {
+		return c
+	}
+	return pg.Callouts["blue"]
+}
+
 func (e *Editor) paintMermaidDiagram(p *ui.Painter, diag mermaid.Diagram, ox, oy float32, t *ui.Theme) {
 	pg := e.page
-	blue := pg.Callouts["blue"]
+	blue := mermaidBlueCallout(pg)
 	yellow := pg.Callouts["yellow"]
 
-	// 1. Background containers (subgraphs & fragments).
+	// 1. Background containers (subgraphs, fragments, sections, chart
+	// backgrounds).
 	for _, s := range diag.Shapes {
-		if s.Role == mermaid.RoleSubgraph || s.Role == mermaid.RoleFragment {
+		if isMermaidBackShape(s) {
 			e.paintMermaidShape(p, s, ox, oy, t, pg, blue, yellow)
 		}
 	}
@@ -422,9 +519,9 @@ func (e *Editor) paintMermaidDiagram(p *ui.Painter, diag mermaid.Diagram, ox, oy
 		e.paintMermaidPath(p, pathOp, ox, oy, t, pg)
 	}
 
-	// 3. Foreground shapes (nodes, actors, activations, notes).
+	// 3. Foreground shapes (nodes, actors, activations, notes, bars).
 	for _, s := range diag.Shapes {
-		if s.Role != mermaid.RoleSubgraph && s.Role != mermaid.RoleFragment {
+		if !isMermaidBackShape(s) {
 			e.paintMermaidShape(p, s, ox, oy, t, pg, blue, yellow)
 		}
 	}
@@ -433,57 +530,132 @@ func (e *Editor) paintMermaidDiagram(p *ui.Painter, diag mermaid.Diagram, ox, oy
 	for _, lb := range diag.Labels {
 		lx := ox + lb.X
 		ly := oy + lb.Y
-		fg := t.Text
-		if lb.Role == mermaid.RoleSubgraph || lb.Role == mermaid.RoleFragment {
-			fg = pg.Caption
-		}
+		fg := mermaidLabelColor(lb, t, pg)
 		if lb.Pill {
 			pill := ui.Rect{X: lx - 4, Y: ly - 1, W: lb.W + 8, H: lb.H + 2}
 			p.Fill(pill, t.Background.Alpha(0.92), 4)
 		}
 		tl := e.mermaidTextLayout(lb.Text, lb.Size, lb.Bold, lb.Align, max(8, lb.W))
-		tw, th := tl.Size()
-		drawX := lx
-		if lb.Align == 0 {
-			drawX = lx + (lb.W-tw)/2
-		} else if lb.Align > 0 {
-			drawX = lx + lb.W - tw
-		}
+		_, th := tl.Size()
 		drawY := ly + (lb.H-th)/2
-		p.TextLayout(tl, drawX, drawY, fg)
+		p.TextLayout(tl, lx, drawY, fg)
+	}
+}
+
+// diagramTitle names a diagram kind for people.
+func diagramTitle(kind string) string {
+	switch kind {
+	case "sequence":
+		return i18n.T("时序图")
+	case "state":
+		return i18n.T("状态图")
+	case "gantt":
+		return i18n.T("甘特图")
+	case "pie", "chart":
+		return i18n.T("图表")
+	}
+	return i18n.T("流程图")
+}
+
+// isMermaidBackShape reports shapes painted behind the edges.
+func isMermaidBackShape(s mermaid.ShapeOp) bool {
+	switch s.Role {
+	case mermaid.RoleSubgraph, mermaid.RoleFragment, mermaid.RoleSection, mermaid.RoleChartBack:
+		return true
+	}
+	return false
+}
+
+func chartColor(c [4]uint8) ui.Color {
+	return ui.RGB(c[0], c[1], c[2]).Alpha(float32(c[3]) / 255)
+}
+
+// mermaidLabelColor is a label's exact color, or its role's theme color.
+func mermaidLabelColor(lb mermaid.LabelOp, t *ui.Theme, pg Page) ui.Color {
+	switch {
+	case lb.Color[3] > 0:
+		return chartColor(lb.Color)
+	case lb.Role == mermaid.RoleSubgraph || lb.Role == mermaid.RoleFragment:
+		return pg.Caption
+	}
+	return t.Text
+}
+
+// mermaidPathStyle is a path's stroke color and width.
+func mermaidPathStyle(op mermaid.PathOp, t *ui.Theme, pg Page) (ui.Color, float32) {
+	switch {
+	case op.Color[3] > 0:
+		return chartColor(op.Color), max(0.5, op.Width)
+	case op.Role == mermaid.RoleGrid:
+		return pg.Caption.Alpha(0.35), 1
+	case op.Style == mermaid.EdgeThick:
+		return t.Text.Alpha(0.72), 2.3
+	case op.Role == mermaid.RoleFragment:
+		return pg.CodeBorder, 1
+	}
+	return pg.Caption, 1.35
+}
+
+func mermaidShapeColors(s mermaid.ShapeOp, t *ui.Theme, pg Page, blue, yellow Callout) (fill, border ui.Color, strokeW float32) {
+	strokeW = 1.25
+	switch s.Role {
+	case mermaid.RoleChart, mermaid.RoleChartBack:
+		fill = chartColor(s.Fill)
+		if s.Stroke[3] == 0 {
+			return fill, ui.Transparent, 0
+		}
+		// A white outline parts slices and points; on a dark page it is
+		// the page's own color instead.
+		border = chartColor(s.Stroke)
+		if s.Stroke == [4]uint8{255, 255, 255, 255} {
+			border = t.Background
+		}
+		return fill, border, 1
+	case mermaid.RoleSection:
+		if s.Tone == 0 {
+			return pg.CodeFill.Alpha(0.55), ui.Transparent, 0
+		}
+		return ui.Transparent, ui.Transparent, 0
+	case mermaid.RoleTask:
+		switch s.Tone {
+		case mermaid.ToneDone:
+			return pg.Caption.Alpha(0.22), pg.Caption.Alpha(0.55), 1
+		case mermaid.ToneActive:
+			return t.Accent.Alpha(0.45), t.Accent, 1
+		case mermaid.ToneCrit:
+			return t.Danger.Alpha(0.28), t.Danger, 1
+		case mermaid.ToneMilestone:
+			return t.Text.Alpha(0.75), t.Text.Alpha(0.75), 1
+		}
+		return t.Accent.Alpha(0.22), t.Accent.Alpha(0.8), 1
+	case mermaid.RoleSubgraph, mermaid.RoleFragment:
+		if s.Kind == mermaid.ShapePentagon {
+			return pg.CodeHover.Alpha(0.28), pg.CodeBorder, 1
+		}
+		if s.Fill[3] > 0 {
+			raw := ui.RGB(s.Fill[0], s.Fill[1], s.Fill[2])
+			a := float32(s.Fill[3]) / 255
+			if t.Dark {
+				return t.Background.Mix(raw, 0.18*a), raw.Alpha(0.40), 1
+			}
+			return t.Background.Mix(raw, 0.45*a), raw.Mix(t.Text, 0.22).Alpha(0.55), 1
+		}
+		return pg.CodeFill.Alpha(0.50), pg.CodeBorder, 1
+	case mermaid.RoleActor:
+		return blue.Fill, blue.Border, strokeW
+	case mermaid.RoleNote:
+		return yellow.Fill, yellow.Border, strokeW
+	case mermaid.RoleActivation:
+		return t.Accent.Alpha(0.18), t.Accent.Alpha(0.68), 1
+	default:
+		return pg.CodeFill, t.Accent.Alpha(0.45), strokeW
 	}
 }
 
 func (e *Editor) paintMermaidShape(p *ui.Painter, s mermaid.ShapeOp, ox, oy float32, t *ui.Theme, pg Page, blue, yellow Callout) {
 	x, y, w, h := ox+s.X, oy+s.Y, s.W, s.H
 	r := ui.Rect{X: x, Y: y, W: w, H: h}
-
-	var fill, border ui.Color
-	strokeW := float32(1.25)
-	switch s.Role {
-	case mermaid.RoleSubgraph, mermaid.RoleFragment:
-		if s.Kind == mermaid.ShapePentagon {
-			fill = pg.CodeHover.Alpha(0.28)
-			border = pg.CodeBorder
-		} else {
-			fill = pg.CodeFill.Alpha(0.50)
-			border = pg.CodeBorder
-		}
-		strokeW = 1
-	case mermaid.RoleActor:
-		fill = blue.Fill
-		border = blue.Border
-	case mermaid.RoleNote:
-		fill = yellow.Fill
-		border = yellow.Border
-	case mermaid.RoleActivation:
-		fill = t.Accent.Alpha(0.18)
-		border = t.Accent.Alpha(0.68)
-		strokeW = 1
-	default:
-		fill = pg.CodeFill
-		border = t.Accent.Alpha(0.45)
-	}
+	fill, border, strokeW := mermaidShapeColors(s, t, pg, blue, yellow)
 
 	strokeOutline := func(path *ui.Path) {
 		if s.Dashed {
@@ -492,7 +664,36 @@ func (e *Editor) paintMermaidShape(p *ui.Painter, s mermaid.ShapeOp, ox, oy floa
 		p.StrokePath(path, strokeW, border)
 	}
 
+	if strokeW == 0 && s.Kind != mermaid.ShapePolygon {
+		// Chart marks and bands: a fill only.
+		switch s.Kind {
+		case mermaid.ShapeCircle:
+			var path ui.Path
+			path.Circle(x+w/2, y+h/2, min(w, h)/2)
+			p.FillPath(&path, fill)
+		default:
+			p.Fill(r, fill, s.Radius)
+		}
+		return
+	}
+
 	switch s.Kind {
+	case mermaid.ShapePolygon:
+		if len(s.Points) < 3 {
+			return
+		}
+		var path ui.Path
+		path.Join(ui.RoundJoin)
+		path.MoveTo(ox+s.Points[0][0], oy+s.Points[0][1])
+		for _, pt := range s.Points[1:] {
+			path.LineTo(ox+pt[0], oy+pt[1])
+		}
+		path.Close()
+		p.FillPath(&path, fill)
+		if strokeW > 0 {
+			p.StrokePath(&path, strokeW, border)
+		}
+
 	case mermaid.ShapeRect:
 		p.Fill(r, fill, s.Radius)
 		if s.Dashed {
@@ -508,6 +709,9 @@ func (e *Editor) paintMermaidShape(p *ui.Painter, s mermaid.ShapeOp, ox, oy floa
 			p.StrokeDashed(r, border, rad, strokeW)
 		} else {
 			p.Stroke(r, border, rad, strokeW)
+		}
+		if s.DividerY > 0 && s.DividerY < h {
+			p.Line(x, y+s.DividerY, x+w, y+s.DividerY, 1, border)
 		}
 
 	case mermaid.ShapeStadium:
@@ -614,6 +818,26 @@ func (e *Editor) paintMermaidShape(p *ui.Painter, s mermaid.ShapeOp, ox, oy floa
 		p.Line(cx-headR*1.5, armY, cx+headR*1.5, armY, strokeW, border)
 		p.Line(cx, hipY, cx-headR*1.2, y+h-1, strokeW, border)
 		p.Line(cx, hipY, cx+headR*1.2, y+h-1, strokeW, border)
+
+	case mermaid.ShapeStartState:
+		rad := min(w, h) / 2
+		var path ui.Path
+		path.Circle(x+w/2, y+h/2, rad)
+		p.FillPath(&path, t.Text.Alpha(0.85))
+
+	case mermaid.ShapeEndState:
+		cx, cy := x+w/2, y+h/2
+		rad := min(w, h) / 2
+		ink := t.Text.Alpha(0.85)
+		var outer, inner ui.Path
+		outer.Circle(cx, cy, rad)
+		p.FillPath(&outer, t.Background)
+		p.StrokePath(&outer, 1.5, ink)
+		inner.Circle(cx, cy, rad*0.52)
+		p.FillPath(&inner, ink)
+
+	case mermaid.ShapeBar:
+		p.Fill(r, t.Text.Alpha(0.85), min(3, min(w, h)/2))
 	}
 }
 
@@ -626,15 +850,7 @@ func (e *Editor) paintMermaidPath(p *ui.Painter, op mermaid.PathOp, ox, oy float
 		pts[i] = [2]float32{ox + pt[0], oy + pt[1]}
 	}
 
-	col := pg.Caption
-	width := float32(1.35)
-	if op.Style == mermaid.EdgeThick {
-		width = 2.3
-		col = t.Text.Alpha(0.72)
-	} else if op.Role == mermaid.RoleFragment {
-		col = pg.CodeBorder
-		width = 1
-	}
+	col, width := mermaidPathStyle(op, t, pg)
 
 	// Shorten shaft slightly when terminating at a filled arrowhead so the blunt
 	// line cap does not poke past the tip.
@@ -748,4 +964,199 @@ func segDirLen(a, b [2]float32) (ux, uy, dist float32) {
 func segUnit(a, b [2]float32) (ux, uy float32, ok bool) {
 	u, v, d := segDirLen(a, b)
 	return u, v, d >= 0.001
+}
+
+func (v *mermaidViewer) scaleFor(w, h float32) float32 {
+	if v.zoom > 0 {
+		return v.zoom
+	}
+	dw, dh := max(1, v.diag.W), max(1, v.diag.H)
+	if v.fitAll {
+		return min(float32(1), (w-32)/dw, (h-32)/dh)
+	}
+	// Default to full readable width (up to 100%) so tall sequence diagrams
+	// start crisp and scroll vertically instead of shrinking to fit height.
+	return min(float32(1), (w-32)/dw)
+}
+
+func (v *mermaidViewer) clampPan(w, h float32) {
+	scale := v.scaleFor(w, h)
+	mx := max(0, (v.diag.W*scale+32-w)/2)
+	my := max(0, (v.diag.H*scale+32-h)/2)
+	v.pan.X = max(-mx, min(mx, v.pan.X))
+	v.pan.Y = max(-my, min(my, v.pan.Y))
+}
+
+func (v *mermaidViewer) zoomAt(scale, x, y, w, h float32) {
+	old := v.scaleFor(w, h)
+	next := max(float32(0.1), min(8, scale))
+	ratio := next / old
+	v.pan.X = (v.pan.X-(x-w/2))*ratio + (x - w/2)
+	v.pan.Y = (v.pan.Y-(y-h/2))*ratio + (y - h/2)
+	v.zoom = next
+	v.fitAll = false
+	v.clampPan(w, h)
+}
+
+func (e *Editor) mermaidPreview(c *ui.Context) {
+	v := &e.mermaidViewer
+	if !v.open || v.diag.W <= 0 || v.diag.H <= 0 {
+		return
+	}
+	w, h := c.Size()
+	w, h = max(220, w-48), max(180, h-48)
+	vw, vh := max(48, w-24), max(48, h-66)
+	if v.needsAlign {
+		v.needsAlign = false
+		s := v.scaleFor(vw, vh)
+		if v.diag.H*s+32 > vh {
+			// Start at the top of tall diagrams so participants read first.
+			v.pan.Y = (v.diag.H*s + 32 - vh) / 2
+		}
+		v.clampPan(vw, vh)
+		v.shownScale, v.shownPan = s, v.pan
+	}
+
+	ui.DialogBase(c.Key("mermaid-preview"), &v.open, func(backdrop, panel ui.Element) {
+		backdrop.Background(e.page.Scrim).Transition(ui.ElementTransition{
+			Duration: 150 * time.Millisecond,
+			Enter:    &ui.Motion{Opacity: 0},
+		})
+		panel.Size(w, h).Padding(20).Gap(16).Radius(12).Background(c.Theme().Background).Label(i18n.T("图表预览")).
+			Transition(ui.ElementTransition{
+				Duration: 165 * time.Millisecond,
+				Enter:    &ui.Motion{Opacity: 0, Scale: 0.97},
+			})
+		ui.Row(c).Height(32).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, v.title).Grow(1).MinWidth(0).MaxLines(1).FontSize(14).FontWeight(600)
+			fitLabel := i18n.T("适应窗口")
+			if v.fitAll && v.zoom == 0 {
+				fitLabel = i18n.T("原始大小")
+			}
+			if ui.Button(c, fitLabel).Clicked() {
+				if v.fitAll && v.zoom == 0 {
+					v.fitAll = false
+					v.zoom = 1
+					v.pan = ui.Point{}
+					if v.diag.H+32 > vh {
+						v.pan.Y = (v.diag.H + 32 - vh) / 2
+					}
+				} else {
+					v.fitAll = true
+					v.zoom = 0
+					v.pan = ui.Point{}
+				}
+				v.clampPan(vw, vh)
+			}
+			if ui.Button(c, "−").Label(i18n.T("缩小图表")).Clicked() {
+				v.zoomAt(v.scaleFor(vw, vh)/1.2, vw/2, vh/2, vw, vh)
+			}
+			ui.Text(c, fmt.Sprintf("%.0f%%", v.scaleFor(vw, vh)*100)).FontSize(12).Width(44).TextAlign(ui.Center)
+			if ui.Button(c, "+").Label(i18n.T("放大图表")).Clicked() {
+				v.zoomAt(v.scaleFor(vw, vh)*1.2, vw/2, vh/2, vw, vh)
+			}
+			if ui.Button(c, i18n.T("关闭")).Tooltip(i18n.T("关闭 (Esc)")).Clicked() {
+				v.open = false
+			}
+		})
+		e.mermaidPreviewCanvas(c, vw, vh)
+	})
+}
+
+func (e *Editor) mermaidPreviewCanvas(c *ui.Context, w, h float32) {
+	v := &e.mermaidViewer
+	canvas := ui.Box(c.Key("mermaid-preview-canvas")).Size(w, h).Clip().Focusable().
+		Role(ui.RoleImage).Label(i18n.T("图表预览画布：滚轮缩放，拖动平移")).Cursor(ui.CursorGrab)
+	if dx, dy, held := canvas.Dragged(); held {
+		v.pan.X += dx
+		v.pan.Y += dy
+		v.clampPan(w, h)
+		v.shownPan = v.pan
+		canvas.Cursor(ui.CursorGrabbing)
+	}
+	canvas.HandleInput(func(ev ui.InputEvent) bool {
+		switch ev.Kind {
+		case ui.InputZoom:
+			v.zoomAt(v.scaleFor(w, h)*ev.Scale, ev.X, ev.Y, w, h)
+			v.shownScale = v.scaleFor(w, h)
+			v.shownPan = v.pan
+			return true
+		case ui.InputScroll:
+			if ev.Mods&(ui.Cmd|ui.Ctrl) != 0 {
+				v.zoomAt(v.scaleFor(w, h)*float32(math.Exp(-float64(ev.DY)*0.003)), ev.X, ev.Y, w, h)
+			} else {
+				v.pan.X -= ev.DX
+				v.pan.Y -= ev.DY
+				v.clampPan(w, h)
+				v.shownPan = v.pan
+			}
+			return true
+		case ui.InputKeyDown:
+			switch ev.Key {
+			case ui.KeyEqual:
+				v.zoomAt(v.scaleFor(w, h)*1.2, w/2, h/2, w, h)
+			case ui.KeyMinus:
+				v.zoomAt(v.scaleFor(w, h)/1.2, w/2, h/2, w, h)
+			case ui.KeyLeft:
+				v.pan.X += 40
+			case ui.KeyRight:
+				v.pan.X -= 40
+			case ui.KeyUp:
+				v.pan.Y += 40
+			case ui.KeyDown:
+				v.pan.Y -= 40
+			case ui.Key0:
+				v.zoom, v.fitAll, v.pan = 0, false, ui.Point{}
+				s := v.scaleFor(w, h)
+				if v.diag.H*s+32 > h {
+					v.pan.Y = (v.diag.H*s + 32 - h) / 2
+				}
+			default:
+				return false
+			}
+			v.clampPan(w, h)
+			return true
+		}
+		return false
+	})
+	v.clampPan(w, h)
+	targetScale := v.scaleFor(w, h)
+	targetPan := v.pan
+	now := c.Now()
+	if v.shownScale <= 0 || c.Preferences().ReduceMotion {
+		v.shownScale, v.shownPan, v.zoomAtTime = targetScale, targetPan, now
+	} else {
+		dt := now.Sub(v.zoomAtTime).Seconds()
+		v.zoomAtTime = now
+		if dt > 0 && dt < 0.25 {
+			alpha := 1 - float32(math.Exp(-dt/0.036))
+			v.shownScale += (targetScale - v.shownScale) * alpha
+			v.shownPan.X += (targetPan.X - v.shownPan.X) * alpha
+			v.shownPan.Y += (targetPan.Y - v.shownPan.Y) * alpha
+		}
+		if math.Abs(float64(targetScale-v.shownScale)) < 0.0015 &&
+			math.Abs(float64(targetPan.X-v.shownPan.X)) < 0.35 &&
+			math.Abs(float64(targetPan.Y-v.shownPan.Y)) < 0.35 {
+			v.shownScale, v.shownPan = targetScale, targetPan
+		} else {
+			c.AnimationFrame()
+		}
+	}
+	t := c.Theme()
+	canvas.Draw(func(p *ui.Painter, r ui.Rect) {
+		scale, pan := v.shownScale, v.shownPan
+		if scale <= 0 {
+			scale = targetScale
+		}
+		pw, ph := v.diag.W*scale, v.diag.H*scale
+		ox := r.X + (w-pw)/2 + pan.X
+		oy := r.Y + (h-ph)/2 + pan.Y
+		if scale != 1 {
+			p.Transform(ui.Scaling(scale, scale), ox, oy, func() {
+				e.paintMermaidDiagram(p, v.diag, ox, oy, t)
+			})
+		} else {
+			e.paintMermaidDiagram(p, v.diag, ox, oy, t)
+		}
+	})
 }

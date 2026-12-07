@@ -28,6 +28,10 @@ func (a *app) view(c *ui.Context) {
 		}
 		return
 	}
+	if a.core != nil {
+		a.githuttbrWorkbenchView(c, tx, colors)
+		return
+	}
 	width, height := c.Size()
 	fileWorkspace := a.isFileWorkspace()
 	expandedDiff := fileWorkspace && a.reviewingFile
@@ -101,6 +105,91 @@ func (a *app) view(c *ui.Context) {
 	if !rail.Changed() {
 		a.saveWorkspaceLayout()
 	}
+	a.openDialog(c, tx)
+	a.notebookDialogs(c)
+	a.conflictDialog(c)
+	a.workbenchActionsDialog(c)
+	a.settingsDialog(c, tx)
+	a.generationConsentDialog(c, tx)
+	a.pollCopilotLogin(c)
+	a.coreAuthenticationView(c, tx)
+	a.finishCorePresentation(c)
+	if a.syncMenu != nil {
+		a.syncMenu()
+	}
+}
+
+// githuttbrWorkbenchView is Gitowl's primary native workbench rebuilt on
+// GitHuttBr's Git-first architecture: multi-repo tab bar, dedicated Git action
+// toolbar with Undo/Redo & Tools menu, [Git | Files] sidebar with unified
+// section filtering, multi-lane GPU commit DAG + specialized tool pages,
+// contextual right inspector (WIP staging/composer, commit/stash details),
+// command palette (Ctrl+K), quick repo switcher (Ctrl+J), and status bar.
+func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors workspaceColors) {
+	a.ensureWorkbenchInitialized()
+	a.syncGitHuttBrGraph()
+	if c.Shortcut(ui.Cmd, ui.KeyK) {
+		a.wb.paletteOpen = true
+		a.wb.paletteQuery = ""
+		a.wb.paletteIndex = 0
+	}
+	if c.Shortcut(ui.Cmd, ui.KeyJ) {
+		a.wb.repoSwitcherOpen = true
+		a.wb.repoSwitcherQuery = ""
+	}
+	width, _ := c.Size()
+	railW := a.nativeRailWidth(c)
+	canvasWidth := max(float32(360), width-railW)
+
+	ui.Column(c.Key("wb-root")).Fill().FontWeight(400).Children(func() {
+		rail := ui.Split(c.Key("workspace-rail-split"), &a.workspaceRailSplit, func() {
+			a.githuttbrSidebarView(c, tx, colors)
+		}, func() {
+			ui.Column(c.Key("workspace-canvas")).Fill().MinWidth(0).Children(func() {
+				a.githuttbrRepoTabBar(c, tx, colors, canvasWidth)
+				if a.repo != nil {
+					a.githuttbrActionToolbar(c, tx, colors, canvasWidth)
+				}
+				a.workspaceNotices(c, tx)
+				ui.Column(c.Key("wb-main-body")).Grow(1).MinHeight(0).FillWidth().Children(func() {
+					if a.repo == nil && a.wb.activePage != wbPageMission {
+						ui.Column(c).Fill().Padding(24).Children(func() {
+							a.noProject(c, tx)
+						})
+						return
+					}
+					showInspector := a.wb.inspectorOpen && a.repo != nil && a.wb.activePage == wbPageGraph && canvasWidth >= 620
+					if showInspector {
+						inspTarget := float32(356)
+						if canvasWidth < 760 {
+							inspTarget = 296
+						} else if canvasWidth >= 1400 {
+							inspTarget = 400
+						}
+						defaultCenter := max(float32(340), canvasWidth-inspTarget)
+						if a.wb.inspectorSplit <= 0 || a.wb.inspectorLastCanvas != canvasWidth ||
+							a.wb.inspectorSplit < 280 || a.wb.inspectorSplit > canvasWidth-260 {
+							a.wb.inspectorSplit = defaultCenter
+							a.wb.inspectorLastCanvas = canvasWidth
+						}
+						ui.Split(c.Key("wb-inspector-split"), &a.wb.inspectorSplit, func() {
+							a.githuttbrCenterView(c, tx, colors, a.wb.inspectorSplit)
+						}, func() {
+							a.githuttbrInspectorView(c, tx, colors, canvasWidth-a.wb.inspectorSplit)
+						}).Fill().SplitReset(defaultCenter)
+					} else {
+						a.githuttbrCenterView(c, tx, colors, canvasWidth)
+					}
+				})
+				a.githuttbrStatusBar(c, tx, colors)
+			})
+		}).Fill().SplitReset(workbenchRailWidth)
+		if !rail.Changed() {
+			a.saveWorkspaceLayout()
+		}
+	})
+
+	a.githuttbrOverlays(c, tx)
 	a.openDialog(c, tx)
 	a.notebookDialogs(c)
 	a.conflictDialog(c)

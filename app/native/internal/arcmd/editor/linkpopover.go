@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -8,6 +9,94 @@ import (
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/i18n"
 	"github.com/egoist/mygo/ui"
 )
+
+type linkSpan struct {
+	url        string
+	start, end int
+}
+
+func linkSpansInLeaf(leaf document.Leaf) []linkSpan {
+	if leaf.Block == nil || literalBlock(leaf.Block.Kind) {
+		return nil
+	}
+	var out []linkSpan
+	at := leaf.Start
+	for _, run := range leaf.Block.Runs {
+		n := document.Len(run.Text)
+		if link := run.Style.Link; link != "" && n > 0 {
+			if k := len(out) - 1; k >= 0 && out[k].end == at && out[k].url == link {
+				out[k].end = at + n
+			} else {
+				out = append(out, linkSpan{url: link, start: at, end: at + n})
+			}
+		}
+		at += n
+	}
+	return out
+}
+
+func (e *Editor) linkSpanAt(at int) (linkSpan, bool) {
+	leaf := e.Engine.LeafAt(at)
+	for _, s := range linkSpansInLeaf(leaf) {
+		if s.start < at && at < s.end || (s.end-s.start == 1 && at == s.start) {
+			return s, true
+		}
+	}
+	return linkSpan{}, false
+}
+
+func (e *Editor) pointInTextRange(x, y float32, start, end int) bool {
+	if start >= end {
+		return false
+	}
+	r := e.rowAt(start)
+	if r == nil || r.leaf.Block == nil || r.layout == nil || start < r.leaf.Start || end > r.leaf.End {
+		return false
+	}
+	px, py := x-r.x, y-r.y
+	if _, _, _, _, scrollX, noWrap := e.codeScrollFor(*r); noWrap {
+		px += scrollX
+	}
+	for _, rect := range r.layout.SelectionRects(ui.TextInputRange{Start: start - r.leaf.Start, End: end - r.leaf.Start}) {
+		if px >= rect.X && px <= rect.X+rect.W && py >= rect.Y && py <= rect.Y+rect.H {
+			return true
+		}
+	}
+	return false
+}
+
+func (e *Editor) linkAtPoint(x, y float32, strictInterior bool) (linkSpan, bool) {
+	at, ok := e.IndexForPoint(ui.Point{X: x, Y: y})
+	if !ok {
+		return linkSpan{}, false
+	}
+	leaf := e.Engine.LeafAt(at)
+	for _, s := range linkSpansInLeaf(leaf) {
+		if !e.pointInTextRange(x, y, s.start, s.end) {
+			continue
+		}
+		if strictInterior && s.end-s.start >= 2 && (at <= s.start || at >= s.end) {
+			continue
+		}
+		return s, true
+	}
+	return linkSpan{}, false
+}
+
+func (e *Editor) openLinkSpan(span linkSpan) {
+	if e.ReadOnly || span.url == "" {
+		return
+	}
+	e.UnmarkText()
+	e.sync()
+	r := ui.TextInputRange{Start: span.start, End: span.end}
+	e.linkRange = r
+	e.SetSelection(r.Start, r.End)
+	e.linkText = e.slice(r.Start, r.End)
+	e.linkURL = span.url
+	e.linkOpen, e.linkOpened = true, false
+	e.linkRevision = e.Revision()
+}
 
 func (e *Editor) EditLink() {
 	if e.ReadOnly {
@@ -17,29 +106,9 @@ func (e *Editor) EditLink() {
 	e.sync()
 	r := e.Selection().Range
 	if r.Start == r.End {
-		l := e.LeafAt(r.Start)
-		at := l.Start
-		link := e.linkAt(r.Start)
-		if link != "" {
-			start, end := -1, -1
-			for _, run := range l.Block.Runs {
-				z := at + document.Len(run.Text)
-				if run.Style.Link == link {
-					if start < 0 {
-						start = at
-					}
-					end = z
-					if r.Start >= start && r.Start <= end {
-						r = ui.TextInputRange{Start: start, End: end}
-					}
-				} else {
-					if start >= 0 && e.Caret >= start && e.Caret <= end {
-						break
-					}
-					start, end = -1, -1
-				}
-				at = z
-			}
+		if span, ok := e.linkSpanAt(r.Start); ok {
+			e.openLinkSpan(span)
+			return
 		}
 	}
 	e.linkRange = r
@@ -108,7 +177,7 @@ func (e *Editor) linkPopover(c *ui.Context, surface ui.Element) {
 			e.linkOpen = false
 			e.RequestFocus = true
 		}
-		ui.Column(c.Key("edit-link")).Absolute().Left(x).Top(y).Width(pw).Padding(12).Gap(8).Radius(10).Background(e.page.Popover).Border(1, e.page.MathBorder).Shadow(0, 6, 20, 0, e.page.MathShadow).Transition(popoverTransition).Children(func() {
+		ui.Column(c.Key("edit-link")).Absolute().Left(x).Top(y).Width(pw).Padding(20).Gap(12).Radius(12).Background(e.page.Popover).Border(1, e.page.MathBorder).Shadow(0, 8, 24, 0, e.page.MathShadow).Transition(popoverTransition).Children(func() {
 			ui.Text(c, i18n.T("编辑链接")).FontSize(13).FontWeight(600)
 			label := ui.TextInput(c.Key("link-label"), &e.linkText).Label(i18n.T("链接文字")).Placeholder(i18n.T("链接文字"))
 			address := ui.TextInput(c.Key("link-address"), &e.linkURL).Label(i18n.T("链接地址")).Placeholder("https://")
@@ -120,7 +189,7 @@ func (e *Editor) linkPopover(c *ui.Context, surface ui.Element) {
 				ui.Text(c, i18n.T("请输入有效的链接地址")).FontSize(12).TextColor(c.Theme().Danger)
 			}
 			apply := label.Submitted() || address.Submitted()
-			ui.Row(c).Gap(6).Children(func() {
+			ui.Row(c).Gap(8).Children(func() {
 				if ui.Button(c, i18n.T("打开链接")).Disabled(e.linkURL == "" || !safeHTMLURL(e.linkURL)).Clicked() && e.openLink != nil {
 					e.openLink(e.linkURL)
 				}
@@ -164,7 +233,7 @@ func (e *Editor) wikiPreview(c *ui.Context, surface ui.Element, load func(string
 	at := 0
 	if e.pointerInside && surface.Hovered() {
 		at, _ = e.IndexForPoint(e.pointer)
-		name = e.wikiAt(at)
+		name = e.wikiAtPoint(e.pointer.X, e.pointer.Y)
 	}
 	if name == "" && hover.open {
 		if hover.over {
@@ -203,7 +272,7 @@ func (e *Editor) wikiPreview(c *ui.Context, surface ui.Element, load func(string
 	x := max(float32(12), min(w-pw-12, b.X+hover.at.X))
 	y := max(float32(12), min(h-240, b.Y+hover.at.Y+hover.at.H+4))
 	ui.Overlay(c, func() {
-		panel := ui.Column(c.Key("wiki-preview")).Absolute().Left(x).Top(y).Width(pw).MaxHeight(230).Padding(14).Gap(8).Radius(10).Background(e.page.Popover).Border(1, e.page.MathBorder).Shadow(0, 6, 20, 0, e.page.MathShadow).Transition(popoverTransition).KeepFocus()
+		panel := ui.Column(c.Key("wiki-preview")).Absolute().Left(x).Top(y).Width(pw).MaxHeight(230).Padding(20).Gap(12).Radius(12).Background(e.page.Popover).Border(1, e.page.MathBorder).Shadow(0, 8, 24, 0, e.page.MathShadow).Transition(popoverTransition).KeepFocus()
 		hover.over = panel.Hovered()
 		panel.Children(func() {
 			p := hover.preview
@@ -225,10 +294,10 @@ func (e *Editor) wikiPreview(c *ui.Context, surface ui.Element, load func(string
 	})
 }
 
-func (e *Editor) inlineClick(x, y float32) bool {
-	if e.clickInlineMathPopover(x, y) {
-		return true
-	}
+// footnoteAt finds the footnote control under x, y: a definition's return
+// mark (back) or a reference mark, which only shows for a defined note. ref
+// is the reference's leaf offset and mark its rect, in surface space.
+func (e *Editor) footnoteAt(x, y float32) (back bool, ref int, label string, mark ui.Rect, ok bool) {
 	// A footnote's return target stays 26 DIP high even with small fonts;
 	// include its overhang before applying the original exact hit tests.
 	var candidates []int
@@ -237,8 +306,8 @@ func (e *Editor) inlineClick(x, y float32) bool {
 	}
 	for _, i := range candidates {
 		r := e.ensureRow(i)
-		if r.leaf.Block.Kind == "footnote" && x >= r.rect.X && x < r.x && y >= r.y && y < r.y+26 {
-			return e.ReturnFootnote()
+		if r.leaf.Block.Kind == "footnote" && x >= r.rect.X && x < r.x && y >= r.y && y < r.y+max(float32(26), 26*e.zoomFactor()) {
+			return true, 0, "", ui.Rect{}, true
 		}
 		for _, o := range r.layout.objects {
 			if o.note == "" {
@@ -248,10 +317,66 @@ func (e *Editor) inlineClick(x, y float32) bool {
 			p.X += r.x
 			p.Y += r.y
 			if x >= p.X && x <= p.X+p.W && y >= p.Y && y <= p.Y+p.H {
-				e.SetSelection(r.leaf.Start+o.start, r.leaf.Start+o.start)
-				return e.FollowFootnote()
+				return false, r.leaf.Start + o.start, o.note, p, true
 			}
 		}
 	}
-	return false
+	return false, 0, "", ui.Rect{}, false
+}
+
+func (e *Editor) overFootnote(x, y float32) bool {
+	_, _, _, _, ok := e.footnoteAt(x, y)
+	return ok
+}
+
+func (e *Editor) inlineClick(x, y float32) bool {
+	if e.clickInlineMathPopover(x, y) {
+		return true
+	}
+	back, ref, _, _, ok := e.footnoteAt(x, y)
+	switch {
+	case !ok:
+		return false
+	case back:
+		return e.ReturnFootnote()
+	}
+	e.SetSelection(ref, ref)
+	return e.FollowFootnote()
+}
+
+// footnotePreview shows the note under the pointer's reference mark while
+// the pointer stays on it: no delay to open and none to close, since the
+// panel sits beside the mark and holds nothing to act on.
+func (e *Editor) footnotePreview(c *ui.Context, surface ui.Element) {
+	if !e.pointerInside || !surface.Hovered() || e.dragging || e.dragID != "" || e.printing {
+		return
+	}
+	back, _, label, mark, ok := e.footnoteAt(e.pointer.X, e.pointer.Y)
+	note, defined := e.notes[label]
+	if !ok || back || !defined {
+		return
+	}
+	leaf := e.Engine.LeafAt(note.start)
+	if leaf.Block == nil || leaf.Block.ID != note.id {
+		return
+	}
+	text := strings.TrimSpace(strings.ReplaceAll(leaf.Block.Text(), "\u2028", "\n"))
+	if text == "" {
+		text = i18n.T("这条脚注还是空的")
+	}
+	w, h := c.Size()
+	pw := min(float32(360), w-24)
+	b := surface.Bounds()
+	x := max(float32(12), min(w-pw-12, b.X+mark.X))
+	y := b.Y + mark.Y + mark.H + 6
+	if y+180 > h-12 {
+		// Above the mark when the space below runs out.
+		y = max(float32(12), b.Y+mark.Y-186)
+	}
+	ui.Overlay(c, func() {
+		ui.Column(c.Key("footnote-preview")).Absolute().Left(x).Top(y).Width(pw).MaxHeight(180).Padding(20).Gap(8).Radius(12).Background(e.page.Popover).Border(1, e.page.MathBorder).Shadow(0, 8, 24, 0, e.page.MathShadow).Label(i18n.T("脚注预览")).Children(func() {
+			ui.Text(c, fmt.Sprintf("%s %d", i18n.T("脚注"), note.number)).FontSize(11).TextColor(c.Theme().TextMuted).MaxLines(1)
+			ui.Text(c, text).FontSize(13).MaxLines(7)
+		})
+	})
 }

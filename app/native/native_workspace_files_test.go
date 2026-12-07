@@ -183,10 +183,11 @@ func TestProjectRailDragIsRememberedAcrossRestart(t *testing.T) {
 	tt := ui.NewTester(a.view, 1200, 760)
 	tt.Frame()
 	divider, ok := tt.AccessByRole(ui.RoleSplitter, "")
-	if !ok || divider.Bounds.X != projectRailWidth {
+	center := divider.Bounds.X + divider.Bounds.W/2
+	if !ok || center < projectRailWidth-1 || center > projectRailWidth+1 {
 		t.Fatalf("project rail divider = %+v, %v", divider.Bounds, ok)
 	}
-	x, y := divider.Bounds.X, divider.Bounds.Y+divider.Bounds.H/2
+	x, y := center, divider.Bounds.Y+divider.Bounds.H/2
 	tt.Press(x, y)
 	tt.Move(x+60, y)
 	tt.Release(x+60, y)
@@ -212,8 +213,8 @@ func TestProjectRailDragIsRememberedAcrossRestart(t *testing.T) {
 	restarted.WorkspaceRailWidth = restarted.windowPreferences.RailWidth
 	again := ui.NewTester(restarted.view, 1200, 760)
 	again.Frame()
-	if divider, _ := again.AccessByRole(ui.RoleSplitter, ""); divider.Bounds.X != projectRailWidth+60 {
-		t.Fatalf("restarted rail divider at %v", divider.Bounds.X)
+	if divider, _ := again.AccessByRole(ui.RoleSplitter, ""); divider.Bounds.X+divider.Bounds.W/2 < projectRailWidth+59 || divider.Bounds.X+divider.Bounds.W/2 > projectRailWidth+61 {
+		t.Fatalf("restarted rail divider at %+v", divider.Bounds)
 	}
 }
 

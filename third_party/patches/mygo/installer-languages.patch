@@ -1,129 +1,6 @@
-diff --git a/cmd/mygo/nsis.go b/cmd/mygo/nsis.go
---- a/cmd/mygo/nsis.go
-+++ b/cmd/mygo/nsis.go
-@@ -216,7 +216,7 @@
- !insertmacro MUI_UNPAGE_CONFIRM
- !insertmacro MUI_UNPAGE_INSTFILES
- ` + languages + include + `
--` + nsisCloseApp(c) + `
-+` + nsisCloseApp(c, langs...) + `
- Section
-   Push "$INSTDIR"
-   Call CloseApp
-@@ -252,18 +252,41 @@
-   Pop $0
- FunctionEnd
- 
-+; A just-exited helper or Explorer can briefly retain a file. Retry the
-+; actual deletion for five seconds, then report failure without discarding
-+; the installation registration needed by a repair installation.
-+Function un.RemoveAppFiles
-+  Push $0
-+  StrCpy $0 50
-+  SetOutPath "$TEMP"
-+  retry_remove:
-+    IfFileExists "$INSTDIR\*.*" 0 removed
-+    ClearErrors
-+    RMDir /r "$INSTDIR"
-+    IfErrors 0 removed
-+    IntOp $0 $0 - 1
-+    IntCmp $0 0 remove_failed
-+    Sleep 100
-+    Goto retry_remove
-+  remove_failed:
-+    Pop $0
-+    MessageBox MB_OK|MB_ICONSTOP "$(MYGO_REMOVE_FAILED)" /SD IDOK
-+    SetErrorLevel 1
-+    Quit
-+  removed:
-+    Pop $0
-+FunctionEnd
-+
- Section "Uninstall"
-   Push "$INSTDIR"
-   Call un.CloseApp
-+` + uninstall + `  Call un.RemoveAppFiles
-   Push "$SMPROGRAMS\` + shortcut + `"
-   Call un.DeleteShortcut
-   Push "$DESKTOP\` + shortcut + `"
-   Call un.DeleteShortcut
-   DeleteRegKey HKCU ` + nsisString(uninstallKey) + `
--` + unregister + uninstall + `  ; Last, so that the app's folder is gone once the uninstall is done:
--  ; the uninstaller runs from a copy of itself that nothing waits for.
--  RMDir /r "$INSTDIR"
--SectionEnd
-+` + unregister + `SectionEnd
- `, nil
- }
- 
-@@ -396,7 +419,7 @@
- // uninstall (/S), as an update runs, quits it without asking; the others
- // ask first and stop when the user cancels. Windows without PowerShell go
- // on as before.
--func nsisCloseApp(c *Config) string {
-+func nsisCloseApp(c *Config, languages ...appLanguage) string {
- 	// NSIS strings hold 1024 characters, too few for the script on the
- 	// command line: the installer writes it to a file, line by line, which
- 	// PowerShell reads, named by the environment, as quotes would not do
-@@ -408,9 +431,42 @@
- 		}
- 	}
- 	command := `'"$1" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($$env:MYGO_APP_SCRIPT)))"'`
--	running := nsisString(c.windowsName() + " is running. Close it to continue?")
--	stuck := nsisString(c.windowsName() + " is still running. Quit it, then try again.")
-+	running := `"$(MYGO_CLOSE_APP)"`
-+	stuck := `"$(MYGO_APP_STILL_RUNNING)"`
- 	var out strings.Builder
-+	// Use the same NSIS language set as the installer pages. These messages
-+	// must not fall back to English in an otherwise translated installation.
-+	if len(languages) == 0 {
-+		languages = []appLanguage{{Tag: "en"}}
-+	}
-+	seen := map[string]bool{}
-+	for _, language := range languages {
-+		nsis, _ := nsisLanguage(language.Tag) // validated by nsisLanguageMacros
-+		if seen[nsis] {
-+			continue
-+		}
-+		seen[nsis] = true
-+		name := language.Name
-+		if name == "" {
-+			name = c.windowsName()
-+		}
-+		closeText := name + " is running. Close it to continue?"
-+		stuckText := name + " is still running. Quit it, then try again."
-+		removeText := "Some files could not be removed. Close programs using the installation folder, then reinstall " + name + " and uninstall it again."
-+		switch nsis {
-+		case "SimpChinese":
-+			closeText = name + " 正在运行。是否关闭并继续？"
-+			stuckText = name + " 仍在运行。请退出后重试。"
-+			removeText = "部分文件无法删除。请关闭占用安装目录的程序，重新安装 " + name + " 后再卸载。"
-+		case "TradChinese":
-+			closeText = name + " 正在執行。是否關閉並繼續？"
-+			stuckText = name + " 仍在執行。請結束後重試。"
-+			removeText = "部分檔案無法刪除。請關閉佔用安裝目錄的程式，重新安裝 " + name + " 後再解除安裝。"
-+		}
-+		fmt.Fprintf(&out, "LangString MYGO_CLOSE_APP ${LANG_%s} %s\n", strings.ToUpper(nsis), nsisString(closeText))
-+		fmt.Fprintf(&out, "LangString MYGO_APP_STILL_RUNNING ${LANG_%s} %s\n", strings.ToUpper(nsis), nsisString(stuckText))
-+		fmt.Fprintf(&out, "LangString MYGO_REMOVE_FAILED ${LANG_%s} %s\n", strings.ToUpper(nsis), nsisString(removeText))
-+	}
- 	for _, prefix := range []string{"", "un."} {
- 		out.WriteString(`; Quits the app running from the folder on the stack.
- Function ` + prefix + `CloseApp
-diff --git a/cmd/mygo/nsis_test.go b/cmd/mygo/nsis_test.go
---- a/cmd/mygo/nsis_test.go
-+++ b/cmd/mygo/nsis_test.go
-@@ -583,7 +583,7 @@
- 	for _, order := range [][]string{
- 		{`!include "MUI2.nsh"`, `!insertmacro MUI_LANGUAGE "English"`, include, "\nSection\n"},
- 		{"\nSection\n", "  WriteUninstaller ", install + "SectionEnd\n"},
--		{"Section \"Uninstall\"\n", "  DeleteRegKey HKCU ", uninstall + "  ; Last,", "  RMDir /r \"$INSTDIR\"\n"},
-+		{"Section \"Uninstall\"\n", uninstall, "  Call un.RemoveAppFiles\n", "  DeleteRegKey HKCU "},
- 	} {
- 		at := 0
- 		for _, s := range order {
 diff --git a/cmd/mygo/gitowl_installer_test.go b/cmd/mygo/gitowl_installer_test.go
 new file mode 100644
+index 0000000..4261221
 --- /dev/null
 +++ b/cmd/mygo/gitowl_installer_test.go
 @@ -0,0 +1,27 @@
@@ -156,6 +33,7 @@ new file mode 100644
 +}
 diff --git a/cmd/mygo/gitowl_uninstall_windows_test.go b/cmd/mygo/gitowl_uninstall_windows_test.go
 new file mode 100644
+index 0000000..024d5bd
 --- /dev/null
 +++ b/cmd/mygo/gitowl_uninstall_windows_test.go
 @@ -0,0 +1,136 @@
@@ -295,3 +173,138 @@ new file mode 100644
 +		})
 +	}
 +}
+diff --git a/cmd/mygo/nsis.go b/cmd/mygo/nsis.go
+index b5336c9..191a7e5 100644
+--- a/cmd/mygo/nsis.go
++++ b/cmd/mygo/nsis.go
+@@ -217,7 +217,7 @@ BrandingText " "
+ ` + pages + `!insertmacro MUI_UNPAGE_CONFIRM
+ !insertmacro MUI_UNPAGE_INSTFILES
+ ` + languages + include + `
+-` + nsisOwnFolder(c, uninstallKey) + nsisCloseApp(c) + `
++` + nsisOwnFolder(c, uninstallKey) + nsisCloseApp(c, langs...) + `
+ Section
+   Call OwnFolder
+   Push "$INSTDIR"
+@@ -254,18 +254,41 @@ Function un.DeleteShortcut
+   Pop $0
+ FunctionEnd
+ 
++; A just-exited helper or Explorer can briefly retain a file. Retry the
++; actual deletion for five seconds, then report failure without discarding
++; the installation registration needed by a repair installation.
++Function un.RemoveAppFiles
++  Push $0
++  StrCpy $0 50
++  SetOutPath "$TEMP"
++  retry_remove:
++    IfFileExists "$INSTDIR\*.*" 0 removed
++    ClearErrors
++    RMDir /r "$INSTDIR"
++    IfErrors 0 removed
++    IntOp $0 $0 - 1
++    IntCmp $0 0 remove_failed
++    Sleep 100
++    Goto retry_remove
++  remove_failed:
++    Pop $0
++    MessageBox MB_OK|MB_ICONSTOP "$(MYGO_REMOVE_FAILED)" /SD IDOK
++    SetErrorLevel 1
++    Quit
++  removed:
++    Pop $0
++FunctionEnd
++
+ Section "Uninstall"
+   Push "$INSTDIR"
+   Call un.CloseApp
++` + uninstall + `  Call un.RemoveAppFiles
+   Push "$SMPROGRAMS\` + shortcut + `"
+   Call un.DeleteShortcut
+   Push "$DESKTOP\` + shortcut + `"
+   Call un.DeleteShortcut
+   DeleteRegKey HKCU ` + nsisString(uninstallKey) + `
+-` + nsisLoginEntry(c) + unregister + uninstall + `  ; Last, so that the app's folder is gone once the uninstall is done:
+-  ; the uninstaller runs from a copy of itself that nothing waits for.
+-  RMDir /r "$INSTDIR"
+-SectionEnd
++` + nsisLoginEntry(c) + unregister + `SectionEnd
+ `, nil
+ }
+ 
+@@ -461,7 +484,7 @@ exit 0
+ // uninstall (/S), as an update runs, quits it without asking; the others
+ // ask first and stop when the user cancels. Windows without PowerShell go
+ // on as before.
+-func nsisCloseApp(c *Config) string {
++func nsisCloseApp(c *Config, languages ...appLanguage) string {
+ 	// NSIS strings hold 1024 characters, too few for the script on the
+ 	// command line: the installer writes it to a file, line by line, which
+ 	// PowerShell reads, named by the environment, as quotes would not do
+@@ -473,9 +496,42 @@ func nsisCloseApp(c *Config) string {
+ 		}
+ 	}
+ 	command := `'"$1" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($$env:MYGO_APP_SCRIPT)))"'`
+-	running := nsisString(c.windowsName() + " is running. Close it to continue?")
+-	stuck := nsisString(c.windowsName() + " is still running. Quit it, then try again.")
++	running := `"$(MYGO_CLOSE_APP)"`
++	stuck := `"$(MYGO_APP_STILL_RUNNING)"`
+ 	var out strings.Builder
++	// Use the same NSIS language set as the installer pages. These messages
++	// must not fall back to English in an otherwise translated installation.
++	if len(languages) == 0 {
++		languages = []appLanguage{{Tag: "en"}}
++	}
++	seen := map[string]bool{}
++	for _, language := range languages {
++		nsis, _ := nsisLanguage(language.Tag) // validated by nsisLanguageMacros
++		if seen[nsis] {
++			continue
++		}
++		seen[nsis] = true
++		name := language.Name
++		if name == "" {
++			name = c.windowsName()
++		}
++		closeText := name + " is running. Close it to continue?"
++		stuckText := name + " is still running. Quit it, then try again."
++		removeText := "Some files could not be removed. Close programs using the installation folder, then reinstall " + name + " and uninstall it again."
++		switch nsis {
++		case "SimpChinese":
++			closeText = name + " 正在运行。是否关闭并继续？"
++			stuckText = name + " 仍在运行。请退出后重试。"
++			removeText = "部分文件无法删除。请关闭占用安装目录的程序，重新安装 " + name + " 后再卸载。"
++		case "TradChinese":
++			closeText = name + " 正在執行。是否關閉並繼續？"
++			stuckText = name + " 仍在執行。請結束後重試。"
++			removeText = "部分檔案無法刪除。請關閉佔用安裝目錄的程式，重新安裝 " + name + " 後再解除安裝。"
++		}
++		fmt.Fprintf(&out, "LangString MYGO_CLOSE_APP ${LANG_%s} %s\n", strings.ToUpper(nsis), nsisString(closeText))
++		fmt.Fprintf(&out, "LangString MYGO_APP_STILL_RUNNING ${LANG_%s} %s\n", strings.ToUpper(nsis), nsisString(stuckText))
++		fmt.Fprintf(&out, "LangString MYGO_REMOVE_FAILED ${LANG_%s} %s\n", strings.ToUpper(nsis), nsisString(removeText))
++	}
+ 	for _, prefix := range []string{"", "un."} {
+ 		out.WriteString(`; Quits the app running from the folder on the stack.
+ Function ` + prefix + `CloseApp
+diff --git a/cmd/mygo/nsis_test.go b/cmd/mygo/nsis_test.go
+index d2d9e52..4af0b2c 100644
+--- a/cmd/mygo/nsis_test.go
++++ b/cmd/mygo/nsis_test.go
+@@ -669,7 +669,7 @@ Var RemoveDataBox
+ 	for _, order := range [][]string{
+ 		{`!include "MUI2.nsh"`, "!insertmacro MUI_PAGE_FINISH\n", pages + "!insertmacro MUI_UNPAGE_CONFIRM\n", "!insertmacro MUI_UNPAGE_INSTFILES\n", `!insertmacro MUI_LANGUAGE "English"`, include, "\nSection\n"},
+ 		{"\nSection\n", "  WriteUninstaller ", install + "SectionEnd\n"},
+-		{"Section \"Uninstall\"\n", "  DeleteRegKey HKCU ", uninstall + "  ; Last,", "  RMDir /r \"$INSTDIR\"\n"},
++		{"Section \"Uninstall\"\n", uninstall, "  Call un.RemoveAppFiles\n", "  DeleteRegKey HKCU "},
+ 	} {
+ 		at := 0
+ 		for _, s := range order {
+@@ -748,7 +748,7 @@ func TestNSISLoginEntry(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	_, uninstall, _ := strings.Cut(script, "Section \"Uninstall\"\n")
+-	rmdir := strings.Index(uninstall, `  RMDir /r "$INSTDIR"`)
++	rmdir := strings.Index(uninstall, "SectionEnd")
+ 	for _, key := range keys {
+ 		line := `  DeleteRegValue HKCU "` + key + `" "com.example.login$$1"` + "\n"
+ 		if i := strings.Index(uninstall, line); i < 0 || i > rmdir {

@@ -280,10 +280,10 @@ func TestImageCaptionEnterAndWidthPill(t *testing.T) {
 		t.Fatal("user-typed caption disappeared after leaving the image block")
 	}
 
-	// Hover the image to reveal its resize handles and drag to verify live width percentage state.
+	// Click the image to reveal its resize handles and drag to verify live width percentage state.
 	bounds, _ := tt.Find("文档")
 	pic := e.rows[0].picture.bounds
-	tt.Move(bounds.X+pic.X+pic.W/2, bounds.Y+pic.Y+pic.H/2)
+	tt.ClickAt(bounds.X+pic.X+pic.W/2, bounds.Y+pic.Y+pic.H/2)
 	tt.Frame()
 	r, ok := tt.Find("调整图片宽度")
 	if !ok {

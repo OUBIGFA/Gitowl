@@ -1,9 +1,6 @@
 package tex
 
-import (
-	"math"
-	"strings"
-)
+import "strings"
 
 type layouter struct {
 	m    Measure
@@ -20,42 +17,45 @@ const (
 	minSize     = 6
 )
 
-// moved returns ops moved by dx, dy.
-func moved(ops []Op, dx, dy float32) []Op {
-	out := make([]Op, len(ops))
-	for i, op := range ops {
-		op.X += dx
-		op.Y += dy
-		if op.Points != nil {
-			pts := make([][2]float32, len(op.Points))
-			for j, p := range op.Points {
-				pts[j] = [2]float32{p[0] + dx, p[1] + dy}
-			}
-			op.Points = pts
-		}
-		out[i] = op
-	}
-	return out
-}
-
-// place adds b's ops to box with b's baseline origin at x, y.
+// place adds c's ops to the box with c's baseline origin at x, y.
 func (b *Box) place(c Box, x, y float32) {
-	b.Ops = append(b.Ops, moved(c.Ops, x, y)...)
+	start := len(b.Ops)
+	b.Ops = append(b.Ops, c.Ops...)
+	if x != 0 || y != 0 {
+		for i := start; i < len(b.Ops); i++ {
+			op := &b.Ops[i]
+			op.X += x
+			op.Y += y
+			if len(op.Points) != 0 {
+				// Stroke points are absolute; the child box remains unchanged.
+				points := make([][2]float32, len(op.Points))
+				for j, p := range op.Points {
+					points[j] = [2]float32{p[0] + x, p[1] + y}
+				}
+				op.Points = points
+			}
+		}
+	}
 	b.Ascent = max(b.Ascent, c.Ascent-y)
 	b.Descent = max(b.Descent, c.Descent+y)
 	b.W = max(b.W, x+c.W)
 }
 
 func (l *layouter) text(s string, size float32, italic, bad bool) Box {
+	return l.textIn(s, size, italic, bad, FaceDefault)
+}
+
+func (l *layouter) textIn(s string, size float32, italic, bad bool, face Face) Box {
 	if s == "" {
 		return Box{}
 	}
-	w, a, d := l.m(s, size, italic, l.bold)
+	bold := l.bold && face != FaceAMS
+	w, a, d := l.m.Text(face, s, size, italic, bold)
 	if italic {
 		// Room for the slant of the last letter.
 		w += size * 0.04
 	}
-	return Box{W: w, Ascent: a, Descent: d, Ops: []Op{{Kind: "text", Text: s, Size: size, Italic: italic, Bold: l.bold, Error: bad}}}
+	return Box{W: w, Ascent: a, Descent: d, Ops: []Op{{Kind: "text", Text: s, Size: size, Italic: italic, Bold: bold, Error: bad, Face: face}}}
 }
 
 func smaller(size, scale float32) float32 { return max(minSize, size*scale) }
@@ -66,14 +66,37 @@ func class(n *node) string {
 		return class(n.args[0][0])
 	}
 	switch n.kind {
-	case "bin", "rel", "open", "close", "punct":
+	case "bin", "rel", "open", "close", "punct", "mod":
 		return n.kind
+	case "xarrow":
+		return "rel"
+	case "bmod":
+		return "bin"
+	case "stacklabel":
+		if n.text == "stackrel" {
+			return "rel"
+		}
+		if body := n.args[0]; len(body) > 0 {
+			if c := class(body[0]); c == "bin" || c == "rel" {
+				return c
+			}
+		}
+	case "not":
+		if len(n.args) > 0 && len(n.args[0]) == 1 {
+			return class(n.args[0][0])
+		}
+		return "rel"
 	case "big", "func":
 		return "op"
 	case "space":
 		return "space"
-	case "delim", "frac":
+	case "delim", "frac", "hbrace":
 		return "inner"
+	case "matrix":
+		switch n.env {
+		case "pmatrix", "bmatrix", "Bmatrix", "vmatrix", "Vmatrix", "cases":
+			return "inner"
+		}
 	}
 	return "ord"
 }
@@ -81,7 +104,7 @@ func class(n *node) string {
 // spacing is the space between atoms of classes a and b, in em.
 func spacing(a, b string) float32 {
 	switch {
-	case a == "" || a == "space" || b == "space":
+	case a == "" || a == "space" || b == "space" || a == "mod" || b == "mod":
 		return 0
 	case a == "rel" && b == "rel":
 		return 0
@@ -99,14 +122,14 @@ func spacing(a, b string) float32 {
 	return 0
 }
 
-// list lays a list of atoms out on a line.
-func (l *layouter) list(nodes []*node, size float32, display bool) Box {
+// atomClasses classifies top-level atoms and turns unary signs into ordinals.
+func atomClasses(nodes []*node) []string {
 	classes := make([]string, len(nodes))
 	for i, n := range nodes {
 		classes[i] = class(n)
 	}
 	// A binary operator with nothing to join on its left or right is a
-	// sign: "-x", "(+1)", "a = -b".
+	// sign: "-x", "(+1)", "a = -b", or "a mod -1".
 	for i, c := range classes {
 		if c != "bin" {
 			continue
@@ -118,25 +141,127 @@ func (l *layouter) list(nodes []*node, size float32, display bool) Box {
 		if i+1 < len(classes) {
 			next = classes[i+1]
 		}
-		if prev == "" || prev == "bin" || prev == "rel" || prev == "open" || prev == "punct" || prev == "op" || next == "" || next == "rel" || next == "close" || next == "punct" {
+		if prev == "" || prev == "bin" || prev == "rel" || prev == "open" || prev == "punct" || prev == "op" || prev == "mod" ||
+			next == "" || next == "rel" || next == "close" || next == "punct" || next == "mod" {
 			classes[i] = "ord"
 		}
 	}
+	return classes
+}
+
+func (l *layouter) placeAtoms(atoms []Box, classes []string, size float32) Box {
 	var out Box
 	x, prev := float32(0), ""
-	for i, n := range nodes {
-		b := l.atom(n, size, display)
+	for i, b := range atoms {
 		x += spacing(prev, classes[i]) * size
 		out.place(b, x, 0)
 		x += b.W
 		out.W = max(out.W, x)
 		prev = classes[i]
 	}
-	if len(nodes) == 0 {
+	if len(atoms) == 0 {
 		// An empty list keeps the height of a line, as "{}" does.
-		_, a, d := l.m("x", size, false, l.bold)
+		_, a, d := l.m.Text(FaceDefault, "x", size, false, l.bold)
 		out.Ascent, out.Descent = a*0.6, d*0.2
 	}
+	return out
+}
+
+// list lays a list of atoms out on a line.
+func (l *layouter) list(nodes []*node, size float32, display bool) Box {
+	classes := atomClasses(nodes)
+	atoms := make([]Box, len(nodes))
+	for i, n := range nodes {
+		atoms[i] = l.atom(n, size, display)
+	}
+	return l.placeAtoms(atoms, classes, size)
+}
+
+// listWrapped lays a list of atoms out, breaking before top-level relations or
+// binary operators when the single-line width exceeds maxWidth.
+func (l *layouter) listWrapped(nodes []*node, size, maxWidth float32, display bool) Box {
+	classes := atomClasses(nodes)
+	atoms := make([]Box, len(nodes))
+	for i, n := range nodes {
+		atoms[i] = l.atom(n, size, display)
+	}
+	single := l.placeAtoms(atoms, classes, size)
+	if maxWidth <= 0 || maxWidth < size*3.5 || single.W <= maxWidth*1.05 || len(nodes) < 2 {
+		return single
+	}
+	indent := size * 0.9
+	type span struct{ a, b int }
+	var spans []span
+	start, lastRel, lastBin := 0, -1, -1
+	curX := float32(0)
+	for i := 0; i < len(nodes); i++ {
+		if i == start {
+			curX = 0
+			if len(spans) > 0 {
+				curX = min(indent, maxWidth*0.2)
+			}
+		} else {
+			if classes[i] == "rel" {
+				lastRel = i
+			} else if classes[i] == "bin" {
+				lastBin = i
+			}
+			curX += spacing(classes[i-1], classes[i]) * size
+		}
+		curX += atoms[i].W
+		if curX > maxWidth {
+			brk := lastBin
+			if brk <= start {
+				brk = lastRel
+			} else if lastRel > start && len(spans) == 0 {
+				// Prefer keeping the left-hand side with the first relation if
+				// a binary break exists; otherwise break before the relation.
+				_ = lastRel
+			}
+			if brk > start {
+				spans = append(spans, span{start, brk})
+				start = brk
+				lastRel, lastBin = -1, -1
+				i = start - 1
+				continue
+			}
+		}
+	}
+	spans = append(spans, span{start, len(nodes)})
+	if len(spans) <= 1 {
+		return single
+	}
+	lines := make([]Box, len(spans))
+	maxW := float32(0)
+	for idx, sp := range spans {
+		b := l.placeAtoms(atoms[sp.a:sp.b], classes[sp.a:sp.b], size)
+		if idx > 0 {
+			pad := min(indent, max(0, maxWidth-b.W))
+			if pad > 0 {
+				shifted := Box{}
+				shifted.place(b, pad, 0)
+				b = shifted
+			}
+		}
+		lines[idx] = b
+		maxW = max(maxW, b.W)
+	}
+	if maxW >= single.W {
+		return single
+	}
+	gap := size * 0.26
+	if display {
+		gap = size * 0.3
+	}
+	out := Box{}
+	y := float32(0)
+	for i, b := range lines {
+		if i > 0 {
+			y += lines[i-1].Descent + gap + b.Ascent
+		}
+		out.place(b, 0, y)
+	}
+	out.W = maxW
 	return out
 }
 
@@ -145,10 +270,14 @@ func (l *layouter) atom(n *node, size float32, display bool) Box {
 	var base Box
 	switch n.kind {
 	case "ord", "bin", "rel", "open", "close", "punct":
-		base = l.text(n.text, size, n.italic, false)
-		if n.text == "" {
-			_, a, d := l.m("x", size, false, l.bold)
+		switch n.text {
+		case "∉":
+			base = l.notIn(size)
+		case "":
+			_, a, d := l.m.Text(FaceDefault, "x", size, false, l.bold)
 			base = Box{Ascent: a * .6, Descent: d * .2}
+		default:
+			base = l.textIn(n.text, size, n.italic, false, n.face)
 		}
 	case "error":
 		base = l.text(n.text, size, false, true)
@@ -166,6 +295,31 @@ func (l *layouter) atom(n *node, size float32, display bool) Box {
 		base = styled.list(n.args[0], size, display)
 	case "space":
 		return Box{W: n.space * size}
+	case "boxed":
+		base = boxed(l.list(n.args[0], size, true), size)
+	case "mod":
+		lead := size
+		if !display {
+			lead = size * (12.0 / 18)
+		}
+		base.place(l.text("mod", size, false, false), lead, 0)
+		base.W += size / 3
+	case "pmod", "pod":
+		lead := size
+		if !display {
+			lead = size * (8.0 / 18)
+		}
+		base.place(l.text("(", size, false, false), lead, 0)
+		if n.kind == "pmod" {
+			base.place(l.text("mod", size, false, false), base.W, 0)
+			base.W += size / 3
+		}
+		base.place(l.list(n.args[0], size, display), base.W, 0)
+		base.place(l.text(")", size, false, false), base.W, 0)
+	case "bmod":
+		// With normal binary spacing (4 mu), this leaves 5 mu on each side.
+		base.place(l.text("mod", size, false, false), size/18, 0)
+		base.W += size / 18
 	case "frac":
 		base = l.fraction(n, size, display)
 	case "sqrt":
@@ -174,11 +328,34 @@ func (l *layouter) atom(n *node, size float32, display bool) Box {
 		base = l.bigOperator(n.text, size, display)
 	case "accent":
 		base = l.accent(n, size, display)
+	case "hbrace":
+		base = l.horizontalBrace(n, size)
+	case "stacklabel":
+		base = l.list(n.args[0], size, display)
+		if len(n.args[1]) > 0 {
+			label := l.list(n.args[1], smaller(size, scriptScale), false)
+			base = l.annotate(base, label, size, n.text == "underset")
+		}
+	case "substack":
+		base = l.substack(n, size)
 	case "delim":
 		inner := l.list(n.args[0], size, display)
 		base = l.delimited(inner, n.open, n.close, size)
 	case "matrix":
-		base = l.matrix(n, size, display)
+		base = l.matrixWithWidth(n, size, 0, display)
+	case "not":
+		base = l.list(n.args[0], size, display)
+		th := max(1, size*0.055)
+		base.Ops = append(base.Ops, Op{
+			Kind:   "path",
+			Width:  th,
+			Points: [][2]float32{{base.W * 0.18, base.Descent * 0.5}, {base.W * 0.82, -base.Ascent * 0.82}},
+		})
+	case "xarrow":
+		base = l.xarrow(n, size)
+	case "tag":
+		tb := l.list(n.args[0], size, false)
+		base.place(tb, size*0.8, 0)
 	}
 	if !n.hasSup && !n.hasSub {
 		return base
@@ -192,6 +369,20 @@ func (l *layouter) atom(n *node, size float32, display bool) Box {
 	if n.hasSub {
 		b := l.list(n.sub, ss, false)
 		sub = &b
+	}
+	if n.kind == "hbrace" {
+		if strings.HasPrefix(n.text, "under") {
+			if sub != nil {
+				base = l.annotate(base, *sub, size, true)
+				sub = nil
+			}
+		} else if sup != nil {
+			base = l.annotate(base, *sup, size, false)
+			sup = nil
+		}
+		if sup == nil && sub == nil {
+			return base
+		}
 	}
 	// A styled single atom keeps its operator geometry. Stop at an inner
 	// script: outer scripts then belong to the whole already-scripted box.
@@ -218,6 +409,50 @@ func (l *layouter) atom(n *node, size float32, display bool) Box {
 	return l.scripts(base, sup, sub, size, correction)
 }
 
+func (l *layouter) xarrow(n *node, size float32) Box {
+	ss := smaller(size, scriptScale)
+	var above, below Box
+	if len(n.args[0]) > 0 {
+		above = l.list(n.args[0], ss, false)
+	}
+	if len(n.args[1]) > 0 {
+		below = l.list(n.args[1], ss, false)
+	}
+	hasLeft := n.text == "xleftarrow" || n.text == "xleftrightarrow"
+	hasRight := n.text == "xrightarrow" || n.text == "xleftrightarrow"
+	axisY := -size * axisHeight
+	th := max(1, size*0.055)
+	head := size * 0.22
+	padL, padR := size*0.22, size*0.22
+	if hasLeft {
+		padL += head
+	}
+	if hasRight {
+		padR += head
+	}
+	w := max(size*1.4, max(above.W, below.W)+padL+padR)
+	out := Box{}
+	out.Ops = append(out.Ops, Op{Kind: "path", Width: th, Points: [][2]float32{{0, axisY}, {w, axisY}}})
+	if hasRight {
+		out.Ops = append(out.Ops, Op{Kind: "path", Width: th, Points: [][2]float32{{w - head, axisY - head*0.7}, {w, axisY}, {w - head, axisY + head*0.7}}})
+	}
+	if hasLeft {
+		out.Ops = append(out.Ops, Op{Kind: "path", Width: th, Points: [][2]float32{{head, axisY - head*0.7}, {0, axisY}, {head, axisY + head*0.7}}})
+	}
+	gap := size * 0.14
+	midX := padL + (w-padL-padR)/2
+	if len(n.args[0]) > 0 {
+		out.place(above, midX-above.W/2, axisY-gap-above.Descent*0.75)
+	}
+	if len(n.args[1]) > 0 {
+		out.place(below, midX-below.W/2, axisY+gap+below.Ascent*0.85)
+	}
+	out.Ascent = max(out.Ascent, -axisY+head*0.7)
+	out.Descent = max(out.Descent, max(0, axisY+head*0.7)+size*0.1)
+	out.W = w
+	return out
+}
+
 // scripts sets a superscript and a subscript beside a base.
 func (l *layouter) scripts(base Box, sup, sub *Box, size, correction float32) Box {
 	out := Box{}
@@ -225,12 +460,26 @@ func (l *layouter) scripts(base Box, sup, sub *Box, size, correction float32) Bo
 	x := base.W
 	up := max(size*0.4, base.Ascent-size*0.48)
 	down := max(size*0.2, base.Descent-size*0.12)
+	// Anchor the near edge of each script to its own side of the math axis.
+	// A substack is centered internally, so shifting only its baseline lets
+	// additional rows grow through the operator in the wrong direction.
+	axis := size * axisHeight
+	var supBottom, subTop float32
+	if sup != nil {
+		_, supBottom = l.verticalInk(*sup)
+		up = max(up, supBottom+axis)
+	}
+	if sub != nil {
+		subTop, _ = l.verticalInk(*sub)
+		down = max(down, -axis-subTop)
+	}
 	if sup != nil && sub != nil {
 		// Keep a little room between them.
 		gap := (down - sub.Ascent*0.7) - (-up + sup.Descent*0.5)
 		if want := size * 0.12; gap < want {
 			down += want - gap
 		}
+		down = max(down, supBottom-up-subTop+size*0.08)
 	}
 	w := float32(0)
 	if sup != nil {
@@ -245,6 +494,21 @@ func (l *layouter) scripts(base Box, sup, sub *Box, size, correction float32) Bo
 	return out
 }
 
+func (l *layouter) notIn(size float32) Box {
+	b := l.text("∈", size, false, false)
+	b.Ops[0].Unicode = '∉'
+	width := size * 0.04
+	if l.bold {
+		width = size * 0.055
+	}
+	x, y := b.W/2, -size*axisHeight
+	dx, dy := size*0.17, size*0.46
+	b.Ops = append(b.Ops, Op{Kind: "path", Width: width, Points: [][2]float32{{x - dx, y + dy}, {x + dx, y - dy}}})
+	b.Ascent = max(b.Ascent, dy-y+width/2)
+	b.Descent = max(b.Descent, y+dy+width/2)
+	return b
+}
+
 // limits sets scripts above and below a big operator, centered.
 func (l *layouter) limits(base Box, sup, sub *Box, size float32) Box {
 	w := base.W
@@ -257,14 +521,29 @@ func (l *layouter) limits(base Box, sup, sub *Box, size float32) Box {
 	out := Box{}
 	out.place(base, (w-base.W)/2, 0)
 	gap := size * 0.1
+	baseTop, baseBottom := l.verticalInk(base)
 	if sup != nil {
-		out.place(*sup, (w-sup.W)/2, -(base.Ascent + gap + sup.Descent*0.6))
+		_, bottom := l.verticalInk(*sup)
+		y := min(-(base.Ascent + gap + sup.Descent*0.6), baseTop-gap-bottom)
+		out.place(*sup, (w-sup.W)/2, y)
 	}
 	if sub != nil {
-		out.place(*sub, (w-sub.W)/2, base.Descent+gap+sub.Ascent*0.7)
+		top, _ := l.verticalInk(*sub)
+		y := max(base.Descent+gap+sub.Ascent*0.7, baseBottom+gap-top)
+		out.place(*sub, (w-sub.W)/2, y)
 	}
 	out.W = w
 	return out
+}
+
+func boxed(inner Box, size float32) Box {
+	size = max(0, size)
+	stroke := max(1, size*0.04)
+	inset := size*0.3 + stroke
+	frame := Box{W: inner.W + 2*inset, Ascent: inner.Ascent + inset, Descent: inner.Descent + inset}
+	frame.place(inner, inset, 0)
+	frame.Ops = append(frame.Ops, Op{Kind: "frame", Y: -frame.Ascent, W: frame.W, H: frame.Ascent + frame.Descent, Width: stroke})
+	return frame
 }
 
 // fraction sets a numerator over a denominator, a bar between them on
@@ -276,18 +555,21 @@ func (l *layouter) fraction(n *node, size float32, display bool) Box {
 	}
 	num := l.list(n.args[0], fs, false)
 	den := l.list(n.args[1], fs, false)
-	axis := size * axisHeight
+	_, numBottom := l.verticalInk(num)
+	denTop, _ := l.verticalInk(den)
 	th := max(1, size*0.055)
+	barY := -size*axisHeight - th/2
 	gap := size * 0.06
+	clearance := inkClearance(size)
 	pad := size * 0.12
 	w := max(num.W, den.W) + 2*pad
 	out := Box{}
-	out.place(num, (w-num.W)/2, -axis-th/2-gap-num.Descent*0.75)
-	out.place(den, (w-den.W)/2, -axis+th/2+gap+den.Ascent*0.85)
+	out.place(num, (w-num.W)/2, barY-max(gap+num.Descent*0.75, clearance+numBottom))
+	out.place(den, (w-den.W)/2, barY+th+max(gap+den.Ascent*0.85, clearance-denTop))
 	if n.text == "binom" {
 		return l.delimited(out, "(", ")", size)
 	}
-	out.Ops = append(out.Ops, Op{Kind: "rule", X: pad * 0.4, Y: -axis - th/2, W: w - pad*0.8, H: th})
+	out.Ops = append(out.Ops, Op{Kind: "rule", X: pad * 0.4, Y: barY, W: w - pad*0.8, H: th})
 	out.W = w
 	return out
 }
@@ -295,10 +577,11 @@ func (l *layouter) fraction(n *node, size float32, display bool) Box {
 // root sets a radicand under a radical sign, an index in its crook.
 func (l *layouter) root(n *node, size float32, display bool) Box {
 	inner := l.list(n.args[0], size, display)
+	innerTop, innerBottom := l.verticalInk(inner)
 	th := max(1, size*0.06)
 	pad := size * 0.1
-	top := -(inner.Ascent*0.85 + pad)
-	bottom := inner.Descent*0.6 + size*0.04
+	top := min(-(inner.Ascent*0.85 + pad), innerTop-inkClearance(size)-th/2)
+	bottom := max(inner.Descent*0.6, innerBottom) + size*0.04
 	sign := size * 0.55
 	mid := top + (bottom-top)*0.58
 	lead := float32(0)
@@ -318,7 +601,7 @@ func (l *layouter) root(n *node, size float32, display bool) Box {
 		out.place(index, x0+sign*0.5-index.W, mid-size*0.12-index.Descent)
 	}
 	out.Ascent = max(out.Ascent, -top+th)
-	out.Descent = max(out.Descent, bottom)
+	out.Descent = max(out.Descent, bottom+th/2)
 	out.W = end + th
 	return out
 }
@@ -333,40 +616,82 @@ func (l *layouter) bigOperator(s string, size float32, display bool) Box {
 			gs = size * 1.9
 		}
 	}
-	w, a, d := l.m(s, gs, false, l.bold)
+	w, a, d := l.m.Text(FaceDefault, s, gs, false, l.bold)
 	axis := size * axisHeight
 	// The glyph's ink is about its em box's middle 80%, centered there.
 	dy := -axis - (d-a)/2 - gs*0.08
 	return Box{W: w, Ascent: a - dy - gs*0.1, Descent: dy + d, Ops: []Op{{Kind: "text", Text: s, Size: gs, Y: dy, Bold: l.bold}}}
 }
 
+func (l *layouter) textInk(op Op) (top, bottom float32) {
+	if l.m.Ink != nil {
+		if top, bottom, ok := l.m.Ink(op.Face, op.Text, op.Size, op.Italic, op.Bold); ok {
+			return top, bottom
+		}
+	}
+	_, ascent, descent := l.m.Text(op.Face, op.Text, op.Size, op.Italic, op.Bold)
+	return -ascent, descent
+}
+
+func (l *layouter) verticalInk(b Box) (top, bottom float32) {
+	var hasInk bool
+	add := func(lo, hi float32) {
+		if lo >= hi {
+			return
+		}
+		if !hasInk {
+			top, bottom, hasInk = lo, hi, true
+			return
+		}
+		top, bottom = min(top, lo), max(bottom, hi)
+	}
+	for _, op := range b.Ops {
+		switch op.Kind {
+		case "text":
+			lo, hi := l.textInk(op)
+			add(op.Y+lo, op.Y+hi)
+		case "rule", "dash-h", "dash-v", "frame", "outline":
+			add(op.Y, op.Y+op.H)
+		case "path":
+			for _, p := range op.Points {
+				add(p[1]-op.Width/2, p[1]+op.Width/2)
+			}
+		}
+	}
+	if !hasInk {
+		return -b.Ascent, b.Descent
+	}
+	return top, bottom
+}
+
+func inkClearance(size float32) float32 { return max(1.5, size*0.08) }
+
 // accent draws a mark over (or a line under) its base.
 func (l *layouter) accent(n *node, size float32, display bool) Box {
 	base := l.list(n.args[0], size, display)
-	out := Box{}
-	out.place(base, 0, 0)
-	th := max(1, size*0.05)
+	top, bottom := l.verticalInk(base)
+	th, gap := max(1, size*0.05), inkClearance(size)
+	var out Box
 	switch n.text {
 	case "line":
-		y := -(base.Ascent*0.82 + size*0.06)
-		out.Ops = append(out.Ops, Op{Kind: "rule", X: size * 0.02, Y: y - th, W: base.W - size*0.04, H: th})
-		out.Ascent = max(out.Ascent, -y+th)
+		out.place(base, 0, 0)
+		y := top - gap - th
+		out.Ops = append(out.Ops, Op{Kind: "rule", Y: y, W: base.W, H: th})
+		out.Ascent = max(out.Ascent, -y)
 	case "under":
-		y := base.Descent*0.6 + size*0.06
-		out.Ops = append(out.Ops, Op{Kind: "rule", X: 0, Y: y, W: base.W, H: th})
+		out.place(base, 0, 0)
+		y := bottom + gap
+		out.Ops = append(out.Ops, Op{Kind: "rule", Y: y, W: base.W, H: th})
 		out.Descent = max(out.Descent, y+th)
-	case "arrow":
-		y := -(base.Ascent*0.82 + size*0.1)
-		head := size * 0.14
-		w := max(base.W, size*0.5)
-		out.Ops = append(out.Ops,
-			Op{Kind: "path", Width: th, Points: [][2]float32{{0, y}, {w, y}}},
-			Op{Kind: "path", Width: th, Points: [][2]float32{{w - head, y - head*0.7}, {w, y}, {w - head, y + head*0.7}}})
-		out.Ascent = max(out.Ascent, -y+head)
-		out.W = max(out.W, w)
+	case "arrow", "overleftarrow", "overleftrightarrow", "underleftarrow", "underrightarrow", "underleftrightarrow":
+		return l.accentArrow(base, n.text, size, top, bottom)
 	default:
 		mark := l.text(n.text, size*0.9, false, false)
-		out.place(mark, (base.W-mark.W)/2+size*0.04, -(base.Ascent - size*0.55))
+		inkTop, inkBottom := l.textInk(mark.Ops[0])
+		mark.Ascent, mark.Descent = -inkTop, inkBottom
+		w := max(base.W, mark.W)
+		out.place(base, (w-base.W)/2, 0)
+		out.place(mark, (w-mark.W)/2, top-size*0.15-inkBottom)
 	}
 	return out
 }
@@ -375,7 +700,10 @@ func (l *layouter) accent(n *node, size float32, display bool) Box {
 // the math axis: glyphs while that is about a line, drawn beyond.
 func (l *layouter) delimited(inner Box, open, closing string, size float32) Box {
 	axis := size * axisHeight
-	ext := max(inner.Ascent*0.8-axis, inner.Descent*0.8+axis, size*0.5)
+	top, bottom := l.verticalInk(inner)
+	ink := max(-top-axis, bottom+axis)
+	// A tall matrix's first and last rows must fit inside the fences.
+	ext := max(inner.Ascent*0.8-axis, inner.Descent*0.8+axis, ink+size*0.06, size*0.5)
 	out := Box{}
 	x := float32(0)
 	draw := func(d string, left bool) {
@@ -395,63 +723,6 @@ func (l *layouter) delimited(inner Box, open, closing string, size float32) Box 
 	return out
 }
 
-// delimiter is a delimiter reaching ext above and below the math axis.
-func (l *layouter) delimiter(d string, ext, size float32, left bool) Box {
-	axis := size * axisHeight
-	if ext <= size*0.62 {
-		b := l.text(d, size, false, false)
-		return b
-	}
-	top, bottom := -axis-ext, -axis+ext
-	th := max(1, size*0.06)
-	w := min(size*0.45, size*0.25+ext*0.08)
-	var pts [][2]float32
-	edge := func(x float32) float32 {
-		if left {
-			return x
-		}
-		return w - x
-	}
-	switch d {
-	case "(", ")":
-		// A shallow arc.
-		for i := 0; i <= 16; i++ {
-			t := float64(i) / 16
-			y := float64(top) + (float64(bottom)-float64(top))*t
-			bulge := float32(math.Sin(t*math.Pi)) * w * 0.7
-			pts = append(pts, [2]float32{edge(w*0.85 - bulge), float32(y)})
-		}
-	case "[", "]", "⌊", "⌋", "⌈", "⌉":
-		in, out := edge(w*0.25), edge(w*0.85)
-		switch d {
-		case "[", "]":
-			pts = [][2]float32{{out, top}, {in, top}, {in, bottom}, {out, bottom}}
-		case "⌊", "⌋":
-			pts = [][2]float32{{in, top}, {in, bottom}, {out, bottom}}
-		default:
-			pts = [][2]float32{{out, top}, {in, top}, {in, bottom}}
-		}
-	case "{", "}":
-		mid := -axis
-		in, tip, out := edge(w*0.45), edge(w*0.1), edge(w*0.9)
-		pts = [][2]float32{{out, top}, {in, top + ext*0.12}, {in, mid - ext*0.15}, {tip, mid}, {in, mid + ext*0.15}, {in, bottom - ext*0.12}, {out, bottom}}
-	case "⟨", "⟩":
-		pts = [][2]float32{{edge(w * 0.85), top}, {edge(w * 0.2), -axis}, {edge(w * 0.85), bottom}}
-	case "|", "‖":
-		x := w * 0.5
-		pts = [][2]float32{{x, top}, {x, bottom}}
-		if d == "‖" {
-			b := Box{W: w, Ascent: -top, Descent: bottom}
-			b.Ops = []Op{{Kind: "path", Width: th, Points: [][2]float32{{x - size*0.07, top}, {x - size*0.07, bottom}}},
-				{Kind: "path", Width: th, Points: [][2]float32{{x + size*0.07, top}, {x + size*0.07, bottom}}}}
-			return b
-		}
-	default:
-		return l.text(d, size, false, false)
-	}
-	return Box{W: w, Ascent: -top, Descent: bottom, Ops: []Op{{Kind: "path", Width: th, Points: pts}}}
-}
-
 type alignment int
 
 const (
@@ -460,8 +731,107 @@ const (
 	alignRight
 )
 
+// extractTags splits \tag / \tag* nodes out of a node list so the equation body
+// and its right-hand tag can be positioned independently.
+func extractTags(nodes []*node) (clean, tag []*node) {
+	hasTag := false
+	for _, n := range nodes {
+		if n.kind == "tag" {
+			hasTag = true
+			break
+		}
+	}
+	if !hasTag {
+		return nodes, nil
+	}
+	clean = make([]*node, 0, len(nodes))
+	for _, n := range nodes {
+		if n.kind == "tag" {
+			if len(tag) > 0 {
+				tag = append(tag, &node{kind: "text", text: " "})
+			}
+			tag = append(tag, n.args[0]...)
+			continue
+		}
+		clean = append(clean, n)
+	}
+	return clean, tag
+}
+
+func tagLineColumns(mathW, tagW, size, lineWidth float32, display bool) (totalW, mathX float32) {
+	minGap := size * 1.5
+	if display && lineWidth > 0 && mathW+minGap+tagW <= lineWidth {
+		return lineWidth, min((lineWidth-mathW)/2, lineWidth-tagW-minGap-mathW)
+	}
+	return mathW + size*2 + tagW, 0
+}
+
+// lines lays out top-level lines separated by \\, placing any \tag flush right.
+func (l *layouter) lines(rawLines []parsedLine, size, lineWidth float32, display bool) Box {
+	if len(rawLines) == 1 {
+		clean0, tag0 := extractTags(rawLines[0].nodes)
+		if len(tag0) == 0 && len(clean0) == 1 && clean0[0].kind == "matrix" && !clean0[0].hasSup && !clean0[0].hasSub {
+			return l.matrixWithWidth(clean0[0], size, lineWidth, display)
+		}
+	}
+
+	mathBoxes := make([]Box, len(rawLines))
+	tagBoxes := make([]Box, len(rawLines))
+	gaps := make([]float32, len(rawLines))
+	hasTags := make([]bool, len(rawLines))
+	anyTag := false
+	for i, line := range rawLines {
+		gaps[i] = line.gapAfter
+		clean, tagNodes := extractTags(line.nodes)
+		avail := lineWidth
+		if len(tagNodes) > 0 {
+			tagBoxes[i] = l.list(tagNodes, size, false)
+			hasTags[i] = true
+			anyTag = true
+			if avail > 0 {
+				avail = max(size*3.5, avail-tagBoxes[i].W-size*1.5)
+			}
+		}
+		mathBoxes[i] = l.listWrapped(clean, size, avail, display)
+	}
+	if !anyTag {
+		return l.stack(mathBoxes, gaps, size, alignCenter)
+	}
+
+	maxMathW, maxTagW := float32(0), float32(0)
+	for i, mb := range mathBoxes {
+		maxMathW = max(maxMathW, mb.W)
+		if hasTags[i] {
+			maxTagW = max(maxTagW, tagBoxes[i].W)
+		}
+	}
+	totalW, blockX := tagLineColumns(maxMathW, maxTagW, size, lineWidth, display)
+
+	out := Box{}
+	y := float32(0)
+	prevD := float32(0)
+	for i, mb := range mathBoxes {
+		curA, curD := mb.Ascent, mb.Descent
+		if hasTags[i] {
+			curA = max(curA, tagBoxes[i].Ascent)
+			curD = max(curD, tagBoxes[i].Descent)
+		}
+		if i > 0 {
+			y += max(0, prevD+size*0.3+gaps[i-1]*size+curA)
+		}
+		out.place(mb, blockX+(maxMathW-mb.W)/2, y)
+		if hasTags[i] {
+			tb := tagBoxes[i]
+			out.place(tb, totalW-tb.W, y)
+		}
+		prevD = curD
+	}
+	out.W = totalW
+	return out
+}
+
 // stack sets lines one above the other, baseline of the box the first's.
-func (l *layouter) stack(lines []Box, size float32, align alignment) Box {
+func (l *layouter) stack(lines []Box, gaps []float32, size float32, align alignment) Box {
 	if len(lines) == 1 {
 		return lines[0]
 	}
@@ -473,7 +843,11 @@ func (l *layouter) stack(lines []Box, size float32, align alignment) Box {
 	y := float32(0)
 	for i, b := range lines {
 		if i > 0 {
-			y += lines[i-1].Descent + size*0.3 + b.Ascent
+			extra := float32(0)
+			if i-1 < len(gaps) {
+				extra = gaps[i-1] * size
+			}
+			y += max(0, lines[i-1].Descent+size*0.3+extra+b.Ascent)
 		}
 		x := (w - b.W) / 2
 		switch align {
@@ -488,16 +862,35 @@ func (l *layouter) stack(lines []Box, size float32, align alignment) Box {
 	return out
 }
 
-// matrix lays a matrix, cases or aligned equations out, centered on the
-// math axis, in its delimiters.
-func (l *layouter) matrix(n *node, size float32, display bool) Box {
+// matrixWithWidth lays a matrix, cases or aligned equations out, centered on
+// the math axis, in its delimiters, with optional per-row \tag labels.
+func (l *layouter) matrixWithWidth(n *node, size, lineWidth float32, display bool) Box {
 	rows := make([][]Box, len(n.rows))
+	rowTags := make([]Box, len(n.rows))
+	hasRowTag := make([]bool, len(n.rows))
+	anyTag := false
 	cols := 0
 	for i, row := range n.rows {
+		var rowTagNodes []*node
 		for _, cell := range row {
-			rows[i] = append(rows[i], l.list(cell, size, display))
+			cleanCell, tagNodes := extractTags(cell)
+			if len(tagNodes) > 0 {
+				if len(rowTagNodes) > 0 {
+					rowTagNodes = append(rowTagNodes, &node{kind: "text", text: " "})
+				}
+				rowTagNodes = append(rowTagNodes, tagNodes...)
+			}
+			rows[i] = append(rows[i], l.list(cleanCell, size, display))
+		}
+		if len(rowTagNodes) > 0 {
+			rowTags[i] = l.list(rowTagNodes, size, false)
+			hasRowTag[i] = true
+			anyTag = true
 		}
 		cols = max(cols, len(row))
+	}
+	if n.array != nil {
+		cols = max(cols, len(n.array.align))
 	}
 	widths := make([]float32, cols)
 	for _, row := range rows {
@@ -508,7 +901,7 @@ func (l *layouter) matrix(n *node, size float32, display bool) Box {
 	gap := size
 	align := func(j int) alignment { return alignCenter }
 	switch n.env {
-	case "aligned", "align", "align*", "split", "gathered":
+	case "aligned", "align", "align*", "split", "gathered", "gather", "gather*", "equation", "equation*":
 		gap = 0
 		align = func(j int) alignment {
 			if j%2 == 0 {
@@ -516,24 +909,77 @@ func (l *layouter) matrix(n *node, size float32, display bool) Box {
 			}
 			return alignLeft
 		}
-		if n.env == "gathered" {
+		switch n.env {
+		case "gathered", "gather", "gather*", "equation", "equation*":
 			align = func(int) alignment { return alignCenter }
 		}
 	case "cases", "lines":
 		align = func(int) alignment { return alignLeft }
 	}
+	gridW := gap * float32(max(0, cols-1))
+	for _, w := range widths {
+		gridW += w
+	}
+	var colStarts []float32
+	var verticalRules []arrayVerticalRule
+	th := max(1, size*0.04)
+	if n.array != nil && len(n.array.align) > 0 {
+		gridW, colStarts, verticalRules = n.array.columns(widths, size, th)
+		align = n.array.columnAlignment
+	}
+	totalW, gridX := gridW, float32(0)
+	canFlushTags := anyTag && n.env != "pmatrix" && n.env != "bmatrix" && n.env != "Bmatrix" && n.env != "vmatrix" && n.env != "Vmatrix" && n.env != "cases"
+	if anyTag {
+		maxTagW := float32(0)
+		for i, tb := range rowTags {
+			if hasRowTag[i] {
+				maxTagW = max(maxTagW, tb.W)
+			}
+		}
+		lw := float32(0)
+		if canFlushTags {
+			lw = lineWidth
+		}
+		totalW, gridX = tagLineColumns(gridW, maxTagW, size, lw, display)
+	}
 	out := Box{}
 	y := float32(0)
+	var gridTop float32
 	for i, row := range rows {
 		a, d := size*0.7, size*0.25
 		for _, b := range row {
 			a, d = max(a, b.Ascent), max(d, b.Descent)
 		}
-		if i > 0 {
-			y += a + size*0.25
+		if hasRowTag[i] {
+			a = max(a, rowTags[i].Ascent)
+			d = max(d, rowTags[i].Descent)
 		}
-		x := float32(0)
+		if i > 0 {
+			extra := float32(0)
+			if i-1 < len(n.rowGaps) {
+				extra = n.rowGaps[i-1] * size
+			}
+			rowGap := size*0.25 + extra
+			if n.array != nil {
+				if rules := n.array.rowRules(i); rules != "" {
+					rowGap = max(rowGap, arrayRuleBand(len(rules), th)+size*0.16)
+					out.arrayHorizontalRules(rules, y+rowGap/2, gridX, gridW, th)
+				}
+			}
+			y += max(0, a+rowGap)
+		} else if n.array != nil {
+			gridTop = -a
+			if rules := n.array.rowRules(0); rules != "" {
+				band := arrayRuleBand(len(rules), th)
+				gridTop -= band + size*0.12
+				out.arrayHorizontalRules(rules, gridTop+band/2, gridX, gridW, th)
+			}
+		}
+		x := gridX
 		for j, b := range row {
+			if colStarts != nil {
+				x = gridX + colStarts[j]
+			}
 			cx := x
 			switch align(j) {
 			case alignCenter:
@@ -544,16 +990,34 @@ func (l *layouter) matrix(n *node, size float32, display bool) Box {
 			out.place(b, cx, y)
 			x += widths[j] + gap
 		}
+		if hasRowTag[i] {
+			tb := rowTags[i]
+			out.place(tb, totalW-tb.W, y)
+		}
 		y += d
 	}
-	out.W = gap * float32(max(0, cols-1))
-	for _, w := range widths {
-		out.W += w
+	if n.array != nil {
+		if rules := n.array.rowRules(len(rows)); rules != "" {
+			band := arrayRuleBand(len(rules), th)
+			y += size * 0.12
+			out.arrayHorizontalRules(rules, y+band/2, gridX, gridW, th)
+			y += band
+		}
+		for _, rule := range verticalRules {
+			op := Op{Kind: "rule", X: gridX + rule.x, Y: gridTop, W: th, H: y - gridTop}
+			if rule.dashed {
+				op.Kind = "dash-v"
+			}
+			out.Ops = append(out.Ops, op)
+		}
+		out.Ascent, out.Descent = max(out.Ascent, -gridTop), max(out.Descent, y)
 	}
+	out.W = totalW
 	// Center the rows on the math axis.
 	shift := (out.Descent-out.Ascent)/2 + size*axisHeight
 	centered := Box{}
 	centered.place(out, 0, -shift)
+	centered.W = totalW
 	switch n.env {
 	case "pmatrix":
 		return l.delimited(centered, "(", ")", size)
@@ -562,9 +1026,9 @@ func (l *layouter) matrix(n *node, size float32, display bool) Box {
 	case "Bmatrix":
 		return l.delimited(centered, "{", "}", size)
 	case "vmatrix":
-		return l.delimited(centered, "|", "|", size)
+		return l.delimited(centered, "∣", "∣", size)
 	case "Vmatrix":
-		return l.delimited(centered, "‖", "‖", size)
+		return l.delimited(centered, "∥", "∥", size)
 	case "cases":
 		return l.delimited(centered, "{", "", size)
 	}

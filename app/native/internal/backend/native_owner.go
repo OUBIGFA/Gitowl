@@ -72,6 +72,8 @@ type NativeOwner struct {
 	starting            bool
 	historyBase         string
 	historyTip          string
+	undoMu              sync.Mutex
+	undoStacks          map[string]*nativeUndoStack
 }
 
 func NewNativeKernel(ctx context.Context, git, userData string, onEvent func(KernelEvent)) (*Kernel, error) {

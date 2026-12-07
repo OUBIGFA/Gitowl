@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"maps"
 	"math"
 	"sort"
 	"time"
@@ -43,15 +44,21 @@ type motionState struct {
 	foldFade   map[string]float32
 	dimGlow    map[string]float32
 	callouts   map[string]calloutMotion
-	seen       map[string]bool
-	dimOwner   string
-	wasDim     bool
-	at         time.Time
-	doc        *document.Document
-	width      float32
-	resizing   bool
-	ready      bool
-	moving     bool
+	// calloutPalette is the page's callout colors the motion last saw.
+	calloutPalette map[string]Callout
+	seen           map[string]bool
+	dimOwner       string
+	wasDim         bool
+	at             time.Time
+	doc            *document.Document
+	width          float32
+	// column is the text column laid out; a new width snaps the blocks
+	// into place rather than sliding them (ArcMD 8e9fecf).
+	column   float32
+	resizing bool
+	ready    bool
+	moving   bool
+	zoom     float32
 }
 
 func (e *Editor) motionWindow() (top, bottom float32) {
@@ -117,7 +124,7 @@ func (e *Editor) visibleDecRange(fn func(int)) {
 }
 
 // reset clears transient offsets when switching documents, printing, or resizing.
-func (m *motionState) reset(doc *document.Document, width float32, now time.Time) {
+func (m *motionState) reset(doc *document.Document, width, column, zoom float32, now time.Time) {
 	clear(m.blocks)
 	clear(m.indents)
 	clear(m.tableRows)
@@ -132,6 +139,8 @@ func (m *motionState) reset(doc *document.Document, width float32, now time.Time
 	m.wasDim = false
 	m.doc = doc
 	m.width = width
+	m.column = column
+	m.zoom = zoom
 	m.at = now
 	m.moving = false
 }
@@ -155,10 +164,10 @@ func (e *Editor) updateMotion(now time.Time, o Options) {
 	winTop, winBottom := e.motionWindow()
 	hs, he := e.visibleHandleRange(winTop, winBottom)
 	fs, fe := e.visibleFoldRange(winTop, winBottom)
-	resizing := o.Resizing || e.resizePending
-	if e.printing || e.reduceMotion || !m.ready || m.doc != e.Doc || m.width != e.width || resizing || m.resizing {
+	resizing := o.Resizing || e.resizePending || e.tableWidthDrag.id != ""
+	if e.printing || e.reduceMotion || !m.ready || m.doc != e.Doc || m.width != e.width || m.column != e.column || m.zoom != e.zoomFactor() || resizing || m.resizing {
 		e.unfoldPending = false
-		m.reset(e.Doc, e.width, now)
+		m.reset(e.Doc, e.width, e.column, e.zoomFactor(), now)
 		m.resizing = resizing
 		m.ready = true
 		for hi := hs; hi < he; hi++ {
@@ -513,6 +522,13 @@ func colorClose(a, b ui.Color) bool {
 
 func (e *Editor) recordCalloutColors(snap bool, alpha float32) {
 	m := &e.motion
+	// A new palette (the system appearance turned light or dark) takes
+	// effect at once: easing a callout's fill from the old paper's would
+	// leave light fills under dark-paper text until frames run.
+	if !maps.Equal(m.calloutPalette, e.page.Callouts) {
+		m.calloutPalette = maps.Clone(e.page.Callouts)
+		snap = true
+	}
 	clear(m.seen)
 	e.visibleDecRange(func(i int) {
 		d := e.indexedDecoration(i)

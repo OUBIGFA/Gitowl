@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 	"unicode"
-	"unicode/utf8"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/document"
+	"github.com/OUBIGFA/Gitowl/app/native/internal/arcmd/wordboundary"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,7 +28,8 @@ type Buffer struct {
 	leafComp    *leafComposition
 	// refused is set when typing reached a read-only document, so the page
 	// can say why nothing happened.
-	refused bool
+	refused       bool
+	readOnlySpace bool
 }
 
 func newBuffer(doc *document.Document) *Buffer {
@@ -79,7 +80,7 @@ func (b *Buffer) Committed() *document.Document {
 		rev := b.Revision()
 		if b.leafComp.committedDoc == nil || b.leafComp.committedRev != rev {
 			clone := b.Doc.Clone()
-			replaceBlockRunsByID(clone.Blocks, b.leafComp.state.BlockID, b.leafComp.state.Runs)
+			replaceBlockLeafByID(clone.Blocks, b.leafComp.state.BlockID, b.leafComp.state.Runs, b.leafComp.state.Comments)
 			b.leafComp.committedDoc = clone
 			b.leafComp.committedRev = rev
 		}
@@ -88,13 +89,14 @@ func (b *Buffer) Committed() *document.Document {
 	return b.Doc
 }
 
-func replaceBlockRunsByID(blocks []*document.Block, id string, runs []document.Run) bool {
+func replaceBlockLeafByID(blocks []*document.Block, id string, runs []document.Run, comments []document.InlineComment) bool {
 	for _, blk := range blocks {
 		if blk.ID == id {
 			blk.Runs = slices.Clone(runs)
+			blk.Comments = slices.Clone(comments)
 			return true
 		}
-		if len(blk.Children) > 0 && replaceBlockRunsByID(blk.Children, id, runs) {
+		if len(blk.Children) > 0 && replaceBlockLeafByID(blk.Children, id, runs, comments) {
 			return true
 		}
 	}
@@ -145,9 +147,15 @@ func (b *Buffer) slice(a, z int) string {
 }
 func (b *Buffer) ReplaceText(r *ui.TextInputRange, text string) {
 	if b.ReadOnly {
+		if b.readOnlySpace && text == " " && r == nil {
+			b.readOnlySpace = false
+			return
+		}
+		b.readOnlySpace = false
 		b.refused = true
 		return
 	}
+	b.readOnlySpace = false
 	b.sync()
 	target := b.Selection().Range
 	if b.mark != nil {
@@ -183,17 +191,17 @@ func (b *Buffer) ReplaceText(r *ui.TextInputRange, text string) {
 }
 func (b *Buffer) SetMarkedText(r *ui.TextInputRange, text string, selected ui.TextInputRange) {
 	if b.ReadOnly {
+		b.readOnlySpace = false
 		b.refused = text != ""
 		return
 	}
-	// Input methods report cancellation as empty marked text; they consume
-	// Escape themselves. Restore the pre-composition document and selection,
-	// rather than keeping an empty marked range or replacing selected content.
-	if text == "" {
-		b.cancelComposition()
+	b.sync()
+	if text == "" && r == nil {
+		if b.Composing() {
+			b.cancelComposition()
+		}
 		return
 	}
-	b.sync()
 	target := b.Selection().Range
 	if b.mark != nil {
 		target = *b.mark
@@ -262,7 +270,7 @@ func (b *Buffer) Undo() {
 func (b *Buffer) Redo() { b.UnmarkText(); b.Engine.Redo(); b.sync() }
 func (b *Buffer) Wrap(marker string) {
 	b.UnmarkText()
-	marks := map[string]string{"**": "bold", "*": "italic", "~~": "strike", "`": "code", "_": "underline"}
+	marks := map[string]string{"**": "bold", "*": "italic", "~~": "strike", "`": "code", "_": "underline", "<kbd>": "kbd"}
 	b.Engine.Toggle(marks[marker])
 	b.sync()
 }
@@ -286,7 +294,6 @@ func (b *Buffer) Prefix(prefix string) {
 	b.Engine.SetKind(kind, level)
 	b.sync()
 }
-func (b *Buffer) newline() { b.UnmarkText(); b.Engine.Enter(false); b.sync() }
 
 func (b *Buffer) lineRange(at int) (int, int) {
 	l := b.Engine.LeafAt(at)
@@ -326,50 +333,37 @@ func (b *Buffer) boundary(at, direction int) int {
 
 func (b *Buffer) wordBoundary(at, direction int) int {
 	at = b.clamp(at)
-	spaces := direction < 0
 	for {
-		l := b.Engine.LeafAt(at)
-		text := l.Block.Text()
-		i := ui.UTF16ByteOffset(text, at-l.Start)
+		leaf := b.Engine.LeafAt(at)
+		text := leaf.Block.Text()
+		local := ui.UTF16ByteOffset(text, at-leaf.Start)
+		moved := wordboundary.Move(text, local, direction)
 		if direction < 0 {
-			for i > 0 {
-				r, n := utf8.DecodeLastRuneInString(text[:i])
-				if unicode.IsSpace(r) {
-					if !spaces {
-						return at
-					}
-				} else {
-					spaces = false
-				}
-				i -= n
-				at -= runeUnits(r)
+			if moved > 0 || strings.TrimSpace(text[:local]) != "" {
+				return leaf.Start + ui.UTF16Len(text[:moved])
 			}
-			if at == 0 || !spaces {
-				return at
+			if leaf.Start == 0 {
+				return 0
 			}
-			at-- // the separator belongs to the preceding leaf
-		} else {
-			for i < len(text) {
-				r, n := utf8.DecodeRuneInString(text[i:])
-				if unicode.IsSpace(r) {
-					spaces = true
-				} else if spaces {
-					return at
-				}
-				i += n
-				at += runeUnits(r)
-			}
-			if at == b.Len() {
-				return at
-			}
-			spaces = true
-			at++
+			at = leaf.Start - 1
+			continue
 		}
+		if moved < len(text) {
+			return leaf.Start + ui.UTF16Len(text[:moved])
+		}
+		// Finishing a word also crosses trailing whitespace, including the
+		// synthetic separators of empty paragraphs/table cells, but never the
+		// next word. Read only those leaves instead of flattening the document.
+		end := leaf.End
+		for end < b.Len() {
+			next := b.Engine.LeafAt(end + 1)
+			content := next.Block.Text()
+			rest := strings.TrimLeftFunc(content, unicode.IsSpace)
+			if rest != "" {
+				return next.Start + ui.UTF16Len(content[:len(content)-len(rest)])
+			}
+			end = next.End
+		}
+		return b.Len()
 	}
-}
-func runeUnits(r rune) int {
-	if r > 0xffff {
-		return 2
-	}
-	return 1
 }

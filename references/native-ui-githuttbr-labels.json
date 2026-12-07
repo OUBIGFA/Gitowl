@@ -1,0 +1,552 @@
+{
+  "workbench.tabGraph": {
+    "en": "Graph",
+    "zh-Hans": "提交图",
+    "zh-Hant": "提交圖"
+  },
+  "workbench.tabEditor": {
+    "en": "Editor and Diff",
+    "zh-Hans": "编辑与差异",
+    "zh-Hant": "編輯與差異"
+  },
+  "workbench.tabMissionControl": {
+    "en": "Mission Control",
+    "zh-Hans": "项目总览",
+    "zh-Hant": "專案總覽"
+  },
+  "workbench.tabConflictRadar": {
+    "en": "Conflict Radar",
+    "zh-Hans": "冲突雷达",
+    "zh-Hant": "衝突雷達"
+  },
+  "workbench.tabBranchCleanup": {
+    "en": "Branch Cleanup",
+    "zh-Hans": "分支清理",
+    "zh-Hant": "分支清理"
+  },
+  "workbench.tabCompare": {
+    "en": "Compare Refs",
+    "zh-Hans": "引用对比",
+    "zh-Hant": "參照對比"
+  },
+  "workbench.tabTimeMachine": {
+    "en": "Time Machine",
+    "zh-Hans": "时间轴恢复",
+    "zh-Hant": "時間軸復原"
+  },
+  "workbench.tabAbsorb": {
+    "en": "Absorb",
+    "zh-Hans": "自动归并",
+    "zh-Hant": "自動歸併"
+  },
+  "workbench.tabCodeSearch": {
+    "en": "Code Search",
+    "zh-Hans": "代码搜索",
+    "zh-Hant": "程式碼搜尋"
+  },
+  "workbench.tabInsights": {
+    "en": "Insights",
+    "zh-Hans": "仓库统计",
+    "zh-Hant": "倉庫統計"
+  },
+  "workbench.tabMaintenance": {
+    "en": "Maintenance",
+    "zh-Hans": "仓库维护",
+    "zh-Hant": "倉庫維護"
+  },
+  "workbench.sidebarGit": {
+    "en": "Git",
+    "zh-Hans": "Git",
+    "zh-Hant": "Git"
+  },
+  "workbench.sidebarFiles": {
+    "en": "Files",
+    "zh-Hans": "文件",
+    "zh-Hant": "檔案"
+  },
+  "workbench.filterSections": {
+    "en": "Filter every section",
+    "zh-Hans": "筛选所有分组",
+    "zh-Hant": "篩選所有分組"
+  },
+  "workbench.sectionLocal": {
+    "en": "Local Branches",
+    "zh-Hans": "本地分支",
+    "zh-Hant": "本機分支"
+  },
+  "workbench.sectionRemotes": {
+    "en": "Remotes",
+    "zh-Hans": "远端分支",
+    "zh-Hant": "遠端分支"
+  },
+  "workbench.sectionTags": {
+    "en": "Tags",
+    "zh-Hans": "标签",
+    "zh-Hant": "標籤"
+  },
+  "workbench.sectionStashes": {
+    "en": "Stashes",
+    "zh-Hans": "暂存记录",
+    "zh-Hant": "暫存記錄"
+  },
+  "workbench.sectionWorktrees": {
+    "en": "Worktrees",
+    "zh-Hans": "工作树",
+    "zh-Hant": "工作樹"
+  },
+  "workbench.sectionSubmodules": {
+    "en": "Submodules",
+    "zh-Hans": "子模块",
+    "zh-Hant": "子模組"
+  },
+  "workbench.toolbarUndo": {
+    "en": "Undo",
+    "zh-Hans": "撤销",
+    "zh-Hant": "復原"
+  },
+  "workbench.toolbarRedo": {
+    "en": "Redo",
+    "zh-Hans": "重做",
+    "zh-Hant": "重做"
+  },
+  "workbench.toolbarBranch": {
+    "en": "Branch",
+    "zh-Hans": "分支",
+    "zh-Hant": "分支"
+  },
+  "workbench.toolbarStash": {
+    "en": "Stash",
+    "zh-Hans": "暂存",
+    "zh-Hant": "暫存"
+  },
+  "workbench.toolbarPop": {
+    "en": "Pop",
+    "zh-Hans": "弹出",
+    "zh-Hant": "彈出"
+  },
+  "workbench.toolbarTools": {
+    "en": "Tools",
+    "zh-Hans": "工具",
+    "zh-Hant": "工具"
+  },
+  "workbench.toolbarInspector": {
+    "en": "Inspector",
+    "zh-Hans": "详情栏",
+    "zh-Hant": "詳情欄"
+  },
+  "workbench.searchCommits": {
+    "en": "Search commits, authors, SHAs",
+    "zh-Hans": "搜索提交、作者或 SHA",
+    "zh-Hant": "搜尋提交、作者或 SHA"
+  },
+  "workbench.focusAll": {
+    "en": "All commits",
+    "zh-Hans": "全部提交",
+    "zh-Hant": "全部提交"
+  },
+  "workbench.focusLinear": {
+    "en": "Linear",
+    "zh-Hans": "主线历史",
+    "zh-Hant": "主線歷史"
+  },
+  "workbench.focusHideMerged": {
+    "en": "Hide merged",
+    "zh-Hans": "隐藏已合并",
+    "zh-Hant": "隱藏已合併"
+  },
+  "workbench.focusSolo": {
+    "en": "Current and default",
+    "zh-Hans": "仅当前与默认分支",
+    "zh-Hant": "僅目前與預設分支"
+  },
+  "workbench.colRefs": {
+    "en": "Branch / Tag",
+    "zh-Hans": "分支 / 标签",
+    "zh-Hant": "分支 / 標籤"
+  },
+  "workbench.colGraph": {
+    "en": "Graph",
+    "zh-Hans": "关系图",
+    "zh-Hant": "關係圖"
+  },
+  "workbench.colMessage": {
+    "en": "Commit Message",
+    "zh-Hans": "提交信息",
+    "zh-Hant": "提交訊息"
+  },
+  "workbench.colAuthor": {
+    "en": "Author",
+    "zh-Hans": "作者",
+    "zh-Hant": "作者"
+  },
+  "workbench.colDate": {
+    "en": "Date",
+    "zh-Hans": "时间",
+    "zh-Hant": "時間"
+  },
+  "workbench.colSHA": {
+    "en": "SHA",
+    "zh-Hans": "SHA",
+    "zh-Hant": "SHA"
+  },
+  "workbench.wipTitle": {
+    "en": "Working Tree",
+    "zh-Hans": "当前工作区",
+    "zh-Hant": "目前工作區"
+  },
+  "workbench.stagedChanges": {
+    "en": "Staged Changes",
+    "zh-Hans": "已暂存改动",
+    "zh-Hant": "已暫存變更"
+  },
+  "workbench.unstagedChanges": {
+    "en": "Unstaged Changes",
+    "zh-Hans": "未暂存改动",
+    "zh-Hant": "未暫存變更"
+  },
+  "workbench.conflictedFiles": {
+    "en": "Conflicted Files",
+    "zh-Hans": "冲突文件",
+    "zh-Hant": "衝突檔案"
+  },
+  "workbench.stageAll": {
+    "en": "Stage All",
+    "zh-Hans": "全部暂存",
+    "zh-Hant": "全部暫存"
+  },
+  "workbench.unstageAll": {
+    "en": "Unstage All",
+    "zh-Hans": "全部取消暂存",
+    "zh-Hant": "全部取消暫存"
+  },
+  "workbench.stageFile": {
+    "en": "Stage",
+    "zh-Hans": "暂存",
+    "zh-Hant": "暫存"
+  },
+  "workbench.unstageFile": {
+    "en": "Unstage",
+    "zh-Hans": "取消暂存",
+    "zh-Hant": "取消暫存"
+  },
+  "workbench.commitStaged": {
+    "en": "Commit Staged",
+    "zh-Hans": "提交已暂存",
+    "zh-Hant": "提交已暫存"
+  },
+  "workbench.amendCommit": {
+    "en": "Amend last commit",
+    "zh-Hans": "修订上次提交",
+    "zh-Hant": "修訂上次提交"
+  },
+  "workbench.scopePlaceholder": {
+    "en": "Scope (optional)",
+    "zh-Hans": "范围 (可选)",
+    "zh-Hant": "範圍 (可選)"
+  },
+  "workbench.commitDetails": {
+    "en": "Commit Details",
+    "zh-Hans": "提交详情",
+    "zh-Hant": "提交詳情"
+  },
+  "workbench.stashDetails": {
+    "en": "Stash Details",
+    "zh-Hans": "暂存详情",
+    "zh-Hant": "暫存詳情"
+  },
+  "workbench.parents": {
+    "en": "Parents",
+    "zh-Hans": "父提交",
+    "zh-Hant": "父提交"
+  },
+  "workbench.changedFiles": {
+    "en": "Changed Files",
+    "zh-Hans": "变更文件",
+    "zh-Hant": "變更檔案"
+  },
+  "workbench.cherryPick": {
+    "en": "Cherry-pick",
+    "zh-Hans": "拣选提交",
+    "zh-Hant": "揀選提交"
+  },
+  "workbench.revertCommit": {
+    "en": "Revert",
+    "zh-Hans": "还原提交",
+    "zh-Hant": "還原提交"
+  },
+  "workbench.createTag": {
+    "en": "Create Tag",
+    "zh-Hans": "创建标签",
+    "zh-Hant": "建立標籤"
+  },
+  "workbench.createBranchHere": {
+    "en": "Branch Here",
+    "zh-Hans": "在此建分支",
+    "zh-Hant": "在此建分支"
+  },
+  "workbench.applyStash": {
+    "en": "Apply",
+    "zh-Hans": "应用",
+    "zh-Hant": "套用"
+  },
+  "workbench.popStash": {
+    "en": "Pop",
+    "zh-Hans": "弹出",
+    "zh-Hant": "彈出"
+  },
+  "workbench.dropStash": {
+    "en": "Drop",
+    "zh-Hans": "删除",
+    "zh-Hant": "刪除"
+  },
+  "workbench.stashToBranch": {
+    "en": "Branch from Stash",
+    "zh-Hans": "转为分支",
+    "zh-Hant": "轉為分支"
+  },
+  "workbench.commandPalette": {
+    "en": "Command Palette",
+    "zh-Hans": "命令面板",
+    "zh-Hant": "命令面板"
+  },
+  "workbench.commandPlaceholder": {
+    "en": "Jump to command, branch, view or repository",
+    "zh-Hans": "搜索命令、分支、视图或仓库",
+    "zh-Hant": "搜尋命令、分支、檢視或倉庫"
+  },
+  "workbench.repoSwitcher": {
+    "en": "Switch Repository",
+    "zh-Hans": "快速切换仓库",
+    "zh-Hant": "快速切換倉庫"
+  },
+  "workbench.mcAll": {
+    "en": "All",
+    "zh-Hans": "全部",
+    "zh-Hant": "全部"
+  },
+  "workbench.mcBlocked": {
+    "en": "Blocked",
+    "zh-Hans": "需处理",
+    "zh-Hant": "需處理"
+  },
+  "workbench.mcSync": {
+    "en": "To Sync",
+    "zh-Hans": "待同步",
+    "zh-Hant": "待同步"
+  },
+  "workbench.mcDirty": {
+    "en": "Dirty",
+    "zh-Hans": "有改动",
+    "zh-Hant": "有變更"
+  },
+  "workbench.mcClean": {
+    "en": "Clean",
+    "zh-Hans": "干净",
+    "zh-Hant": "乾淨"
+  },
+  "workbench.mcOpen": {
+    "en": "Open",
+    "zh-Hans": "打开",
+    "zh-Hant": "開啟"
+  },
+  "workbench.radarRun": {
+    "en": "Scan Conflicts",
+    "zh-Hans": "扫描冲突风险",
+    "zh-Hant": "掃描衝突風險"
+  },
+  "workbench.radarHigh": {
+    "en": "Conflict",
+    "zh-Hans": "高风险冲突",
+    "zh-Hant": "高風險衝突"
+  },
+  "workbench.radarMedium": {
+    "en": "Overlap",
+    "zh-Hans": "同文件重叠",
+    "zh-Hant": "同檔案重疊"
+  },
+  "workbench.radarSafe": {
+    "en": "Safe",
+    "zh-Hans": "无冲突",
+    "zh-Hant": "無衝突"
+  },
+  "workbench.cleanupScan": {
+    "en": "Scan Branches",
+    "zh-Hans": "扫描可清理分支",
+    "zh-Hant": "掃描可清理分支"
+  },
+  "workbench.cleanupDelete": {
+    "en": "Delete Selected",
+    "zh-Hans": "清理所选分支",
+    "zh-Hant": "清理所選分支"
+  },
+  "workbench.compareRun": {
+    "en": "Compare",
+    "zh-Hans": "开始对比",
+    "zh-Hant": "開始對比"
+  },
+  "workbench.reflogTab": {
+    "en": "Reflog",
+    "zh-Hans": "引用日志",
+    "zh-Hant": "參照日誌"
+  },
+  "workbench.snapshotsTab": {
+    "en": "WIP Snapshots",
+    "zh-Hans": "工作区快照",
+    "zh-Hant": "工作區快照"
+  },
+  "workbench.createSnapshot": {
+    "en": "Capture Snapshot",
+    "zh-Hans": "创建快照",
+    "zh-Hant": "建立快照"
+  },
+  "workbench.restoreSnapshot": {
+    "en": "Restore",
+    "zh-Hans": "恢复",
+    "zh-Hant": "復原"
+  },
+  "workbench.removeLock": {
+    "en": "Remove Stale Lock",
+    "zh-Hans": "移除残留锁文件",
+    "zh-Hant": "移除殘留鎖定檔"
+  },
+  "workbench.absorbPlan": {
+    "en": "Analyze Staged Hunks",
+    "zh-Hans": "分析暂存改动",
+    "zh-Hant": "分析暫存變更"
+  },
+  "workbench.absorbApply": {
+    "en": "Create Fixup Commits",
+    "zh-Hans": "生成 Fixup 提交",
+    "zh-Hant": "產生 Fixup 提交"
+  },
+  "workbench.searchGrep": {
+    "en": "Working Tree",
+    "zh-Hans": "当前代码",
+    "zh-Hant": "目前程式碼"
+  },
+  "workbench.searchPickaxe": {
+    "en": "History Pickaxe",
+    "zh-Hans": "历史追溯",
+    "zh-Hant": "歷史追溯"
+  },
+  "workbench.searchPlaceholder": {
+    "en": "Enter keyword to search",
+    "zh-Hans": "输入关键词搜索",
+    "zh-Hant": "輸入關鍵字搜尋"
+  },
+  "workbench.insightsCommits": {
+    "en": "Recent Commits",
+    "zh-Hans": "近期提交数",
+    "zh-Hant": "近期提交數"
+  },
+  "workbench.insightsContributors": {
+    "en": "Top Contributors",
+    "zh-Hans": "活跃贡献者",
+    "zh-Hant": "活躍貢獻者"
+  },
+  "workbench.insightsHotspots": {
+    "en": "File Hotspots",
+    "zh-Hans": "高频改动文件",
+    "zh-Hant": "高頻變更檔案"
+  },
+  "workbench.lintTooLong": {
+    "en": "Subject exceeds 72 characters",
+    "zh-Hans": "摘要超过 72 个字符",
+    "zh-Hant": "摘要超過 72 個字元"
+  },
+  "workbench.lintLong": {
+    "en": "Subject exceeds ideal 50 characters",
+    "zh-Hans": "摘要超过建议的 50 个字符",
+    "zh-Hant": "摘要超過建議的 50 個字元"
+  },
+  "workbench.lintTrailingPeriod": {
+    "en": "Avoid ending commit subject with a period",
+    "zh-Hans": "提交摘要末尾无需标点",
+    "zh-Hant": "提交摘要末尾無須標點"
+  },
+  "workbench.lintBodyWrap": {
+    "en": "Wrap description lines within 72 characters",
+    "zh-Hans": "说明正文建议每行不超过 72 个字符",
+    "zh-Hant": "說明內文建議每行不超過 72 個字元"
+  },
+  "workbench.emptyGraph": {
+    "en": "No commits in this repository yet",
+    "zh-Hans": "当前仓库尚无提交记录",
+    "zh-Hant": "目前倉庫尚無提交記錄"
+  },
+  "workbench.emptyResults": {
+    "en": "No matching items found",
+    "zh-Hans": "未找到匹配项",
+    "zh-Hant": "未找到相符項目"
+  },
+  "workbench.maintRunGC": {
+    "en": "Run GC",
+    "zh-Hans": "执行垃圾回收",
+    "zh-Hant": "執行垃圾回收"
+  },
+  "workbench.maintRunPrune": {
+    "en": "Prune Objects",
+    "zh-Hans": "清理悬空对象",
+    "zh-Hant": "清理懸空物件"
+  },
+  "workbench.maintRunFsck": {
+    "en": "Verify Integrity",
+    "zh-Hans": "检查完整性",
+    "zh-Hant": "檢查完整性"
+  },
+  "workbench.statusAI": {
+    "en": "AI",
+    "zh-Hans": "AI",
+    "zh-Hant": "AI"
+  },
+  "workbench.newBranchName": {
+    "en": "New branch name",
+    "zh-Hans": "输入新分支名",
+    "zh-Hant": "輸入新分支名"
+  },
+  "workbench.newTagName": {
+    "en": "Tag name",
+    "zh-Hans": "输入标签名",
+    "zh-Hant": "輸入標籤名"
+  },
+  "workbench.stashMessage": {
+    "en": "Stash message (optional)",
+    "zh-Hans": "暂存说明 (可选)",
+    "zh-Hant": "暫存說明 (可選)"
+  },
+  "workbench.viewPath": {
+    "en": "List",
+    "zh-Hans": "列表",
+    "zh-Hant": "列表"
+  },
+  "workbench.viewTree": {
+    "en": "Tree",
+    "zh-Hans": "树形",
+    "zh-Hant": "樹狀"
+  },
+  "workbench.openDiff": {
+    "en": "Open Diff",
+    "zh-Hans": "查看差异",
+    "zh-Hant": "檢視差異"
+  },
+  "workbench.openFile": {
+    "en": "Open File",
+    "zh-Hans": "打开文件",
+    "zh-Hant": "開啟檔案"
+  },
+  "workbench.copySHA": {
+    "en": "Copy SHA",
+    "zh-Hans": "复制 SHA",
+    "zh-Hant": "複製 SHA"
+  },
+  "workbench.refresh": {
+    "en": "Refresh",
+    "zh-Hans": "刷新",
+    "zh-Hant": "重新整理"
+  },
+  "workbench.resetSoft": {
+    "en": "Soft Reset Here",
+    "zh-Hans": "软重置到此提交",
+    "zh-Hant": "軟重設到此提交"
+  }
+}

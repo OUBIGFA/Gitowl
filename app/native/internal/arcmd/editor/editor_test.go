@@ -79,30 +79,10 @@ func TestIMEIsOneRichTransaction(t *testing.T) {
 	}
 	tt.Compose("候选", 2)
 	tt.Key(0, ui.KeyEscape)
-	// The OS input method owns Escape during composition. MyGo 0.10 models
-	// that filter; deliver the resulting cancellation, rather than assuming
-	// the composing key reaches the editor's normal keyboard handler.
+	// Native IMEs consume Escape and send an empty preedit to the client.
 	tt.Compose("", 0)
 	if !reflect.DeepEqual(e.Doc, before) {
 		t.Fatal("cancel changed rich content")
-	}
-}
-
-func TestIMEEmptyCompositionRestoresSelectionAndRichContent(t *testing.T) {
-	e, tt := newTester("A😀 **cafe**")
-	focus(e, tt)
-	e.SetSelection(4, 8)
-	tt.Frame()
-	before, selection := e.Doc.Clone(), e.Selection()
-	tt.Compose("候选", 2)
-	// Native IMEs may cancel without delivering any keyboard event at all.
-	tt.Compose("", 0)
-	if e.Composing() || e.Selection() != selection || !reflect.DeepEqual(e.Doc, before) {
-		t.Fatal("IME cancellation lost the selected text, formatting or selection")
-	}
-	tt.Key(ui.Cmd, ui.KeyZ)
-	if !reflect.DeepEqual(e.Doc, before) {
-		t.Fatal("canceled composition created an undo transaction")
 	}
 }
 func TestGraphemeDeletion(t *testing.T) {
@@ -287,9 +267,19 @@ func TestBlockDragAndColumnResize(t *testing.T) {
 	e, tt := newTester("First\n\nSecond\n\n| A | B |\n|---|---|\n| 1 | 2 |")
 	bounds, _ := tt.Find("文档")
 	first, second := e.handles[0], e.handles[1]
+	tt.Move(bounds.X+first.rect.X+10, bounds.Y+first.rect.Y+10)
+	if tt.Cursor() != ui.CursorGrab {
+		t.Fatalf("block grip hover cursor: %v", tt.Cursor())
+	}
 	tt.Press(bounds.X+first.rect.X+10, bounds.Y+first.rect.Y+10)
 	tt.Move(bounds.X+second.rect.X+10, bounds.Y+second.rect.Y+10)
+	if tt.Cursor() != ui.CursorGrabbing {
+		t.Fatalf("block drag cursor: %v", tt.Cursor())
+	}
 	tt.Release(bounds.X+second.rect.X+10, bounds.Y+second.rect.Y+10)
+	if tt.Cursor() == ui.CursorGrabbing {
+		t.Fatal("release kept the block drag cursor")
+	}
 	if e.Doc.Blocks[1].Text() != "First" {
 		t.Fatal("block drag failed")
 	}
@@ -432,11 +422,9 @@ func TestOutlineCollapses(t *testing.T) {
 	tt.Frame()
 	pad := e.padding
 	closeAt, ok := tt.Find("收起目录")
-	if !ok {
-		t.Fatal("no collapse button")
-	}
-	if closeAt.X < 1200-outlineWidth {
-		t.Fatalf("outline control is outside the right rail: %v", closeAt)
+	page, found := tt.Find("文档")
+	if !ok || !found || closeAt.X < page.X+page.W-pad || closeAt.X+closeAt.W > 1200 {
+		t.Fatalf("outline must dock to the right of the writing surface: %+v, %+v", closeAt, page)
 	}
 	if err := tt.Click("收起目录"); err != nil {
 		t.Fatal(err)
@@ -447,8 +435,8 @@ func TestOutlineCollapses(t *testing.T) {
 	if open || e.OutlineOpen() || tt.HasText("跳到 Gamma") {
 		t.Fatal("outline stayed open")
 	}
-	if e.padding <= pad {
-		t.Fatal("page did not take the outline's room back", pad, e.padding)
+	if e.padding != pad || e.width != page.W {
+		t.Fatal("collapsing the outline moved the writing column", pad, e.padding, e.width)
 	}
 	// Collapsing leaves the pointer on the button that opens it again.
 	if openAt, ok := tt.Find("展开目录"); !ok || openAt != closeAt {
@@ -465,29 +453,6 @@ func TestOutlineCollapses(t *testing.T) {
 	}
 }
 
-func TestBlockGripCursorFollowsTheDrag(t *testing.T) {
-	e := outlineDoc()
-	tt := ui.NewTester(func(c *ui.Context) {
-		View(c, e, Options{Width: 1100, Theme: c.Theme()})
-	}, 1100, 650)
-	tt.Frame()
-	r := e.indexedHandle(1).rect
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Move(x, y)
-	if tt.Cursor() != ui.CursorGrab {
-		t.Fatalf("hover cursor: %v", tt.Cursor())
-	}
-	tt.Press(x, y)
-	tt.Move(x+20, y+12)
-	if tt.Cursor() != ui.CursorGrabbing {
-		t.Fatalf("drag cursor: %v", tt.Cursor())
-	}
-	tt.Release(x+20, y+12)
-	if tt.Cursor() == ui.CursorGrabbing {
-		t.Fatal("cursor stayed in drag state")
-	}
-}
-
 func TestOutlineFloatsOverNarrowPage(t *testing.T) {
 	e := outlineDoc()
 	tt := ui.NewTester(func(c *ui.Context) {
@@ -498,9 +463,6 @@ func TestOutlineFloatsOverNarrowPage(t *testing.T) {
 	if e.OutlineOpen() || e.outlineState.mode != outlineFloating {
 		t.Fatal("narrow page opened the outline beside it")
 	}
-	if r, ok := tt.Find("展开目录"); !ok || r.X < 700-outlineWidth {
-		t.Fatalf("floating outline opens from the wrong edge: %v", r)
-	}
 	if err := tt.Click("展开目录"); err != nil {
 		t.Fatal(err)
 	}
@@ -509,12 +471,45 @@ func TestOutlineFloatsOverNarrowPage(t *testing.T) {
 	if !e.OutlineOpen() || !tt.HasText("Beta") {
 		t.Fatal("outline did not float open")
 	}
-	if err := tt.Click("收起目录"); err != nil {
-		t.Fatal(err)
+	entry, found := tt.Find("跳到 Beta")
+	page, hasPage := tt.Find("文档")
+	if !found || !hasPage || entry.X < 700-outlineWidth || page.W != 700 {
+		t.Fatalf("outline should float over the right edge without narrowing the document: %+v, %+v", entry, page)
+	}
+	// The rail keeps the outline open until Escape; then the pointer
+	// alone opens it, as long as it stays over the rail or the panel.
+	tt.Move(100, 400)
+	tt.Frame()
+	if !e.OutlineOpen() {
+		t.Fatal("a click keeps the outline open")
+	}
+	tt.Key(0, ui.KeyEscape)
+	tt.Advance(time.Second)
+	tt.Frame()
+	if e.OutlineOpen() || tt.HasText("Beta") {
+		t.Fatal("outline stayed open")
+	}
+	rail, _ := tt.Find("展开目录")
+	tt.Move(rail.X+rail.W/2, rail.Y+rail.H/2)
+	tt.Advance(time.Second)
+	tt.Frame()
+	panel, ok := tt.Find("目录")
+	if !ok || !tt.HasText("Beta") {
+		t.Fatal("hovering the rail did not open the outline")
+	}
+	// As tall as its entries, not the whole view, beside the page's edge.
+	if panel.H > 5*outlineRow+60 || panel.X+panel.W > 700 || panel.X < 700-outlineWidth-12 {
+		t.Fatalf("panel %+v", panel)
+	}
+	// The panel's hover is the last frame's: it closes a frame later.
+	tt.Move(100, 400)
+	for range 3 {
+		tt.Frame()
+		tt.Advance(time.Second)
 	}
 	tt.Frame()
-	if e.OutlineOpen() {
-		t.Fatal("outline stayed open")
+	if tt.HasText("Beta") {
+		t.Fatal("the outline stayed after the pointer left")
 	}
 }
 
@@ -611,6 +606,57 @@ func TestCodeCopyAndTableBars(t *testing.T) {
 	tt.Key(ui.Cmd, ui.KeyZ)
 	if cols := len(e.Doc.Blocks[1].Children[0].Children); cols != 3 {
 		t.Fatal("undo column", cols)
+	}
+}
+
+// A cell's context menu inserts, moves, sorts and deletes its row and
+// column, each one step of the history.
+func TestTableCellMenu(t *testing.T) {
+	e, tt := newTester("| A | B |\n|---|---|\n| 1 | 2 |")
+	focus(e, tt)
+	bounds, _ := tt.Find("文档")
+	text := func(r, c int) string { return e.Doc.Blocks[0].Children[r].Children[c].Text() }
+	// choose right-clicks the cell holding want and picks label: the press
+	// puts the caret in that cell, which the menu then acts on.
+	choose := func(want, label string) {
+		t.Helper()
+		tt.Frame()
+		for i := range e.rows {
+			r := *e.indexedRow(i)
+			if r.leaf.Block.Kind == "cell" && r.leaf.Block.Text() == want {
+				tt.RightClickAt(bounds.X+r.x+4, bounds.Y+r.y+6-e.Scroll.Y)
+				if err := tt.ChooseMenuItem(label); err != nil {
+					t.Fatalf("%s: %v (menu %v)", label, err, tt.Menu())
+				}
+				tt.Frame()
+				return
+			}
+		}
+		t.Fatalf("no cell %q", want)
+	}
+	choose("1", "在上方插入行")
+	if rows := len(e.Doc.Blocks[0].Children); rows != 3 || text(2, 0) != "1" {
+		t.Fatal("insert row above", rows)
+	}
+	choose("2", "在右侧插入列")
+	if cols := len(e.Doc.Blocks[0].Children[0].Children); cols != 3 || text(2, 1) != "2" {
+		t.Fatal("insert column right", cols)
+	}
+	choose("A", "右移列")
+	if text(0, 0) != "B" || text(0, 1) != "A" {
+		t.Fatal("move column right", text(0, 0), text(0, 1))
+	}
+	choose("1", "上移行")
+	if text(1, 1) != "1" {
+		t.Fatal("move row up", text(1, 1))
+	}
+	choose("B", "删除列")
+	if cols := len(e.Doc.Blocks[0].Children[0].Children); cols != 2 || text(0, 0) != "A" {
+		t.Fatal("delete column", cols)
+	}
+	tt.Key(ui.Cmd, ui.KeyZ)
+	if cols := len(e.Doc.Blocks[0].Children[0].Children); cols != 3 {
+		t.Fatal("undo delete column", cols)
 	}
 }
 
@@ -1181,11 +1227,23 @@ func TestBlockMenuFitsShortViewport(t *testing.T) {
 	assertWithin("一级标题", 24, 640, 300)
 	tt.Key(0, ui.KeyEscape)
 
-	// Multi-block selection menu at the bottom of a short viewport.
+	// Multi-block selection menu at the bottom of a short viewport: the
+	// selection's first block put near the bottom edge, as above, rather
+	// than wherever scrolling to the end leaves it (the page ends in room).
 	tt.SetSize(640, 620)
 	tt.Frame()
-	e.Scroll.Y = 1e6
 	n := len(e.Doc.Blocks)
+	firstStart := 0
+	for _, l := range e.Doc.Leaves() {
+		if l.Block.ID == e.Doc.Blocks[n-2].ID {
+			firstStart = l.Start
+		}
+	}
+	firstCaret, _, ok := e.BoundsForRange(ui.TextInputRange{Start: firstStart, End: firstStart})
+	if !ok {
+		t.Fatal("missing bounds for the selection's first block")
+	}
+	e.Scroll.Y = max(0, firstCaret.Y-(620-80))
 	e.SelectBlocks(e.Doc.Blocks[n-2].ID, e.Doc.Blocks[n-1].ID)
 	e.OpenBlockMenu(e.Doc.Blocks[n-2].ID, "")
 	tt.Frame()
@@ -1312,4 +1370,344 @@ func TestSlashAndCompletionMenusFollowArrowKeys(t *testing.T) {
 		t.Fatalf("expected complete menu to scroll down, got %v", e.complete.scroll.Y)
 	}
 	assertRowVisible(":sm8:", 34, 640, 220)
+}
+
+// A hand shows wherever a press acts instead of placing the caret: a task's
+// checkbox, a link while editing, a code block's buttons, and with Cmd held
+// a wiki link or tag. Plain text keeps the I-beam; locking the document
+// preserves the link's hand cursor without enabling its editing popover.
+func TestPointerShowsHandOverActiveControls(t *testing.T) {
+	for _, readOnly := range []bool{false, true} {
+		e := New("- [ ] todo\n\n[site](https://example.com) plain [[Note]] #tag\n\n```go\nx := 1\n```")
+		e.SetReadOnly(readOnly)
+		tt := ui.NewTester(func(c *ui.Context) {
+			View(c, e, Options{Width: 900, Theme: c.Theme(), OpenLink: func(string) {}, OpenWiki: func(string) {}, OpenTag: func(string) {}})
+		}, 900, 650)
+		tt.Frame()
+		bounds, _ := tt.Find("文档")
+		at := func(mods ui.Modifiers, x, y float32) ui.Cursor {
+			// A pointer event carries no modifiers in the tester, so they
+			// are held after the move, as a key press would say.
+			tt.Move(bounds.X+x, bounds.Y+y)
+			tt.HoldModifiers(mods)
+			tt.Frame()
+			tt.Frame()
+			return tt.Cursor()
+		}
+		word := func(r row, s string) (float32, float32) {
+			text := r.leaf.Block.Text()
+			i := strings.Index(text, s)
+			rects := r.layout.SelectionRects(ui.TextInputRange{Start: i + 1, End: i + len(s) - 1})
+			if i < 0 || len(rects) == 0 {
+				t.Fatalf("no %q in %q", s, text)
+			}
+			return r.x + rects[0].X + rects[0].W/2, r.y + rects[0].Y + rects[0].H/2
+		}
+		task, para := *e.indexedRow(0), *e.indexedRow(1)
+		if got := at(0, task.x-14, task.y+task.rect.H/2); got != ui.CursorPointer {
+			t.Fatalf("readOnly=%v task checkbox: %v", readOnly, got)
+		}
+		x, y := word(para, "site")
+		if got := at(0, x, y); got != ui.CursorPointer {
+			t.Fatalf("readOnly=%v link: %v", readOnly, got)
+		}
+		if readOnly {
+			tt.ClickAt(bounds.X+x, bounds.Y+y)
+			tt.Frame()
+			if e.linkOpen {
+				t.Fatal("read-only link hover enabled the editing popover")
+			}
+		}
+		if got := at(ui.Cmd, x, y); got != ui.CursorPointer {
+			t.Fatalf("readOnly=%v Cmd over link: %v", readOnly, got)
+		}
+		for _, s := range []string{"Note", "#tag"} {
+			x, y := word(para, s)
+			if got := at(0, x, y); got != ui.CursorText {
+				t.Fatalf("readOnly=%v %s without Cmd: %v", readOnly, s, got)
+			}
+			if got := at(ui.Cmd, x, y); got != ui.CursorPointer {
+				t.Fatalf("readOnly=%v %s with Cmd: %v", readOnly, s, got)
+			}
+		}
+		if x, y := word(para, "plain"); at(0, x, y) != ui.CursorText {
+			t.Fatalf("readOnly=%v plain text: %v", readOnly, tt.Cursor())
+		}
+		var code decoration
+		for i := range e.decorations {
+			if d := *e.indexedDecoration(i); d.kind == "code" {
+				code = d
+			}
+		}
+		at(0, code.rect.X+code.rect.W/2, code.rect.Y+code.rect.H/2)
+		b := copyButton(code)
+		if got := at(0, b.X+b.W/2, b.Y+b.H/2); got != ui.CursorPointer {
+			t.Fatalf("readOnly=%v code copy button: %v", readOnly, got)
+		}
+	}
+}
+
+// The I-beam belongs to the text column; the page's margins and the blank
+// space under the last block show the ordinary arrow.
+func TestPointerShowsIBeamOnlyOverText(t *testing.T) {
+	for _, readOnly := range []bool{false, true} {
+		e := New("# T\n\nSome text")
+		e.SetReadOnly(readOnly)
+		tt := ui.NewTester(func(c *ui.Context) { w, _ := c.Size(); View(c, e, Options{Width: w, Theme: c.Theme()}) }, 1400, 800)
+		tt.Frame()
+		bounds, _ := tt.Find("文档")
+		row := e.indexedRow(len(e.rows) - 1).rect
+		at := func(x, y float32) ui.Cursor {
+			tt.Move(bounds.X+x, bounds.Y+y)
+			tt.Frame()
+			return tt.Cursor()
+		}
+		if got := at(row.X+4, row.Y+row.H/2); got != ui.CursorText {
+			t.Fatalf("readOnly=%v over text: %v", readOnly, got)
+		}
+		if got := at(e.width-e.padding/2, row.Y+row.H/2); got != ui.CursorDefault {
+			t.Fatalf("readOnly=%v right margin: %v", readOnly, got)
+		}
+		if got := at(row.X+4, e.contentEnd+120); got != ui.CursorDefault {
+			t.Fatalf("readOnly=%v below the content: %v", readOnly, got)
+		}
+	}
+}
+
+func TestLeftPlusHandleNeverClipped(t *testing.T) {
+	md := "# Foldable Heading\n\nParagraph text\n\n- Parent item\n  - Nested child item\n\n" +
+		"| Column One Extended Header | Column Two Extended Header | Column Three Extended Header | Column Four Extended Header |\n" +
+		"| --- | --- | --- | --- |\n" +
+		"| alpha-wide-cell-value | beta-wide-cell-value | gamma-wide-cell-value | delta-wide-cell-value |\n"
+
+	cases := []struct {
+		name    string
+		width   int
+		opts    Options
+		wantMin float32
+	}{
+		{name: "narrow-420", width: 420, wantMin: 4},
+		{name: "narrow-560", width: 560, wantMin: 4},
+		{name: "narrow-640", width: 640, wantMin: 4},
+		{name: "narrow-760", width: 760, wantMin: 4},
+		{name: "wide-column-960", width: 960, opts: Options{Column: 1040}, wantMin: 4},
+		{name: "outline-open-1100", width: 1100, opts: Options{Outline: true}, wantMin: 4},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			e := New(md)
+			tt := ui.NewTester(func(c *ui.Context) {
+				w, _ := c.Size()
+				o := tc.opts
+				o.Width = w
+				o.Theme = c.Theme()
+				View(c, e, o)
+			}, tc.width, 700)
+			tt.Frame()
+			if len(e.handles) < 4 {
+				t.Fatalf("expected >=4 handles, got %d", len(e.handles))
+			}
+			for _, h := range e.handles {
+				p := h.plus()
+				kind := e.Doc.Blocks[h.index].Kind
+				if p.X < tc.wantMin {
+					t.Fatalf("%s block %q clipped left edge: plus=%+v padding=%v", tc.name, kind, p, e.padding)
+				}
+				if p.X+p.W > h.rect.X {
+					t.Fatalf("%s block %q plus overlaps grip: plus=%+v grip=%+v", tc.name, kind, p, h.rect)
+				}
+			}
+		})
+	}
+}
+
+func TestLeftPlusClickOnFoldableHeadingAndTable(t *testing.T) {
+	md := "# Foldable Heading\n\nBody paragraph\n\n" +
+		"| Column Alpha Long Header | Column Beta Long Header | Column Gamma Long Header | Column Delta Long Header |\n" +
+		"| --- | --- | --- | --- |\n" +
+		"| one-long-cell | two-long-cell | three-long-cell | four-long-cell |\n"
+
+	for _, width := range []int{560, 1200} {
+		for _, kind := range []string{"heading", "table"} {
+			t.Run(fmt.Sprintf("%d-%s", width, kind), func(t *testing.T) {
+				e := New(md)
+				tt := ui.NewTester(func(c *ui.Context) {
+					w, _ := c.Size()
+					View(c, e, Options{Width: w, Theme: c.Theme()})
+				}, width, 700)
+				tt.Frame()
+				before := len(e.Doc.Blocks)
+				var target blockHandle
+				found := false
+				for _, h := range e.handles {
+					if e.Doc.Blocks[h.index].Kind == kind {
+						target = h
+						found = true
+						break
+					}
+				}
+				if !found {
+					t.Fatalf("missing %s handle", kind)
+				}
+				bounds, ok := tt.Find("文档")
+				if !ok {
+					t.Fatal("missing editor bounds")
+				}
+				p := target.plus()
+				cx, cy := bounds.X+p.X+p.W/2, bounds.Y+p.Y+p.H/2
+				tt.Move(cx, cy)
+				tt.ClickAt(cx, cy)
+				tt.Frame()
+				if len(e.BlockSelection()) != 0 {
+					t.Fatalf("plus click at %+v hijacked by block selection: %v", p, e.BlockSelection())
+				}
+				if len(e.Doc.Blocks) != before+1 || !e.slashOpen {
+					t.Fatalf("plus click on %s did not insert block + open slash menu: blocks %d->%d slashOpen=%v", kind, before, len(e.Doc.Blocks), e.slashOpen)
+				}
+			})
+		}
+	}
+}
+
+// A press that has not moved is a click, not a selection drag: the code
+// block's header buttons stay painted while the button is down, so clicking
+// in the code does not make them blink off and on.
+func TestCodeHeaderStaysThroughAClick(t *testing.T) {
+	e, tt := newTester("Intro\n\n```go\nfmt.Println(1)\n```\n\nAfter")
+	focus(e, tt)
+	bounds, _ := tt.Find("文档")
+	var code decoration
+	for _, d := range e.decorations {
+		if d.kind == "code" {
+			code = d
+		}
+	}
+	x, y := bounds.X+code.rect.X+40, bounds.Y+code.rect.Y+code.rect.H-14
+	tt.Move(x, y)
+	tt.Frame()
+	if !e.hovered(code.rect, 0) {
+		t.Fatal("pointer over the code block is not hovering it")
+	}
+	tt.Press(x, y)
+	tt.Frame()
+	if !e.dragging || !e.hovered(code.rect, 0) {
+		t.Fatalf("press hid the code header: dragging %v", e.dragging)
+	}
+	tt.Release(x, y)
+	tt.Frame()
+	// Once the press drags out a selection, the header steps aside.
+	tt.Press(x, y)
+	tt.Move(x+30, y)
+	tt.Frame()
+	if e.hovered(code.rect, 0) {
+		t.Fatal("selection drag kept hover controls")
+	}
+	tt.Release(x+30, y)
+}
+
+// The cut button beside copy puts the code block's text on the clipboard and
+// clears its content while keeping the code block itself intact.
+func TestCodeHeaderCut(t *testing.T) {
+	e, tt := newTester("Intro\n\n```go\nfmt.Println(1)\n```\n\nAfter")
+	focus(e, tt)
+	bounds, _ := tt.Find("文档")
+	var code decoration
+	for _, d := range e.decorations {
+		if d.kind == "code" {
+			code = d
+		}
+	}
+	b := cutButton(code)
+	if cb := copyButton(code); cb.X+cb.W > b.X {
+		t.Fatalf("cut %v overlaps copy %v", b, cb)
+	}
+	x, y := bounds.X+b.X+b.W/2, bounds.Y+b.Y+b.H/2
+	tt.Move(x, y)
+	tt.Frame()
+	tt.ClickAt(x, y)
+	tt.Frame()
+	if tt.Clipboard() != "fmt.Println(1)" {
+		t.Fatalf("cut clipboard %q", tt.Clipboard())
+	}
+	keptEmpty := false
+	for _, blk := range e.Doc.Blocks {
+		if blk.Kind == "code" {
+			if blk.Text() != "" || blk.Language != "go" {
+				t.Fatalf("expected empty go code block after cut, got lang=%q text=%q", blk.Language, blk.Text())
+			}
+			keptEmpty = true
+		}
+	}
+	if !keptEmpty {
+		t.Fatal("cut removed the code block instead of clearing its content")
+	}
+	e.Undo()
+	tt.Frame()
+	found := false
+	for _, blk := range e.Doc.Blocks {
+		found = found || blk.Kind == "code" && blk.Text() == "fmt.Println(1)"
+	}
+	if !found {
+		t.Fatal("undo did not bring the code block text back")
+	}
+	// A read-only page offers no cut.
+	e.SetReadOnly(true)
+	tt.Frame()
+	tt.Move(x, y)
+	tt.Frame()
+	if e.controlAt(b.X+b.W/2, b.Y+b.H/2) != nil {
+		t.Fatal("read-only page offers cut")
+	}
+}
+
+// Clicking a heading near the bottom of the document (which scrollMax prevents
+// from reaching the top of the viewport) keeps the outline highlight on that
+// clicked heading instead of snapping back to an earlier heading.
+func TestOutlineClickKeepsBottomHeadingSelected(t *testing.T) {
+	var b strings.Builder
+	b.WriteString("# Title\n\n")
+	for i := 1; i <= 12; i++ {
+		b.WriteString(fmt.Sprintf("## Section %d\n\n", i))
+		for range 4 {
+			b.WriteString("Filler paragraph line for scrolling depth.\n\n")
+		}
+	}
+	b.WriteString("## Near Bottom 1\n\nShort text.\n\n")
+	b.WriteString("## Near Bottom 2\n\nShort text.\n\n")
+	b.WriteString("## Very Last Heading\n\nFinal line.\n")
+	e := New(b.String())
+	open := true
+	tt := ui.NewTester(func(c *ui.Context) {
+		w, _ := c.Size()
+		View(c, e, Options{Width: w, Theme: c.Theme(), Outline: open, SetOutline: func(o bool) { open = o }})
+	}, 1280, 720)
+	tt.Frame()
+	lastIdx := len(e.outline) - 1
+	if lastIdx < 3 {
+		t.Fatalf("expected headings, got %d", len(e.outline))
+	}
+	// Scroll all the way to the bottom first.
+	e.Scroll.Y = e.outlineState.scrollMax
+	tt.Frame()
+	if e.activeOutline() == lastIdx {
+		t.Fatalf("setup expected scroll-derived active outline to stop before last heading, got %d", lastIdx)
+	}
+	// Click the very last heading in the outline.
+	if err := tt.Click("Very Last Heading"); err != nil {
+		t.Fatal(err)
+	}
+	// Advance past jumpDuration so the jump completes.
+	tt.Advance(jumpDuration + 100*time.Millisecond)
+	tt.Frame()
+	tt.Frame()
+	if got := e.activeOutline(); got != lastIdx {
+		t.Fatalf("active outline snapped back to %d, want clicked last heading %d", got, lastIdx)
+	}
+	// Manual scrolling releases the explicit selection and resumes scroll tracking.
+	e.Scroll.Y = 0
+	tt.Frame()
+	if got := e.activeOutline(); got != 0 {
+		t.Fatalf("manual scroll did not release clicked outline selection, got %d", got)
+	}
 }

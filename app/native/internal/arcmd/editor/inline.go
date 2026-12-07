@@ -2,6 +2,7 @@ package editor
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -25,6 +26,9 @@ type inlineMathEdit struct {
 type inlineToken struct {
 	start, end   int
 	source, note string
+	// image is the address of an image, ![alt](image), shown in the line
+	// at its size; alt its description, with Obsidian's |width.
+	image, alt string
 }
 
 type inlineObject struct {
@@ -40,6 +44,12 @@ type inlineObject struct {
 	editing           bool
 	placeholder       bool
 	hasErr            bool
+	// picture is an inline image's bitmap, nil while it loads or when it
+	// cannot show, which label then names.
+	picture *ui.Bitmap
+	image   bool
+	// video is the address of the video an inline image is the poster of.
+	video string
 }
 
 type textLayout struct {
@@ -48,21 +58,103 @@ type textLayout struct {
 }
 
 func inlineTokens(s string) []inlineToken {
+	return scanInlineTokens(s, nil)
+}
+
+func runDisallowsInlineToken(st document.Style) bool {
+	return st.Code || st.Kbd || st.Link != "" || st.NoMath
+}
+
+func inlineTokensInBlock(b *document.Block, s string) []inlineToken {
+	if b == nil || literalBlock(b.Kind) {
+		return nil
+	}
+	var forbid [][2]int
+	off := 0
+	for _, r := range b.Runs {
+		n := len(r.Text)
+		if n > 0 && runDisallowsInlineToken(r.Style) {
+			if len(forbid) > 0 && forbid[len(forbid)-1][1] == off {
+				forbid[len(forbid)-1][1] = off + n
+			} else {
+				forbid = append(forbid, [2]int{off, off + n})
+			}
+		}
+		off += n
+	}
+	if len(forbid) == 0 {
+		return scanInlineTokens(s, nil)
+	}
+	tokens := scanInlineTokens(s, func(byteOff int) bool {
+		idx := sort.Search(len(forbid), func(i int) bool { return forbid[i][1] > byteOff })
+		return idx < len(forbid) && byteOff >= forbid[idx][0]
+	})
+	for _, tok := range scanInlineTokens(s, nil) {
+		if tok.image == "" {
+			continue
+		}
+		from, to := document.Len(s[:tok.start]), document.Len(s[:tok.end])
+		if !inlineTokenAllowed(b, from, to, true) {
+			continue
+		}
+		exists := false
+		for _, current := range tokens {
+			if current.start == tok.start && current.end == tok.end {
+				exists = true
+				break
+			}
+		}
+		if !exists {
+			tokens = append(tokens, tok)
+		}
+	}
+	slices.SortFunc(tokens, func(a, b inlineToken) int { return a.start - b.start })
+	return tokens
+
+}
+
+func isLineBreakAt(s string, i int) bool {
+	return s[i] == '\n' || strings.HasPrefix(s[i:], "\u2028")
+}
+
+func scanInlineTokens(s string, disallowed func(int) bool) []inlineToken {
 	var out []inlineToken
 	for i := 0; i < len(s); {
+		if disallowed != nil && disallowed(i) {
+			i++
+			continue
+		}
 		if s[i] == '\\' {
 			_, n := utf8.DecodeRuneInString(s[min(i+1, len(s)):])
 			i += 1 + n
 			continue
+		}
+		if s[i] == '!' {
+			if m := inlineImageRe.FindStringSubmatchIndex(s[i:]); m != nil && m[0] == 0 {
+				out = append(out, inlineToken{start: i, end: i + m[1], alt: s[i+m[2] : i+m[3]], image: s[i+m[4] : i+m[5]]})
+				i += m[1]
+				continue
+			}
 		}
 		if strings.HasPrefix(s[i:], "[^") {
 			if n := strings.IndexByte(s[i+2:], ']'); n > 0 {
 				z := i + 2 + n + 1
 				label := s[i+2 : z-1]
 				if !strings.ContainsAny(label, " \t\r\n[") {
-					out = append(out, inlineToken{i, z, "", label})
-					i = z
-					continue
+					ok := true
+					if disallowed != nil {
+						for k := i; k < z; k++ {
+							if disallowed(k) {
+								ok = false
+								break
+							}
+						}
+					}
+					if ok {
+						out = append(out, inlineToken{start: i, end: z, note: label})
+						i = z
+						continue
+					}
 				}
 			}
 		}
@@ -76,9 +168,15 @@ func inlineTokens(s string) []inlineToken {
 			continue
 		}
 		z := i + 1
-		for z < len(s) && s[z] != '\n' {
+		blocked := false
+		for z < len(s) && !isLineBreakAt(s, z) {
+			if disallowed != nil && disallowed(z) {
+				blocked = true
+				break
+			}
 			if s[z] == '\\' {
-				z += min(2, len(s)-z)
+				_, rn := utf8.DecodeRuneInString(s[min(z+1, len(s)):])
+				z += 1 + rn
 				continue
 			}
 			if s[z] == '$' {
@@ -86,7 +184,7 @@ func inlineTokens(s string) []inlineToken {
 			}
 			z++
 		}
-		if z >= len(s) || s[z] != '$' {
+		if blocked || z >= len(s) || s[z] != '$' {
 			i++
 			continue
 		}
@@ -95,22 +193,53 @@ func inlineTokens(s string) []inlineToken {
 			i++
 			continue
 		}
-		out = append(out, inlineToken{i, z + 1, s[i+1 : z], ""})
+		out = append(out, inlineToken{start: i, end: z + 1, source: s[i+1 : z]})
 		i = z + 1
 	}
 	return out
 }
+
+// MapInlinePictureURLs rewrites only image destinations recognised by the inline renderer.
+func MapInlinePictureURLs(text string, change func(string) string) string {
+	if !strings.Contains(text, "![") {
+		return text
+	}
+	tokens := scanInlineTokens(text, nil)
+	for _, tok := range slices.Backward(tokens) {
+		if tok.image == "" {
+			continue
+		}
+		next := change(tok.image)
+		if next == tok.image {
+			continue
+		}
+		m := inlineImageRe.FindStringSubmatchIndex(text[tok.start:tok.end])
+		text = text[:tok.start+m[4]] + next + text[tok.start+m[5]:]
+	}
+	return text
+}
+
+// inlineImageRe is an image of Markdown within text: ![alt](address) with
+// an optional "title", which the line shows as the image.
+var inlineImageRe = regexp.MustCompile(`^!\[([^\]\n]*)\]\(\s*<?([^\s()<>]+)>?(?:\s+"[^"\n]*")?\s*\)`)
 
 func literalBlock(kind string) bool {
 	return kind == "code" || kind == "raw" || kind == "math" || kind == "image"
 }
 
 func tokenAllowed(b *document.Block, a, z int) bool {
+	return inlineTokenAllowed(b, a, z, false)
+}
+
+// inlineTokenAllowed reports whether the token at a..z shows as an object.
+// An image may sit in a link, as linked badges and screenshots do; math
+// and notes in links stay text.
+func inlineTokenAllowed(b *document.Block, a, z int, image bool) bool {
 	if literalBlock(b.Kind) {
 		return false
 	}
 	for _, r := range document.SliceRuns(b.Runs, a, z) {
-		if r.Style.Code || r.Style.Link != "" || r.Style.NoMath {
+		if r.Style.Code || r.Style.Kbd || r.Style.Link != "" && !image || r.Style.NoMath && !image {
 			return false
 		}
 	}
@@ -125,9 +254,10 @@ func scanDollarSpan(s string, openByte int) (closeByte int, ok bool) {
 		return 0, false
 	}
 	z := openByte + 1
-	for z < len(s) && s[z] != '\n' {
+	for z < len(s) && !isLineBreakAt(s, z) {
 		if s[z] == '\\' {
-			z += min(2, len(s)-z)
+			_, rn := utf8.DecodeRuneInString(s[min(z+1, len(s)):])
+			z += 1 + rn
 			continue
 		}
 		if s[z] == '$' {
@@ -160,9 +290,14 @@ func (e *Editor) watchInline() {
 		e.inlineMath = inlineMathEdit{blockID: l.Block.ID, start: a, end: z, source: src}
 		e.inlineEditing = fmt.Sprintf("%s:%d:%d:%s", l.Block.ID, a, z, src)
 	}
-	for _, t := range inlineTokens(s) {
+	for _, t := range inlineTokensInBlock(l.Block, s) {
 		a, z := document.Len(s[:t.start]), document.Len(s[:t.end])
-		if t.note == "" && atLo > a && atHi < z && tokenAllowed(l.Block, a, z) {
+		if t.image != "" && atLo >= a && atHi <= z && atLo < z && atHi > a {
+			// The caret in an image's syntax shows its source to edit.
+			e.inlineEditing = fmt.Sprintf("%s:%d:%d:image", l.Block.ID, a, z)
+			return
+		}
+		if t.note == "" && t.image == "" && atLo > a && atHi < z && tokenAllowed(l.Block, a, z) {
 			activate(a, z, t.source)
 			return
 		}
@@ -236,10 +371,16 @@ func (e *Editor) buildEditingInlineMath(b *document.Block, text string, font ui.
 		obj.placeholder = true
 		return obj, true
 	}
-	box, err := tex.LayoutInline(src, font.Size*1.1, e.measureMath)
+	availW := float32(0)
+	if shape.Width > 0 {
+		availW = max(1, shape.Width-30)
+	}
+	box, err := tex.LayoutInlineWidth(src, font.Size*1.1, availW, e.mathMeasurer())
 	if err == nil {
 		obj.box = &box
-		obj.scale = min(float32(1), max(1, shape.Width-30)/max(1, box.W))
+		if availW > 0 {
+			obj.scale = min(float32(1), availW/max(1, box.W))
+		}
 		e.inlineValidID = validKey
 		e.inlineValidBox = box
 		return obj, true
@@ -248,7 +389,9 @@ func (e *Editor) buildEditingInlineMath(b *document.Block, text string, font ui.
 	if e.inlineValidID == validKey && e.inlineValidBox.W > 0 {
 		prev := e.inlineValidBox
 		obj.box = &prev
-		obj.scale = min(float32(1), max(1, shape.Width-30)/max(1, prev.W))
+		if availW > 0 {
+			obj.scale = min(float32(1), availW/max(1, prev.W))
+		}
 		return obj, true
 	}
 	fallback := tex.Box{W: max(22, font.Size*1.3), Ascent: font.Size * 0.78, Descent: font.Size * 0.22}
@@ -264,12 +407,19 @@ func (e *Editor) shapeInline(b *document.Block, spans []ui.Span, font ui.Font, s
 	if hasEdit {
 		l.objects = append(l.objects, editObj)
 	}
-	for _, token := range inlineTokens(text) {
+	for _, token := range inlineTokensInBlock(b, text) {
 		a, z := document.Len(text[:token.start]), document.Len(text[:token.end])
-		if !tokenAllowed(b, a, z) {
+		if !inlineTokenAllowed(b, a, z, token.image != "") {
 			continue
 		}
 		if hasEdit && a < editObj.end && z > editObj.start {
+			continue
+		}
+		if token.image != "" {
+			if e.inlineEditing == fmt.Sprintf("%s:%d:%d:image", b.ID, a, z) {
+				continue // its source shows, to edit
+			}
+			l.objects = append(l.objects, e.inlineImage(token, a, z, font, shape.Width))
 			continue
 		}
 		obj := inlineObject{start: a, end: z, note: token.note, scale: 1}
@@ -280,12 +430,20 @@ func (e *Editor) shapeInline(b *document.Block, spans []ui.Span, font ui.Font, s
 			}
 			obj.label = ui.ShapeText(fmt.Sprint(note.number), ui.Font{Family: font.Family, Size: font.Size * .72}, 0)
 		} else {
-			box, err := tex.LayoutInline(token.source, font.Size*1.1, e.measureMath)
+			// Long formulas wrap at relations and operators before they
+			// shrink to fit the line.
+			availW := float32(0)
+			if shape.Width > 0 {
+				availW = max(1, shape.Width-4)
+			}
+			box, err := tex.LayoutInlineWidth(token.source, font.Size*1.1, availW, e.mathMeasurer())
 			if err != nil {
 				continue
 			}
 			obj.box = &box
-			obj.scale = min(float32(1), max(1, shape.Width-4)/max(1, box.W))
+			if availW > 0 {
+				obj.scale = min(float32(1), availW/max(1, box.W))
+			}
 		}
 		l.objects = append(l.objects, obj)
 	}
@@ -331,7 +489,14 @@ func (e *Editor) shapeInline(b *document.Block, spans []ui.Span, font ui.Font, s
 		o := &l.objects[i]
 		o.index = o.start - delta
 		span := ui.Span{Text: "\ufffc"}
-		if o.box != nil {
+		if o.image {
+			w, h := o.rect.W, o.rect.H
+			if o.picture == nil {
+				lw, lh := o.label.Size()
+				w, h = lw+8, lh+font.Size*.25
+			}
+			span.ObjectWidth, span.ObjectHeight = w, h
+		} else if o.box != nil {
 			extra := float32(4)
 			if o.editing {
 				extra = 10
@@ -360,6 +525,21 @@ func (e *Editor) shapeInline(b *document.Block, spans []ui.Span, font ui.Font, s
 	if len(visible) == 0 {
 		visible = spans
 	}
+	if imageRow(text, l.objects) {
+		// A paragraph of images alone, as a row of README badges written one
+		// per line, flows side by side and wraps, as GitHub and mark2 show
+		// it. Only the shaped text changes, newline for space, so offsets
+		// keep matching the source.
+		row := make([]ui.Span, len(visible))
+		for i, sp := range visible {
+			if sp.ObjectWidth == 0 {
+				sp.Text = strings.ReplaceAll(sp.Text, "\n", " ")
+			}
+			row[i] = sp
+		}
+		visible = row
+	}
+	visible = e.shapeTabsAndCodeIndent(b, visible, font, shape)
 	l.TextLayout = ui.ShapeRichTextWith(visible, font, shape)
 	for _, o := range l.TextLayout.Objects() {
 		for i := range l.objects {
@@ -370,6 +550,193 @@ func (e *Editor) shapeInline(b *document.Block, spans []ui.Span, font ui.Font, s
 		}
 	}
 	return l
+}
+
+// inlineImage is the object an image within text shows as: the picture
+// at its width (the |width of its description, or its own), no wider than
+// the line, or while it loads or cannot show, a chip naming it.
+func (e *Editor) inlineImage(token inlineToken, a, z int, font ui.Font, lineW float32) inlineObject {
+	obj := inlineObject{start: a, end: z, scale: 1, image: true, source: token.image}
+	alt, width := parseMarkdownImageAlt(token.alt)
+	var res ImageResource
+	if e.loadImage != nil {
+		res = e.imageResource(token.image, Options{LoadImage: e.loadImage})
+	}
+	if res.Bitmap != nil && res.Width > 0 && res.Height > 0 {
+		w, h := float32(res.Width), float32(res.Height)
+		if width > 0 {
+			w, h = width, width*h/w
+		}
+		if lineW > 0 && w > lineW-4 {
+			w, h = lineW-4, (lineW-4)*h/w
+		}
+		obj.picture, obj.rect, obj.video = res.Bitmap, ui.Rect{W: w, H: h}, res.Video
+		return obj
+	}
+	name := alt
+	if name == "" {
+		name = imageName(token.image)
+	}
+	obj.label = ui.ShapeText("🖼 "+name, ui.Font{Family: font.Family, Size: font.Size * .85}, 0)
+	return obj
+}
+
+// imageRow reports whether text is two or more inline images with only
+// white space between them.
+func imageRow(text string, objects []inlineObject) bool {
+	blank := func(a, z int) bool {
+		return strings.TrimSpace(text[document.ByteOffset(text, a):document.ByteOffset(text, z)]) == ""
+	}
+	images, pos := 0, 0
+	for _, o := range objects {
+		if !o.image || !blank(pos, o.start) {
+			return false
+		}
+		images, pos = images+1, o.end
+	}
+	return images >= 2 && blank(pos, document.Len(text))
+}
+
+func labelHeight(l *ui.TextLayout) float32 {
+	_, h := l.Size()
+	return h
+}
+
+func (e *Editor) spaceAdvance(font ui.Font) float32 {
+	k := ui.Font{Family: font.Family, Size: font.Size, Weight: font.Weight, Italic: font.Italic}
+	if w, ok := e.spaceWidths[k]; ok {
+		return w
+	}
+	w, _ := ui.ShapeText("\u00a0", k, 0).Size()
+	if w <= 0 {
+		w = max(4, k.Size*0.5)
+	}
+	if e.spaceWidths == nil {
+		e.spaceWidths = make(map[ui.Font]float32, 8)
+	}
+	e.spaceWidths[k] = w
+	return w
+}
+
+// shapeTabsAndCodeIndent expands literal '\t' runes into 4-column inline object
+// spacers so leading and mid-line tabs advance visually on every text backend
+// while keeping 1:1 UTF-16 indices. In soft-wrapped code blocks, leading spaces
+// become non-breaking spaces so long indented tokens do not drop onto row 2 at x=0.
+func (e *Editor) shapeTabsAndCodeIndent(b *document.Block, spans []ui.Span, baseFont ui.Font, shape ui.TextShape) []ui.Span {
+	keepCodeIndent := b.Kind == "code" && shape.Width > 0
+	needs := false
+	for _, sp := range spans {
+		if sp.ObjectWidth > 0 {
+			continue
+		}
+		if strings.ContainsRune(sp.Text, '\t') || (keepCodeIndent && strings.ContainsRune(sp.Text, ' ')) {
+			needs = true
+			break
+		}
+	}
+	if !needs {
+		return spans
+	}
+
+	out := make([]ui.Span, 0, len(spans)+4)
+	leading := true
+	col := 0
+	for _, sp := range spans {
+		if sp.ObjectWidth > 0 {
+			for _, r := range sp.Text {
+				if r == '\n' || r == '\u2028' {
+					leading = true
+					col = 0
+				} else {
+					leading = false
+					col++
+				}
+			}
+			out = append(out, sp)
+			continue
+		}
+		if sp.Text == "" {
+			out = append(out, sp)
+			continue
+		}
+		spFont := baseFont
+		if sp.Font != "" {
+			spFont.Family = sp.Font
+		}
+		if sp.Size > 0 {
+			spFont.Size = sp.Size
+		}
+		if sp.Weight > 0 {
+			spFont.Weight = sp.Weight
+		}
+		if sp.Italic {
+			spFont.Italic = true
+		}
+		isMono := strings.Contains(strings.ToLower(spFont.Family), "mono")
+		spaceW := float32(0)
+
+		var buf strings.Builder
+		firstPiece := true
+		flushBuf := func() {
+			if buf.Len() == 0 {
+				return
+			}
+			piece := sp
+			if !firstPiece {
+				piece.PaddingStart = 0
+			}
+			firstPiece = false
+			piece.Text = buf.String()
+			out = append(out, piece)
+			buf.Reset()
+		}
+
+		for _, r := range sp.Text {
+			switch r {
+			case '\n', '\u2028':
+				buf.WriteRune(r)
+				leading = true
+				col = 0
+			case '\t':
+				flushBuf()
+				if spaceW <= 0 {
+					spaceW = e.spaceAdvance(spFont)
+				}
+				cols := 4
+				if isMono {
+					cols = 4 - (col % 4)
+				}
+				tabSpan := sp
+				if !firstPiece {
+					tabSpan.PaddingStart = 0
+				}
+				firstPiece = false
+				if leading {
+					tabSpan.Text = "\u00a0"
+				} else {
+					tabSpan.Text = "\ufffc"
+				}
+				tabSpan.ObjectWidth = float32(cols) * spaceW
+				tabSpan.ObjectHeight = spFont.Size * 0.8
+				tabSpan.ObjectDescent = spFont.Size * 0.2
+				out = append(out, tabSpan)
+				col += cols
+			case ' ':
+				if leading && keepCodeIndent {
+					buf.WriteRune('\u00a0')
+				} else {
+					buf.WriteByte(' ')
+				}
+				col++
+			default:
+				leading = false
+				buf.WriteRune(r)
+				col++
+			}
+		}
+		flushBuf()
+	}
+	return out
 }
 
 func (l *textLayout) visual(at int, end bool) int {
@@ -463,6 +830,18 @@ func (e *Editor) paintInline(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme) 
 	for _, o := range r.layout.objects {
 		ox, oy := bounds.X+r.x+dx+o.rect.X, bounds.Y+r.y+dy+o.rect.Y
 		x, y := ox+2, oy
+		if o.image {
+			if o.picture != nil {
+				p.Clip(ui.Rect{X: ox, Y: oy, W: o.rect.W, H: o.rect.H}, 4, func() {
+					p.Image(o.picture, ui.Rect{X: ox, Y: oy, W: o.rect.W, H: o.rect.H}, ui.Contain)
+				})
+			} else {
+				frame := ui.Rect{X: ox + 1, Y: oy, W: o.rect.W - 2, H: o.rect.H}
+				p.Fill(frame, e.page.InlineFill, 4)
+				p.TextLayout(o.label, ox+4, oy+(o.rect.H-labelHeight(o.label))/2, e.page.Caption)
+			}
+			continue
+		}
 		if o.box != nil {
 			if o.editing {
 				frame := ui.Rect{X: ox, Y: oy - 2, W: max(20, o.rect.W-2), H: o.rect.H + 4}
@@ -479,11 +858,11 @@ func (e *Editor) paintInline(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme) 
 					p.TextLayout(fx, ox+4+max(0, o.box.W*o.scale-fw)/2, oy+(o.rect.H-fh)/2, t.Accent.Alpha(0.7))
 				} else {
 					fx := ox + 4
-					p.Transform(ui.Scaling(o.scale, o.scale), fx, y, func() { e.paintFormula(p, *o.box, fx, y+o.box.Ascent, t) })
+					e.paintFormulaScaled(p, *o.box, fx, y+o.box.Ascent*o.scale, o.scale, t)
 				}
 				e.paintTabOutBadge(p, frame, t)
 			} else {
-				p.Transform(ui.Scaling(o.scale, o.scale), x, y, func() { e.paintFormula(p, *o.box, x, y+o.box.Ascent, t) })
+				e.paintFormulaScaled(p, *o.box, x, y+o.box.Ascent*o.scale, o.scale, t)
 			}
 		} else {
 			if o.script {
@@ -495,7 +874,7 @@ func (e *Editor) paintInline(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme) 
 	}
 	if r.leaf.Block.Kind == "footnote" {
 		n := e.notes[r.leaf.Block.NoteLabel]
-		label := ui.ShapeText(fmt.Sprintf("%d ↩", n.number), ui.Font{Size: 12}, 0)
+		label := ui.ShapeText(fmt.Sprintf("%d ↩", n.number), ui.Font{Size: 12 * e.zoomFactor()}, 0)
 		p.TextLayout(label, bounds.X+r.rect.X+dx, bounds.Y+r.y+dy, t.Accent)
 	}
 }
@@ -668,7 +1047,7 @@ func referencedNotes(b *document.Block, text string) []string {
 		return nil
 	}
 	var labels []string
-	for _, token := range inlineTokens(text) {
+	for _, token := range inlineTokensInBlock(b, text) {
 		if token.note != "" && tokenAllowed(b, document.Len(text[:token.start]), document.Len(text[:token.end])) {
 			labels = append(labels, token.note)
 		}
@@ -787,7 +1166,7 @@ func (e *Editor) FollowFootnote() bool {
 		return e.ReturnFootnote()
 	}
 	s := l.Block.Text()
-	for _, t := range inlineTokens(s) {
+	for _, t := range inlineTokensInBlock(l.Block, s) {
 		a, z := l.Start+document.Len(s[:t.start]), l.Start+document.Len(s[:t.end])
 		if t.note != "" && e.Caret >= a && e.Caret <= z {
 			if n, ok := e.notes[t.note]; ok {
@@ -811,7 +1190,7 @@ func (e *Editor) ReturnFootnote() bool {
 		}
 		for _, leaf := range e.Doc.Leaves() {
 			s := leaf.Block.Text()
-			for _, token := range inlineTokens(s) {
+			for _, token := range inlineTokensInBlock(leaf.Block, s) {
 				if token.note == label && tokenAllowed(leaf.Block, document.Len(s[:token.start]), document.Len(s[:token.end])) {
 					e.noteReturn = leaf.Start + document.Len(s[:token.start])
 					e.noteHasReturn = true

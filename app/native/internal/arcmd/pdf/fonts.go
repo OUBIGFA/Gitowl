@@ -26,6 +26,7 @@ const (
 	FontMono
 	FontMath
 	FontMathItalic
+	FontMathAMS
 )
 
 // TextStyle controls Type 3 / Base-14 font lookup for PDF vector text.
@@ -300,17 +301,21 @@ func (fm *fontManager) registerFont(family FontFamily, bold, italic bool, data [
 
 func (fm *fontManager) candidatesFor(style TextStyle) []*faceEntry {
 	var out []*faceEntry
-	// Registered embedded fonts (e.g. KaTeX) first: exact bold match before
-	// same-family weight fallback.
-	for _, fe := range fm.regFaces {
-		if fe.family == style.Family && fe.bold == style.Bold {
-			out = append(out, fe)
+	// Keep the requested weight first within each embedded family. As on
+	// screen, a missing math italic glyph falls back to upright math (Main,
+	// AMS and the size faces) before consulting any installed fonts.
+	appendFamily := func(family FontFamily) {
+		for _, bold := range [...]bool{style.Bold, !style.Bold} {
+			for _, fe := range fm.regFaces {
+				if fe.family == family && fe.bold == bold {
+					out = append(out, fe)
+				}
+			}
 		}
 	}
-	for _, fe := range fm.regFaces {
-		if fe.family == style.Family && fe.bold != style.Bold {
-			out = append(out, fe)
-		}
+	appendFamily(style.Family)
+	if style.Family == FontMathItalic || style.Family == FontMathAMS {
+		appendFamily(FontMath)
 	}
 	// System faces scored by matching family, bold, italic, and CJK affinity.
 	type scored struct {
@@ -346,14 +351,14 @@ func (fm *fontManager) candidatesFor(style TextStyle) []*faceEntry {
 
 // resolveRune finds a Type 3 glyph for r under style, loading outline segments
 // from sfnt into a document-shared Type 3 subset font.
-func (fm *fontManager) resolveRune(r rune, style TextStyle, allocID func() int) (glyphRef, bool) {
+func (fm *fontManager) resolveRune(r, glyph rune, style TextStyle, allocID func() int) (glyphRef, bool) {
 	cands := fm.candidatesFor(style)
 	for _, fe := range cands {
 		f, err := fe.getFont()
 		if err != nil || f == nil {
 			continue
 		}
-		gid, err := f.GlyphIndex(&fm.buf, r)
+		gid, err := f.GlyphIndex(&fm.buf, glyph)
 		if err != nil || gid == 0 {
 			continue
 		}
@@ -427,7 +432,7 @@ func (fm *fontManager) base14For(style TextStyle, allocID func() int) (alias, pd
 		default:
 			pdfName = "Courier"
 		}
-	case FontSerif, FontMath, FontMathItalic:
+	case FontSerif, FontMath, FontMathItalic, FontMathAMS:
 		switch {
 		case style.Bold && (style.Italic || style.Family == FontMathItalic):
 			pdfName = "Times-BoldItalic"
@@ -595,7 +600,7 @@ func (w *Writer) writeFontObjects() {
 
 		// /ToUnicode CMap
 		var cmap strings.Builder
-		cmap.WriteString("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /ArcMDType3 def\n/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")
+		cmap.WriteString("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /FreeFolioType3 def\n/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")
 		for start := 0; start < len(sub.glyphs); start += 100 {
 			end := min(start+100, len(sub.glyphs))
 			fmt.Fprintf(&cmap, "%d beginbfchar\n", end-start)

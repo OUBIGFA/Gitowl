@@ -1,51 +1,6 @@
-diff --git a/ui/editor/paint.go b/ui/editor/paint.go
---- a/ui/editor/paint.go
-+++ b/ui/editor/paint.go
-@@ -49,6 +49,9 @@
- 	}
- 	ed.viewH, ed.laidW = h, w
- 	wrap := ed.o.wrap != ed.toggledWrap
-+	if ed.o.keepScrollbars && !ed.o.hideScrollbars && !ed.o.fitContent && !wrap && v.maxLine > w-ed.textX-ed.trackWidth() {
-+		ed.viewH = max(0, h-ed.barWidth())
-+	}
- 	ww := w - ed.textX - ed.trackWidth() - 4
- 	if ed.o.wrapColumn > 0 {
- 		ww = min(ww, float32(ed.o.wrapColumn)*v.charWidth)
-@@ -112,7 +115,7 @@
- 	// editor as high as its content.
- 	clip := p.Visible()
- 	y0 := ed.scrollY + float64(max(0, clip.Y-r.Y))
--	y1 := ed.scrollY + float64(min(r.H, clip.Y+clip.H-r.Y))
-+	y1 := ed.scrollY + float64(min(ed.viewH, clip.Y+clip.H-r.Y))
- 	// The horizontal scroll bar at the bottom of what shows, as an editor
- 	// as high as its content may run far below the window's.
- 	ed.hbarY = max(0, min(r.H, clip.Y+clip.H-r.Y)) - ed.barWidth()
-@@ -155,12 +158,18 @@
- 	if ed.replacementsMoved() {
- 		ed.services.Invalidate()
- 	}
--	ed.paintBlocks(p, r, &f)
--	text := ui.Rect{X: r.X + ed.gutterW, Y: r.Y, W: r.W - ed.gutterW, H: r.H}
--	p.Clip(text, 0, func() {
--		ed.paintLines(p, r, &f)
-+	content := r
-+	if ed.o.keepScrollbars && !ed.o.hideScrollbars {
-+		content.W, content.H = max(0, r.W-ed.trackWidth()), ed.viewH
-+	}
-+	p.Clip(content, 0, func() {
-+		ed.paintBlocks(p, r, &f)
-+		text := ui.Rect{X: r.X + ed.gutterW, Y: r.Y, W: r.W - ed.gutterW, H: r.H}
-+		p.Clip(text, 0, func() {
-+			ed.paintLines(p, r, &f)
-+		})
-+		ed.paintGutter(p, r, &f)
- 	})
--	ed.paintGutter(p, r, &f)
- 	ed.paintScrollbars(p, r, &f)
- 	if v.approx || more {
- 		p.AnimationFrame()
 diff --git a/ui/editor/gitowl_scrollbar_test.go b/ui/editor/gitowl_scrollbar_test.go
 new file mode 100644
+index 0000000..e6ce01d
 --- /dev/null
 +++ b/ui/editor/gitowl_scrollbar_test.go
 @@ -0,0 +1,45 @@
@@ -94,3 +49,52 @@ new file mode 100644
 +		}
 +	}
 +}
+diff --git a/ui/editor/paint.go b/ui/editor/paint.go
+index 11d428d..9f50d40 100644
+--- a/ui/editor/paint.go
++++ b/ui/editor/paint.go
+@@ -49,6 +49,9 @@ func (ed *editor) layout(w, h, scale float32) {
+ 	}
+ 	ed.viewH, ed.laidW = h, w
+ 	wrap := ed.o.wrap != ed.toggledWrap
++	if ed.o.keepScrollbars && !ed.o.hideScrollbars && !ed.o.fitContent && !wrap && v.measured.widest() > w-ed.textX-ed.trackWidth() {
++		ed.viewH = max(0, h-ed.barWidth())
++	}
+ 	v.setWrap(wrap, ed.textWidth())
+ 	if wrap {
+ 		// Wrapped lines fit: nothing is sideways.
+@@ -125,7 +128,7 @@ func (ed *editor) paint(p *ui.Painter, r ui.Rect) {
+ 	// editor as high as its content.
+ 	clip := p.Visible()
+ 	y0 := ed.scrollY + float64(max(0, clip.Y-r.Y))
+-	y1 := ed.scrollY + float64(min(r.H, clip.Y+clip.H-r.Y))
++	y1 := ed.scrollY + float64(min(ed.viewH, clip.Y+clip.H-r.Y))
+ 	// The horizontal scroll bar at the bottom of what shows, as an editor
+ 	// as high as its content may run far below the window's.
+ 	ed.hbarY = max(0, min(r.H, clip.Y+clip.H-r.Y)) - ed.barWidth()
+@@ -182,13 +185,19 @@ func (ed *editor) paint(p *ui.Painter, r ui.Rect) {
+ 	if ed.elementsMoved() {
+ 		ed.services.Invalidate()
+ 	}
+-	ed.paintBlocks(p, r, &f)
+-	text := ui.Rect{X: r.X + ed.gutterW, Y: r.Y, W: r.W - ed.gutterW, H: r.H}
+-	p.Clip(text, 0, func() {
+-		ed.paintLines(p, r, &f)
+-		ed.paintStandIns(p, r, &f)
++	content := r
++	if ed.o.keepScrollbars && !ed.o.hideScrollbars {
++		content.W, content.H = max(0, r.W-ed.trackWidth()), ed.viewH
++	}
++	p.Clip(content, 0, func() {
++		ed.paintBlocks(p, r, &f)
++		text := ui.Rect{X: r.X + ed.gutterW, Y: r.Y, W: r.W - ed.gutterW, H: r.H}
++		p.Clip(text, 0, func() {
++			ed.paintLines(p, r, &f)
++			ed.paintStandIns(p, r, &f)
++		})
++		ed.paintGutter(p, r, &f)
+ 	})
+-	ed.paintGutter(p, r, &f)
+ 	ed.paintScrollbars(p, r, &f)
+ 	if v.approx || more {
+ 		p.AnimationFrame()

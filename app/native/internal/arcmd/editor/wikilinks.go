@@ -34,7 +34,7 @@ type wikiState struct {
 // show as links and as tags; code shows them as written.
 func (e *Editor) wikiSpans(span ui.Span, run document.Run, kind string, t *ui.Theme) []ui.Span {
 	text := run.Text
-	if run.Style.Code || kind == "code" || kind == "raw" || kind == "math" || !strings.ContainsAny(text, "[#") {
+	if run.Style.Code || run.Style.Kbd || kind == "code" || kind == "raw" || kind == "math" || !strings.ContainsAny(text, "[#") {
 		return []ui.Span{span}
 	}
 	type mark struct {
@@ -104,7 +104,7 @@ func (e *Editor) runAt(at int) (string, int, bool) {
 	for _, run := range leaf.Block.Runs {
 		n := document.Len(run.Text)
 		if at <= offset+n && at >= offset {
-			if run.Style.Code {
+			if run.Style.Code || run.Style.Kbd {
 				return "", 0, false
 			}
 			return run.Text, offset, true
@@ -114,30 +114,36 @@ func (e *Editor) runAt(at int) (string, int, bool) {
 	return "", 0, false
 }
 
-// wikiAt is the target of the [[link]] at the offset at, if any.
-func (e *Editor) wikiAt(at int) string {
+func (e *Editor) wikiAtPoint(x, y float32) string {
+	at, ok := e.IndexForPoint(ui.Point{X: x, Y: y})
+	if !ok {
+		return ""
+	}
 	text, start, ok := e.runAt(at)
 	if !ok {
 		return ""
 	}
 	for _, l := range wiki.Links(text) {
 		a, z := start+document.Len(text[:l.Start]), start+document.Len(text[:l.End])
-		if at > a && at < z {
+		if at >= a && at <= z && e.pointInTextRange(x, y, a, z) {
 			return l.Target
 		}
 	}
 	return ""
 }
 
-// tagAt is the #tag at the offset at, if any.
-func (e *Editor) tagAt(at int) string {
+func (e *Editor) tagAtPoint(x, y float32) string {
+	at, ok := e.IndexForPoint(ui.Point{X: x, Y: y})
+	if !ok {
+		return ""
+	}
 	text, start, ok := e.runAt(at)
 	if !ok {
 		return ""
 	}
 	for _, tg := range wiki.Tags(text) {
 		a, z := start+document.Len(text[:tg.Start]), start+document.Len(text[:tg.End])
-		if at >= a && at <= z {
+		if at >= a && at <= z && e.pointInTextRange(x, y, a, z) {
 			return tg.Name
 		}
 	}
@@ -159,7 +165,7 @@ func (e *Editor) watchWiki(suggest func(string) []WikiItem) {
 	}
 	text := leaf.Block.Text()
 	before := text[:document.ByteOffset(text, e.Caret-leaf.Start)]
-	at, typed, ok := wiki.Open(before)
+	at, typed, embed, ok := wiki.OpenWithEmbed(before)
 	if !ok {
 		return
 	}
@@ -169,7 +175,7 @@ func (e *Editor) watchWiki(suggest func(string) []WikiItem) {
 	}
 	if typed != w.typed || start != w.start || w.items == nil {
 		w.items = suggest(typed)
-		if t := strings.TrimSpace(typed); t != "" {
+		if t := strings.TrimSpace(typed); t != "" && !embed {
 			exact := false
 			for _, it := range w.items {
 				exact = exact || wiki.Same(it.Name, t)
@@ -204,28 +210,36 @@ func (e *Editor) completeWiki(it WikiItem) {
 	e.ReplaceText(&ui.TextInputRange{Start: from, End: end}, insert)
 	w.open, w.items, w.typed = false, nil, ""
 	w.dismissed = w.start
+	e.promoteSection()
 }
 
 // wikiKeys moves through the completion list: the arrows step, Enter and
 // Tab complete, Escape closes.
 func (e *Editor) wikiKeys(ev ui.InputEvent) bool {
 	w := &e.wiki
-	if !w.open || e.mark != nil {
+	if !w.open || e.mark != nil || ev.Mods != 0 {
 		return false
 	}
 	switch ev.Key {
 	case ui.KeyEscape:
 		w.open, w.dismissed = false, w.start
 	case ui.KeyDown:
+		if len(w.items) == 0 {
+			return false
+		}
 		w.index = min(len(w.items)-1, w.index+1)
 		w.reveal = true
 	case ui.KeyUp:
+		if len(w.items) == 0 {
+			return false
+		}
 		w.index = max(0, w.index-1)
 		w.reveal = true
 	case ui.KeyEnter, ui.KeyTab:
-		if len(w.items) > 0 {
-			e.completeWiki(w.items[w.index])
+		if len(w.items) == 0 {
+			return false
 		}
+		e.completeWiki(w.items[w.index])
 	default:
 		return false
 	}
@@ -249,17 +263,17 @@ func (e *Editor) wikiMenu(c *ui.Context, surface ui.Element) {
 	anchor := ui.Rect{X: bounds.X + caret.X, Y: bounds.Y + caret.Y, W: caret.W, H: caret.H}
 	x, y, maxH := placeMenu(anchor, width, height, 4, windowW, windowH)
 	ui.Overlay(c, func() {
-		menu := ui.Column(c.Key("wiki-menu")).Absolute().Left(x).Top(y).Width(width).Padding(1)
+		menu := ui.Column(c.Key("wiki-menu")).Absolute().Left(x).Top(y).Width(width).Padding(4)
 		e.popover(c, menu).Children(func() {
-			ui.Text(c, i18n.T("链接到文档")).FontSize(12).TextColor(e.page.Caption).Padding(8, 12, 2, 12).AlignSelf(ui.Start)
+			ui.Text(c, i18n.T("链接到文档")).FontSize(12).TextColor(e.page.Caption).Padding(12, 20, 4, 20).AlignSelf(ui.Start)
 			ui.Scroll(c.Key("wiki-scroll")).MaxHeight(min(8*rowH+10, max(rowH, maxH-30))).TrackScroll(&w.scroll).Children(func() {
 				topAnchor := ui.Box(c.Key("wiki-top")).Height(0)
 				var selectedEl ui.Element
 				var hasSelected bool
-				ui.Column(c).Padding(4, 6, 6, 6).Children(func() {
+				ui.Column(c).Padding(8, 8, 8, 8).Children(func() {
 					for i, it := range w.items {
 						selected := i == w.index
-						row := ui.ButtonBase(c.Key("wiki-row:" + it.Name + it.Hint)).Height(rowH).PaddingX(8).Gap(8).Radius(4).
+						row := ui.ButtonBase(c.Key("wiki-row:" + it.Name + it.Hint)).Height(rowH).PaddingX(12).Gap(12).Radius(8).
 							KeepFocus().Label(i18n.T("链接到 ") + it.Name).Cursor(ui.CursorPointer).AlignItems(ui.Center)
 						if !selected && row.Hovered() {
 							row.Background(e.page.Hover)

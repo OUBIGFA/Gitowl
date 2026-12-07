@@ -151,6 +151,8 @@ def forbidden_path(path):
 def is_allowed_binary(path):
     if path.startswith("app/test/fixtures/"):
         return True
+    if path == "app/native/internal/arcmd/wordboundary/dictionary.bin.gz":
+        return True
     return PurePosixPath(path).suffix.casefold() in ALLOWED_BINARY_SUFFIXES
 
 

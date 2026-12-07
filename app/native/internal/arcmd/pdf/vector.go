@@ -90,6 +90,25 @@ func (vp *VectorPage) setStrokeRGB(c [4]uint8) {
 func (vp *VectorPage) Save()    { vp.stream.WriteString("q\n") }
 func (vp *VectorPage) Restore() { vp.stream.WriteString("Q\n") }
 
+// Transform concatenates a top-down affine transform. Its translation is
+// converted to PDF's bottom-up page coordinates at the boundary.
+func (vp *VectorPage) Transform(a, b, c, d, e, f float64) {
+	fmt.Fprintf(&vp.stream, "%.9f %.9f %.9f %.9f %.9f %.9f cm\n", a, -b, -c, d, c*vp.Height+e, vp.Height-d*vp.Height-f)
+}
+
+// PushClipPolygon clips rotated frames without reducing them to an axis-aligned box.
+func (vp *VectorPage) PushClipPolygon(points [][2]float64) {
+	vp.Save()
+	if len(points) == 0 {
+		return
+	}
+	fmt.Fprintf(&vp.stream, "%.6f %.6f m\n", points[0][0], vp.py(points[0][1]))
+	for _, p := range points[1:] {
+		fmt.Fprintf(&vp.stream, "%.6f %.6f l\n", p[0], vp.py(p[1]))
+	}
+	vp.stream.WriteString("h W n\n")
+}
+
 func (vp *VectorPage) PushClip(x, y, w, h, radius float64) {
 	vp.stream.WriteString("q\n")
 	vp.appendRoundRectPath(x, y, w, h, radius)
@@ -257,6 +276,16 @@ func (vp *VectorPage) DrawCircle(cx, cy, r float64, fill, stroke [4]uint8, lineW
 // from (x, baselineY). If targetW > 0, mild horizontal Tz scaling keeps long
 // or CJK lines cleanly inside their Native-UI measured box without clipping.
 func (vp *VectorPage) DrawText(text string, x, baselineY, targetW, size float64, style TextStyle, c [4]uint8) {
+	vp.drawText(text, 0, x, baselineY, targetW, size, style, c)
+}
+
+// DrawMappedGlyph preserves the semantic Unicode value when an embedded font
+// stores the desired outline under another code point.
+func (vp *VectorPage) DrawMappedGlyph(glyph, unicode rune, x, baselineY, size float64, style TextStyle, c [4]uint8) {
+	vp.drawText(string(unicode), glyph, x, baselineY, 0, size, style, c)
+}
+
+func (vp *VectorPage) drawText(text string, glyph rune, x, baselineY, targetW, size float64, style TextStyle, c [4]uint8) {
 	if text == "" || size <= 0 || c[3] == 0 {
 		return
 	}
@@ -274,7 +303,11 @@ func (vp *VectorPage) DrawText(text string, x, baselineY, targetW, size float64,
 		if r == '\u200b' || r == '\ufeff' || r == '\r' || r == '\n' {
 			continue
 		}
-		if ref, ok := vp.writer.fm.resolveRune(r, style, vp.writer.allocID); ok {
+		display := r
+		if glyph != 0 {
+			display = glyph
+		}
+		if ref, ok := vp.writer.fm.resolveRune(r, display, style, vp.writer.allocID); ok {
 			parts = append(parts, piece{
 				isType3: true,
 				alias:   ref.subset.alias,

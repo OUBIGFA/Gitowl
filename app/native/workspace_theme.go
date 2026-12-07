@@ -126,3 +126,45 @@ func workspaceDiffTheme(t *ui.Theme) *editor.Theme {
 	d.Added, d.Deleted, d.Modified = t.Success, t.Danger, d.Info
 	return d
 }
+
+// workspaceGraphRailColor maps a DAG lane color index onto Gitowl's restrained
+// neutral + deep-purple palette. Lane 0 always anchors on the brand deep purple;
+// secondary branches use desaturated tones tuned separately for light and dark
+// canvases so rails stay legible without neon glare.
+func workspaceGraphRailColor(c *ui.Context, index int) ui.Color {
+	t := c.Theme()
+	if c.Preferences().HighContrast {
+		if index%2 == 0 {
+			return t.Accent
+		}
+		return t.Text
+	}
+	var palette []ui.Color
+	if t.Dark {
+		palette = []ui.Color{
+			ui.Hex("#c5b5dd"), // Brand lavender-purple (trunk / lane 0)
+			ui.Hex("#8cb4d8"), // Muted steel blue
+			ui.Hex("#8ec6a9"), // Muted sage teal
+			ui.Hex("#d8bd87"), // Muted ochre
+			ui.Hex("#d89aa8"), // Muted rose
+			ui.Hex("#9ba8df"), // Muted periwinkle
+			ui.Hex("#9ec5c5"), // Muted slate cyan
+			ui.Hex("#cca5d6"), // Muted plum
+		}
+	} else {
+		palette = []ui.Color{
+			ui.Hex("#4b3267"), // Brand deep purple (trunk / lane 0)
+			ui.Hex("#2e5f8a"), // Muted steel blue
+			ui.Hex("#2f6f55"), // Muted forest teal
+			ui.Hex("#8a6423"), // Muted ochre
+			ui.Hex("#934353"), // Muted rose
+			ui.Hex("#465391"), // Muted slate indigo
+			ui.Hex("#2f6d73"), // Muted deep cyan
+			ui.Hex("#6d467a"), // Muted plum
+		}
+	}
+	if index < 0 {
+		index = -index
+	}
+	return palette[index%len(palette)]
+}

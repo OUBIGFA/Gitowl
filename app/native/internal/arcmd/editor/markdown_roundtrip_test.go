@@ -19,7 +19,7 @@ func TestRichMarkdownLosslessRoundTripAllFeatures(t *testing.T) {
 	h1.Level = 1
 	h1.Align = "center"
 	h1.Runs = []document.Run{
-		{Text: "ArcMD ", Style: document.Style{Bold: true}},
+		{Text: "FreeFolio ", Style: document.Style{Bold: true}},
 		{Text: "Native", Style: document.Style{Bold: true, Color: "blue", Annotation: "wavy", AnnotationColor: "purple"}},
 	}
 
@@ -357,5 +357,113 @@ func TestObsidianImageEmbedsImportAndRoundTrip(t *testing.T) {
 	reimported := ImportMarkdown(exported)
 	if reimported.Blocks[0].Kind != "image" || reimported.Blocks[0].URL != "Pasted image 20261027110938.png" || reimported.Blocks[0].Text() != "Pasted chart" {
 		t.Fatalf("re-import of space URL failed: %+v", reimported.Blocks[0])
+	}
+}
+
+// Blank lines past the one parting two blocks import as empty lines and
+// write back as the blank lines they were, the document edited or not.
+func TestExtraBlankLinesRoundTrip(t *testing.T) {
+	src := "# Title\n\none\n\n\ntwo\n\n\n\nthree\n\n- a\n- b\n\n\n\n## Next\n"
+	doc := ImportMarkdown(src)
+	var kinds []string
+	for _, b := range doc.Blocks {
+		k := b.Kind
+		if isBlankLine(b) {
+			k = "blank"
+		}
+		kinds = append(kinds, k)
+	}
+	want := []string{"heading", "paragraph", "blank", "paragraph", "blank", "blank", "paragraph", "bullet", "bullet", "blank", "blank", "heading"}
+	if strings.Join(kinds, " ") != strings.Join(want, " ") {
+		t.Fatalf("blocks %v", kinds)
+	}
+	if got := ExportMarkdown(doc); got != src {
+		t.Fatalf("unedited export:\n%q", got)
+	}
+	doc.Blocks[1].Runs = []document.Run{{Text: "ONE"}}
+	if got, want := ExportMarkdown(doc), strings.Replace(src, "\none\n", "\nONE\n", 1); got != want {
+		t.Fatalf("edited export:\n%q\nwant\n%q", got, want)
+	}
+	// Fresh, as a document made in the editor writes them.
+	doc.ImportSource = ""
+	if got := ExportMarkdown(doc); !strings.Contains(got, "ONE\n\n\ntwo\n\n\n\nthree") {
+		t.Fatalf("fresh export:\n%q", got)
+	}
+}
+
+// One block edited, the rest of the source writes back as it was: a
+// paragraph right under its heading stays there, a heading keeps its
+// trailing space, and an anchor of tags alone stays HTML, not a blank line.
+func TestEditKeepsTheRestOfTheSource(t *testing.T) {
+	src := "intro\n\n<a id=\"x\" name=\"x\"></a>\n## Heading \nright under\n\n\n\n## Next\nbody\n"
+	doc := ImportMarkdown(src)
+	if doc.Blocks[1].Kind != "raw" {
+		t.Fatalf("anchor imported as %s", doc.Blocks[1].Kind)
+	}
+	doc.Blocks[0].Runs = []document.Run{{Text: "INTRO"}}
+	if got, want := ExportMarkdown(doc), strings.Replace(src, "intro", "INTRO", 1); got != want {
+		t.Fatalf("export\n%q\nwant\n%q", got, want)
+	}
+}
+
+// Plain text writes back as written where Markdown cannot misread it:
+// intraword underscores stay, while tildes that could pair into
+// strikethrough and leading emphasis markers are escaped.
+func TestPlainTextEscapesOnlyWhatMarkdownWouldRead(t *testing.T) {
+	cases := map[string]string{
+		"snake_case_name": "snake_case_name\n",
+		"_lead and tail_": `\_lead and tail\_` + "\n",
+		"a ~ b":           "a ~ b\n",
+		"~~not struck~~":  `\~\~not struck\~\~` + "\n",
+	}
+	for text, want := range cases {
+		d := document.New()
+		d.Blocks[0].Runs = []document.Run{{Text: text}}
+		if got := ExportMarkdown(d); got != want {
+			t.Errorf("%q: got %q, want %q", text, got, want)
+		}
+		if back := ImportMarkdown(want); back.Blocks[0].Text() != text {
+			t.Errorf("%q came back as %q", text, back.Blocks[0].Text())
+		}
+	}
+}
+
+// Regenerated Markdown reads back as the same document: plain text that
+// looks like block syntax is escaped, quote paragraphs stay one (nested)
+// quote, autolinks stay autolinks, ***bold italic*** stays Markdown and an
+// explicit left-aligned column keeps its ":---".
+func TestRegeneratedMarkdownKeepsStructure(t *testing.T) {
+	for text, want := range map[string]string{
+		"# not heading": `\# not heading`,
+		"1. not list":   `1\. not list`,
+		"- not list":    `\- not list`,
+		"> not quote":   `\> not quote`,
+		"---":           `\---`,
+		"$$":            `\$\$`,
+		"a\n# b":        "a\n" + `\# b`,
+	} {
+		d := document.New()
+		d.Blocks[0].Runs = []document.Run{{Text: text}}
+		got := strings.TrimSuffix(ExportMarkdown(d), "\n")
+		back := ImportMarkdown(got)
+		if got != want || len(back.Blocks) != 1 || back.Blocks[0].Kind != "paragraph" || back.Blocks[0].Text() != text {
+			t.Errorf("%q: wrote %q, read back %+v", text, got, back.Blocks)
+		}
+	}
+	for src, want := range map[string]string{
+		"> one\n>\n> two\n>\n> > nested\n>\n> back": "> one\n>\n> two\n>\n> > nested\n>\n> back\n",
+		"这是***粗斜体文本***。":                            "这是***粗斜体文本***。\n",
+		"see <https://bm.md> or me@bm.md":           "see <https://bm.md> or <me@bm.md>\n",
+		"| a | b |\n| :--- | ---: |\n| 1 | 2 |":     "| a | b |\n| :--- | ---: |\n| 1 | 2 |\n",
+	} {
+		d := ImportMarkdown(src)
+		d.ImportSource = ""
+		if got := ExportMarkdown(d); got != want {
+			t.Errorf("%q: got %q, want %q", src, got, want)
+		}
+	}
+	nested := ImportMarkdown("> a\n>\n> > b")
+	if len(nested.Blocks) != 2 || nested.Blocks[0].Indent != 0 || nested.Blocks[1].Indent != 1 || nested.Blocks[1].Kind != "quote" {
+		t.Fatalf("nested quote depth: %+v", nested.Blocks)
 	}
 }

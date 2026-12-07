@@ -124,27 +124,24 @@ func TestWorkspaceTitleBarResponsiveRemotePlacement(t *testing.T) {
 	now := time.Now()
 	for _, tc := range []struct {
 		width, height int
-		expectInline  bool
 	}{
-		{1180, 760, true},
-		{900, 620, false},
+		{1180, 760},
+		{900, 620},
 	} {
 		a := designEvidenceApp(t, now, "changes")
 		tt := designEvidenceTester(a, tc.width, tc.height, "zh-Hans", false)
 		tx := locales.In("zh-Hans")
+		// Tier 1 (48 DIP repo tab bar) clears the 138 DIP native caption area.
+		switcher := visibleControl(t, tt, nativeDialogLabel("zh-Hans", "workbench.repoSwitcher"), tc.width, tc.height)
+		if switcher.Y < 0 || switcher.Y+switcher.H > 48 || switcher.X+switcher.W > float32(tc.width)-138 {
+			t.Fatalf("%dx%d top repo bar intruded into window caption area: switcher=%+v", tc.width, tc.height, switcher)
+		}
+		// Tier 2 (44 DIP Git action toolbar) keeps remote and inspector controls within [48, 92].
 		pull := visibleControl(t, tt, tx.PullUpdates(), tc.width, tc.height)
 		push := visibleControl(t, tt, tx.PushChanges(), tc.width, tc.height)
-		if tc.expectInline {
-			if pull.Y+pull.H > 48 || push.Y+push.H > 48 {
-				t.Fatalf("%dx%d remote controls did not merge into 48 DIP top bar: pull=%+v push=%+v", tc.width, tc.height, pull, push)
-			}
-			if push.X+push.W > float32(tc.width)-138 {
-				t.Fatalf("%dx%d push button intruded into window caption area: push=%+v", tc.width, tc.height, push)
-			}
-		} else {
-			if pull.Y < 48 {
-				t.Fatalf("%dx%d narrow window should keep remote controls below title bar: pull=%+v", tc.width, tc.height, pull)
-			}
+		insp := visibleControl(t, tt, nativeDialogLabel("zh-Hans", "workbench.toolbarInspector"), tc.width, tc.height)
+		if pull.Y < 48 || pull.Y+pull.H > 92 || push.Y < 48 || push.Y+push.H > 92 || insp.Y < 48 || insp.Y+insp.H > 92 {
+			t.Fatalf("%dx%d action toolbar controls left [48,92] band: pull=%+v push=%+v insp=%+v", tc.width, tc.height, pull, push, insp)
 		}
 	}
 }

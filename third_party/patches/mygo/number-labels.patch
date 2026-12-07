@@ -1,7 +1,8 @@
 diff --git a/ui/number.go b/ui/number.go
+index 3a6f4e2..662e627 100644
 --- a/ui/number.go
 +++ b/ui/number.go
-@@ -58,11 +58,20 @@
+@@ -77,11 +77,20 @@ func coreNumberInput(c *context, value *float64, lo, hi, step float64) *node {
  			}
  		})
  		in.hasRange, in.accRange, in.accStep = true, [3]float64{lo, hi, *value}, step
@@ -20,6 +21,6 @@ diff --git a/ui/number.go b/ui/number.go
  		}{{"−", -step}, {"+", step}} {
 -			btn := coreButton(c, b.label).Padding(t.Space(1), t.Space(2)).Label(map[bool]string{true: "Increase", false: "Decrease"}[b.delta > 0])
 +			btn := coreButton(c, b.label).Padding(t.Space(1), t.Space(2)).Label(map[bool]string{true: increase, false: decrease}[b.delta > 0])
- 			btn.Disabled(b.delta < 0 && *value <= lo || b.delta > 0 && *value >= hi)
+ 			btn.Disabled(b.delta < 0 && *value <= bottom || b.delta > 0 && *value >= top)
  			btn.afterInput(func() {
  				if btn.Clicked() {

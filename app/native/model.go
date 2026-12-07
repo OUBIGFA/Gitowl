@@ -91,6 +91,7 @@ type app struct {
 	nativeCommitUI
 	generationSettingsUI
 	copilotLoginState
+	wb githuttbrWorkbenchState
 
 	commitCapable     bool
 	savingVersion     bool

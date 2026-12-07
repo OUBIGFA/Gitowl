@@ -33,6 +33,18 @@ func (d *Document) MapImages(change func(string) string) {
 	walk(d.Blocks)
 }
 
+// MapFileLinks updates ordinary links selected by an attachment relocation.
+func (d *Document) MapFileLinks(change func(string) string) {
+	for _, l := range d.Leaves() {
+		for i := range l.Block.Runs {
+			s := &l.Block.Runs[i].Style
+			if s.Link != "" {
+				s.Link = change(s.Link)
+			}
+		}
+	}
+}
+
 // ImageURLs includes images reachable through undo and redo, so moving a
 // document does not strand an attachment that an earlier edit can restore.
 func (e *Engine) ImageURLs() []string {
@@ -41,12 +53,22 @@ func (e *Engine) ImageURLs() []string {
 		if d == nil {
 			return
 		}
-		d.MapImages(func(url string) string {
+		add := func(url string) {
 			if url != "" && !slices.Contains(urls, url) {
 				urls = append(urls, url)
 			}
-			return url
-		})
+		}
+		add(d.Cover)
+		var visit func([]*Block)
+		visit = func(bs []*Block) {
+			for _, b := range bs {
+				if b.Kind == "image" {
+					add(b.URL)
+				}
+				visit(b.Children)
+			}
+		}
+		visit(d.Blocks)
 	}
 	collect(e.Doc)
 	for _, h := range e.undo {
@@ -69,12 +91,19 @@ func (e *Engine) RelocateImages(urls map[string]string) {
 	}
 	e.notifyBeforeChange()
 	e.Doc.MapImages(change)
+	e.Doc.MapFileLinks(change)
 	for _, entries := range [][]historyEntry{e.undo, e.redo} {
-		for _, h := range entries {
+		for i := range entries {
+			h := &entries[i]
 			if h.state.Doc != nil {
+				h.state.Doc = h.state.Doc.Clone()
 				h.state.Doc.MapImages(change)
+				h.state.Doc.MapFileLinks(change)
+				h.charge = historyCharge(*h)
 			}
 		}
 	}
+	e.trimHistory()
+	e.frozen = FrozenDocument{}
 	e.revision++
 }

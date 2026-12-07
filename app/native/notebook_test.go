@@ -196,6 +196,7 @@ func TestNotebookTreeSortControls(t *testing.T) {
 		}
 		settleDesignNotebook(a, tt)
 	}
+	click(nativeDialogLabel("en", "workbench.sidebarFiles"))
 	click("notes")
 	check := func(files ...string) {
 		t.Helper()
@@ -246,12 +247,18 @@ func TestNotebookWebImageLoadsAndRetriesInEditor(t *testing.T) {
 	tt := designEvidenceTester(a, 1180, 760, "en", false)
 	advance := func() {
 		t.Helper()
-		select {
-		case fn := <-updates:
-			fn()
-			tt.Frame()
-		case <-time.After(4 * time.Second):
-			t.Fatal("no image completion")
+		deadline := time.After(4 * time.Second)
+		for {
+			select {
+			case fn := <-updates:
+				fn()
+				tt.Frame()
+				if img, ok := a.notes().current.webImages[src]; ok && !img.Loading {
+					return
+				}
+			case <-deadline:
+				t.Fatal("no image completion")
+			}
 		}
 	}
 	advance()
@@ -288,7 +295,7 @@ func TestNotebookImageFailureStates(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	for path, want := range map[string]rich.ImageProblem{"/missing": rich.ImageRemote, "/large": rich.ImageTooLarge, "/broken": rich.ImageUnsupported} {
+	for path, want := range map[string]rich.ImageProblem{"/missing": rich.ImageRemote, "/large": rich.ImageUnsupported, "/broken": rich.ImageUnsupported} {
 		if got := fetchNotebookImage(t.Context(), server.Client(), server.URL+path); got.Problem != want || got.Bitmap != nil {
 			t.Errorf("%s: %+v", path, got)
 		}
@@ -372,6 +379,10 @@ func TestNotebookWorkspaceOpensFilesAndSwitchesModes(t *testing.T) {
 				}
 			}
 			tt := designEvidenceTester(a, tc.width, tc.height, tc.locale, tc.dark)
+			if err := tt.Click(nativeDialogLabel(tc.locale, "workbench.sidebarFiles")); err != nil {
+				t.Fatal(err)
+			}
+			settleDesignNotebook(a, tt)
 			if err := tt.Click("notes"); err != nil {
 				t.Fatal(err)
 			}

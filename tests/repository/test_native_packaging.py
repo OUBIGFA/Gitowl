@@ -31,7 +31,9 @@ class NativePackagingTests(unittest.TestCase):
         self.assertIn('../../output/native-runtime/backend', config['resources'])
         self.assertNotIn('../../output/native-runtime/desktop-kernel', config['resources'])
         self.assertNotIn('../../output/native-runtime/service', config['resources'])
-        self.assertIn('../../output/native-runtime/Sqlitecore.dll', config['resources'])
+        # MyGo v0.11.1 bundles Sqlitecore.dll automatically via MYGO_NATIVE_SQLITECORE
+        # and rejects duplicate explicit resource declarations.
+        self.assertNotIn('../../output/native-runtime/Sqlitecore.dll', config['resources'])
         manifest = json.loads((ROOT / 'third_party/native-runtimes.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['schemaVersion'], 4)
         self.assertEqual(manifest['node']['role'], 'build-tool-only')

@@ -26,6 +26,7 @@ flowchart LR
 | `app/native/` | 原生窗口、控件、快捷键、工作台、本地编辑 | 后台快照、当前语言、现有控件测试 |
 | `app/native/internal/backend/` | 业务命令、状态、账户、存储与平台交互 | 对应业务测试和调用方 |
 | `app/native/internal/gitcli/` | Git 进程、机器输出、对象缓存、部分行与提交恢复 | 真实 Git、暂存保护、LFS/hooks 回归 |
+| `app/native/internal/hosting/` | 多平台托管远程识别与严格按 Host 隔离的 PR/CI 客户端 | 托管协议与防跨 Host 凭据泄露测试 |
 | `app/native/internal/arcmd/` | 已登记来源的 Markdown 编辑能力 | `third_party/arcmd.json`、局部测试；不混入 Git 工作流 |
 | `app/native/locales/` | 三种语言与生成的消息接口 | 修改 JSON 后运行生成入口，勿手改生成文件 |
 | `tools/`、`script/` | 本地准备、检查、生成与打包 | 运行资源清单、来源摘要、仓库测试 |
@@ -49,13 +50,14 @@ flowchart LR
 | `native_form_target.go`、`native_git_operations.go` | 绑定操作的仓库/分支/HEAD，分支、跟踪、重置及工作树动作 |
 | `native_file_inspection.go`、`native_conflict_editor.go` | 固定提交的版本/历史/作者读取，三阶段冲突读取和结果保存 |
 | `native_stash.go`、`native_shelf.go`、`native_rebase.go` | 分层 Stash、独立补丁架及校验后的交互式变基计划 |
+| `native_githuttbr.go` | 提交图快照、真实暂存/取消暂存、操作级撤销/重做栈、项目总览汇总、冲突雷达、分支清理、引用对比、时间轴恢复、自动归并、代码搜索、仓库洞察与维护命令 |
 | `native_repositories.go` | 显式仓库分组、嵌套导入与有并发上限的批量获取 |
 | `native_providers.go`、`native_provider_http.go` | 供应商设置/持久化与网络协议分别维护 |
 | `native_accounts.go`、`native_oauth.go`、`native_git_credentials.go` | 账户、授权和 Git 凭据边界 |
 | `native_store.go`、`native_legacy.go`、`native_migration_links.go` | 新存储与保留原文的旧数据迁移 |
 | `native_media.go`、`native_apng.go` | 当前图片预览、解码和资源上限 |
 
-`gitcli/engine.go` 负责进程与仓库句柄，`cache.go` 负责全局预算/同键请求合并，`object.go` 负责对象解析，`read.go` 统一差异参数，`partial.go` 和 `recovery.go` 负责写入保护。Git 层保持仅依赖标准库，不引入界面、账户或存储。
+`gitcli/engine.go` 负责进程与仓库句柄，`cache.go` 负责全局预算/同键请求合并，`object.go` 负责对象解析，`read.go` 统一差异参数，`partial.go` 和 `recovery.go` 负责写入保护；`graph.go`、`stage.go`、`radar.go`、`cleanup.go`、`compare.go`、`timemachine.go`、`absorb.go`、`plumbing.go` 和 `tools.go` 提供多泳道 DAG 布局、索引级暂存、纯对象库冲突模拟、分支清理、引用对比、Reflog/WIP 快照恢复、自动归并、LFS/工作树/子模块底层操作与代码搜索/洞察/维护。Git 层保持仅依赖标准库，不引入界面、账户或存储。
 
 ## 必须保留的契约
 

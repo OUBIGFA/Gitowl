@@ -21,6 +21,7 @@ func TestRuleRefreshKeepsChangesLayoutStable(t *testing.T) {
 					a.coreSnapshot.Selected.CommitView = &backend.KernelCommitView{Mode: "manual", CanCommit: true}
 					a.descriptionOpen = descriptionOpen
 					a.commitDescription = "Preserve the draft when returning."
+					a.openWorkbenchPage(wbPageEditor)
 					tt := designEvidenceTester(a, size[0], size[1], locale, false)
 					tx := locales.In(locale)
 					labels := []string{tx.Changes(), tx.ChangedFiles(), tx.CommitSummary(), tx.SaveVersion()}

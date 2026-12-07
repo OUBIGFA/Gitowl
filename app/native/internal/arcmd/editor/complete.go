@@ -85,7 +85,7 @@ func (e *Editor) watchComplete(now time.Time, emoji func(string) []EmojiItem, do
 		return
 	}
 	leaf := e.Engine.LeafAt(e.Caret)
-	if k := leaf.Block.Kind; k == "code" || k == "raw" || k == "math" || e.Engine.CurrentStyle().Code {
+	if k := leaf.Block.Kind; k == "code" || k == "raw" || k == "math" || e.Engine.CurrentStyle().Code || e.Engine.CurrentStyle().Kbd {
 		return
 	}
 	text := leaf.Block.Text()
@@ -178,22 +178,29 @@ func (e *Editor) pick(it completeItem) {
 // completeKeys moves through the list.
 func (e *Editor) completeKeys(ev ui.InputEvent) bool {
 	m := &e.complete
-	if !m.open || e.mark != nil {
+	if !m.open || e.mark != nil || ev.Mods != 0 {
 		return false
 	}
 	switch ev.Key {
 	case ui.KeyEscape:
 		m.open, m.dismissed = false, m.start
 	case ui.KeyDown:
+		if len(m.items) == 0 {
+			return false
+		}
 		m.index = min(len(m.items)-1, m.index+1)
 		m.reveal = true
 	case ui.KeyUp:
+		if len(m.items) == 0 {
+			return false
+		}
 		m.index = max(0, m.index-1)
 		m.reveal = true
 	case ui.KeyEnter, ui.KeyTab:
-		if len(m.items) > 0 {
-			e.pick(m.items[m.index])
+		if len(m.items) == 0 {
+			return false
 		}
+		e.pick(m.items[m.index])
 	default:
 		return false
 	}
@@ -221,17 +228,17 @@ func (e *Editor) completeMenu(c *ui.Context, surface ui.Element) {
 		title = i18n.T("提及日期或文档")
 	}
 	ui.Overlay(c, func() {
-		menu := ui.Column(c.Key("complete-menu")).Absolute().Left(x).Top(y).Width(width).Padding(1)
+		menu := ui.Column(c.Key("complete-menu")).Absolute().Left(x).Top(y).Width(width).Padding(4)
 		e.popover(c, menu).Children(func() {
-			ui.Text(c, title).FontSize(12).TextColor(e.page.Caption).Padding(8, 12, 2, 12).AlignSelf(ui.Start)
+			ui.Text(c, title).FontSize(12).TextColor(e.page.Caption).Padding(12, 20, 4, 20).AlignSelf(ui.Start)
 			ui.Scroll(c.Key("complete-scroll")).MaxHeight(min(8*rowH+10, max(rowH, maxH-30))).TrackScroll(&m.scroll).Children(func() {
 				topAnchor := ui.Box(c.Key("complete-top")).Height(0)
 				var selectedEl ui.Element
 				var hasSelected bool
-				ui.Column(c).Padding(4, 6, 6, 6).Children(func() {
+				ui.Column(c).Padding(8, 8, 8, 8).Children(func() {
 					for i, it := range m.items {
 						selected := i == m.index
-						row := ui.ButtonBase(c.Key("complete-row:" + it.label + it.hint)).Height(rowH).PaddingX(8).Gap(8).Radius(4).
+						row := ui.ButtonBase(c.Key("complete-row:" + it.label + it.hint)).Height(rowH).PaddingX(12).Gap(12).Radius(8).
 							KeepFocus().Label(it.label).Cursor(ui.CursorPointer).AlignItems(ui.Center)
 						if !selected && row.Hovered() {
 							row.Background(e.page.Hover)

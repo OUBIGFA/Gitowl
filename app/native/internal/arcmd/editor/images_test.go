@@ -21,6 +21,20 @@ func imageTester(markdown string, width int, resource ImageResource, choose func
 	return e, tt
 }
 
+// chooseImage clicks the first picture, as a user does before its controls
+// (resize handles, zoom) show.
+func chooseImage(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	for _, info := range tt.AccessAll() {
+		if info.Role == ui.RoleButton && strings.HasPrefix(info.Name, "查看图片：") {
+			tt.Click(info.Name)
+			tt.Frame()
+			return
+		}
+	}
+	t.Fatal("no picture to choose")
+}
+
 func TestImageNaturalSizeAndCenter(t *testing.T) {
 	for _, width := range []int{320, 900} {
 		for _, size := range []image.Point{{80, 60}, {1200, 600}, {480, 1600}} {

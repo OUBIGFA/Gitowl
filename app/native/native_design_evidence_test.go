@@ -179,6 +179,7 @@ func TestHistoryPageLayoutAcrossLanguagesAppearancesAndSizes(t *testing.T) {
 			for _, dark := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%dx%d/%s/dark=%v", size[0], size[1], locale, dark), func(t *testing.T) {
 					a := designEvidenceApp(t, now, "history")
+					a.openWorkbenchPage(wbPageEditor)
 					tt := designEvidenceTester(a, size[0], size[1], locale, dark)
 					tx := locales.In(locale)
 					for _, label := range []string{a.commits[0].Summary, a.commits[1].Summary, tx.FileCount(3), workspaceLabel(locale, "workspace.copySHA")} {

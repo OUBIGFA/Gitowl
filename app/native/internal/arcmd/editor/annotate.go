@@ -148,43 +148,168 @@ type annotationReveal struct {
 	at         time.Time
 }
 
-// padAnnotations opens the space the original's wrapper pads a circle,
-// bracket or box with: the character before the stretch and its last
-// character each get that much letter spacing, which follows a character,
-// so the stretch's text sits between two gaps its decoration fills.
+// padDecoratedSpans opens breathing room around padded hand-drawn annotations
+// (circle, bracket, box) and 3D <kbd> keycaps in a single pass so overlapping
+// marks share max padding and adjacent marks sum cleanly without double-counting.
+func padDecoratedSpans(spans []ui.Span, runs []document.Run, size float32) []ui.Span {
+	return applySpanGaps(spans, runs, decoratedGaps(runs, size))
+}
+
 func padAnnotations(spans []ui.Span, runs []document.Run, size float32) []ui.Span {
-	needsPad := false
+	return padDecoratedSpans(spans, runs, size)
+}
+
+const kbdPad = float32(0.22)
+
+type textGap struct {
+	at  int // The character ending at at gets the spacing.
+	pad float32
+}
+
+type kbdSpan struct {
+	start, end int
+	trimLast   bool
+}
+
+func kbdRuns(runs []document.Run) []kbdSpan {
+	var out []kbdSpan
+	at := 0
+	for _, r := range runs {
+		n := document.Len(r.Text)
+		if r.Style.Kbd && n > 0 {
+			trim := !strings.HasSuffix(r.Text, "\n") && !strings.HasSuffix(r.Text, "\u2028")
+			if k := len(out) - 1; k >= 0 && out[k].end == at {
+				out[k].end = at + n
+				out[k].trimLast = trim
+			} else {
+				out = append(out, kbdSpan{start: at, end: at + n, trimLast: trim})
+			}
+		}
+		at += n
+	}
+	return out
+}
+
+func boundaryPadEm(aRuns []annotationRun, kRuns []kbdSpan, total, at int) float32 {
+	if at <= 0 || at > total {
+		return 0
+	}
+	var endPad, startPad float32
+	for _, run := range aRuns {
+		look, ok := lookOf(run.variant)
+		if !ok || look.pad <= 0 {
+			continue
+		}
+		if run.end == at && look.pad > endPad {
+			endPad = look.pad
+		}
+		if at < total && run.start == at && look.pad > startPad {
+			startPad = look.pad
+		}
+	}
+	for _, kr := range kRuns {
+		if kr.end == at && kbdPad > endPad {
+			endPad = kbdPad
+		}
+		if at < total && kr.start == at && kbdPad > startPad {
+			startPad = kbdPad
+		}
+	}
+	return endPad + startPad
+}
+
+func decoratedGaps(runs []document.Run, size float32) []textGap {
+	hasDecor := false
+	total := 0
 	for i := range runs {
-		if v := runs[i].Style.Annotation; v != "" {
-			if look, ok := lookOf(v); ok && look.pad != 0 {
-				needsPad = true
-				break
+		total += document.Len(runs[i].Text)
+		if runs[i].Style.Kbd {
+			hasDecor = true
+		} else if v := runs[i].Style.Annotation; v != "" {
+			if look, ok := lookOf(v); ok && look.pad > 0 {
+				hasDecor = true
 			}
 		}
 	}
-	if !needsPad {
-		return spans
+	if !hasDecor || total == 0 {
+		return nil
 	}
-	type gap struct {
-		at  int // The character ending at at gets the spacing.
-		pad float32
+	aRuns := annotationRuns(runs)
+	kRuns := kbdRuns(runs)
+	seen := make(map[int]struct{}, len(aRuns)*2+len(kRuns)*2)
+	var offsets []int
+	addOff := func(off int) {
+		if off <= 0 || off > total {
+			return
+		}
+		if _, dup := seen[off]; !dup {
+			seen[off] = struct{}{}
+			offsets = append(offsets, off)
+		}
 	}
-	var gaps []gap
+	for _, r := range aRuns {
+		if look, ok := lookOf(r.variant); ok && look.pad > 0 {
+			addOff(r.start)
+			addOff(r.end)
+		}
+	}
+	for _, kr := range kRuns {
+		addOff(kr.start)
+		addOff(kr.end)
+	}
+	// Insertion sort keeps offsets strictly ascending without extra imports.
+	for i := 1; i < len(offsets); i++ {
+		v := offsets[i]
+		j := i - 1
+		for j >= 0 && offsets[j] > v {
+			offsets[j+1] = offsets[j]
+			j--
+		}
+		offsets[j+1] = v
+	}
+	gaps := make([]textGap, 0, len(offsets))
+	for _, off := range offsets {
+		if em := boundaryPadEm(aRuns, kRuns, total, off); em > 0 {
+			gaps = append(gaps, textGap{at: off, pad: em * size})
+		}
+	}
+	return gaps
+}
+
+// trailingPadAt returns the exact letter-spacing gap added to the character
+// ending at end so SelectionRects for annotations and keycaps trim back to the
+// glyph edge even when marks touch or overlap.
+func trailingPadAt(runs []document.Run, end int, size float32) float32 {
+	if end <= 0 || size <= 0 {
+		return 0
+	}
 	var sb strings.Builder
 	for _, r := range runs {
 		sb.WriteString(r.Text)
 	}
 	text := sb.String()
-	for _, run := range annotationRuns(runs) {
-		look, ok := lookOf(run.variant)
-		if !ok || look.pad == 0 {
-			continue
-		}
-		if run.start > 0 {
-			gaps = append(gaps, gap{run.start, look.pad * size})
-		}
-		gaps = append(gaps, gap{run.end, look.pad * size})
+	total := document.Len(text)
+	if end > total {
+		return 0
 	}
+	byteAt := ui.UTF16ByteOffset(text, end)
+	ch, n := utf8.DecodeLastRuneInString(text[:byteAt])
+	if n == 0 || ch == '\n' || ch == '\u2028' {
+		return 0
+	}
+	return boundaryPadEm(annotationRuns(runs), kbdRuns(runs), total, end) * size
+}
+
+func applySpanGaps(spans []ui.Span, runs []document.Run, gaps []textGap) []ui.Span {
+	if len(gaps) == 0 {
+		return spans
+	}
+	var sb strings.Builder
+	for _, r := range runs {
+		sb.WriteString(r.Text)
+	}
+	text := sb.String()
+	total := document.Len(text)
 	// From the end, so earlier offsets hold.
 	for i := len(gaps) - 1; i >= 0; i-- {
 		g := gaps[i]
@@ -194,7 +319,6 @@ func padAnnotations(spans []ui.Span, runs []document.Run, size float32) []ui.Spa
 			continue
 		}
 		from := g.at - document.Len(string(r))
-		total := document.Len(text)
 		mid := sliceSpans(spans, from, g.at)
 		for k := range mid {
 			mid[k].LetterSpacing += g.pad
@@ -229,6 +353,18 @@ func annotationRuns(runs []document.Run) []annotationRun {
 	return out
 }
 
+// annotationLineRects is shared by painting and by tight map-node measurement.
+func annotationLineRects(r row, run annotationRun, look annotationLook, size float32) []ui.Rect {
+	_ = look
+	rects := r.layout.SelectionRects(ui.TextInputRange{Start: run.start, End: run.end})
+	if k := len(rects) - 1; k >= 0 {
+		// The last character's spacing is the gap after the text, not
+		// the text: the box pads both sides itself.
+		rects[k].W -= trailingPadAt(r.leaf.Block.Runs, run.end, size)
+	}
+	return rects
+}
+
 // paintAnnotations draws a row's marks: under its text when under is
 // true, over it otherwise.
 func (e *Editor) paintAnnotations(p *ui.Painter, bounds ui.Rect, r row, under bool) {
@@ -250,12 +386,7 @@ func (e *Editor) paintAnnotations(p *ui.Painter, bounds ui.Rect, r row, under bo
 		}
 		progress := e.revealProgress(p, r.leaf.Start+run.start, r.leaf.Start+run.end)
 		color := e.annotationColor(run.variant, run.color)
-		rects := r.layout.SelectionRects(ui.TextInputRange{Start: run.start, End: run.end})
-		if k := len(rects) - 1; k >= 0 && look.pad > 0 {
-			// The last character's spacing is the gap after the text, not
-			// the text: the box pads both sides itself.
-			rects[k].W -= look.pad * size
-		}
+		rects := annotationLineRects(r, run, look, size)
 		for i, rect := range rects {
 			if rect.W < 1 {
 				continue
@@ -550,9 +681,6 @@ func flattenSVG(d string) [][][2]float32 {
 	return out
 }
 
-// iconAnnotate is Solar's pen over a line.
-var iconAnnotate = solar("pen-2")
-
 // annotationPanelWidth and annotationPanelHeight are the mark picker's
 // size: four rows of tiles, the colors and the remover.
 const (
@@ -564,9 +692,9 @@ const (
 // applies the last mark used, the arrow opens the mark picker.
 func (e *Editor) annotateSplit(c *ui.Context) {
 	pg := e.page
-	ui.Row(c.Key("float:annotate")).Height(24).Radius(4).Children(func() {
+	ui.Row(c.Key("float:annotate")).Height(24).Radius(8).Children(func() {
 		name := i18n.T(AnnotationNames[e.lastAnnotation])
-		apply := ui.ButtonBase(c.Key("float:annotate-apply")).Size(24, 24).Radius(4).Center().Label(i18n.T("手绘标注")).
+		apply := ui.ButtonBase(c.Key("float:annotate-apply")).Size(24, 24).Radius(8).Center().Label(i18n.T("手绘标注")).
 			Tooltip(i18n.T("手绘标注：") + name).KeepFocus().Cursor(ui.CursorPointer)
 		if apply.Hovered() {
 			apply.Background(pg.Hover)
@@ -580,7 +708,7 @@ func (e *Editor) annotateSplit(c *ui.Context) {
 		if apply.Clicked() {
 			e.Annotate(e.lastAnnotation, e.lastAnnotationColor)
 		}
-		open := ui.ButtonBase(c.Key("float:annotate-open")).Size(20, 24).Radius(4).Center().Label(i18n.T("选择标注")).Tooltip(i18n.T("选择手绘标注")).KeepFocus().Cursor(ui.CursorPointer)
+		open := ui.ButtonBase(c.Key("float:annotate-open")).Size(20, 24).Radius(8).Center().Label(i18n.T("选择标注")).Tooltip(i18n.T("选择手绘标注")).KeepFocus().Cursor(ui.CursorPointer)
 		if open.Hovered() || e.annotatePanel {
 			open.Background(pg.Hover)
 		}
@@ -606,21 +734,21 @@ func (e *Editor) annotationPanel(c *ui.Context, x, y float32) {
 	windowW, _ := c.Size()
 	x = max(8, min(x, windowW-annotationPanelWidth-8))
 	title := func(text string) {
-		ui.Text(c, text).FontSize(12).TextColor(t.Text).Margin(7, 0, 6, 0)
+		ui.Text(c, text).FontSize(12).TextColor(t.Text).Margin(12, 0, 8, 0)
 	}
 	color := style.AnnotationColor
 	if style.Annotation == "" {
 		color = e.lastAnnotationColor
 	}
-	panel := ui.Column(c.Key("annotation-panel")).Absolute().Left(x).Top(y).Width(annotationPanelWidth).Padding(4, 10, 12, 10)
+	panel := ui.Column(c.Key("annotation-panel")).Absolute().Left(x).Top(y).Width(annotationPanelWidth).Padding(8, 16, 20, 16)
 	e.popover(c, panel).Children(func() {
 		title(i18n.T("手绘标注"))
-		ui.Column(c).Gap(6).Children(func() {
+		ui.Column(c).Gap(8).Children(func() {
 			for row := 0; row < len(annotationLooks); row += 3 {
-				ui.Row(c.Key(row)).Gap(6).Children(func() {
+				ui.Row(c.Key(row)).Gap(8).Children(func() {
 					for _, look := range annotationLooks[row:min(row+3, len(annotationLooks))] {
 						name := i18n.T(AnnotationNames[look.name])
-						tile := ui.ButtonBase(c.Key("an:" + look.name)).Height(46).Grow(1).Basis(0).Radius(6).Label(name).
+						tile := ui.ButtonBase(c.Key("an:" + look.name)).Height(46).Grow(1).Basis(0).Radius(8).Label(name).
 							Tooltip(name).KeepFocus().Cursor(ui.CursorPointer)
 						switch {
 						case style.Annotation == look.name:
@@ -649,7 +777,7 @@ func (e *Editor) annotationPanel(c *ui.Context, x, y float32) {
 				if name != "" {
 					label = i18n.T("标注颜色：") + ColorName(name, false)
 				}
-				s := ui.ButtonBase(c.Key("ac:"+name)).Size(26, 26).Radius(13).Center().Label(label).Tooltip(label).KeepFocus().Cursor(ui.CursorPointer)
+				s := ui.ButtonBase(c.Key("ac:"+name)).Size(26, 26).Radius(999).Center().Label(label).Tooltip(label).KeepFocus().Cursor(ui.CursorPointer)
 				if color == name {
 					s.Border(2, pg.CodeHover)
 				} else if s.Hovered() {
@@ -664,7 +792,7 @@ func (e *Editor) annotationPanel(c *ui.Context, x, y float32) {
 				}
 			}
 		})
-		remove := ui.ButtonBase(c.Key("annotation-remove")).Height(24).Margin(12, 0, 0, 0).Radius(6).Border(1, t.Border).Center().
+		remove := ui.ButtonBase(c.Key("annotation-remove")).Height(24).Margin(20, 0, 0, 0).Radius(8).Border(1, t.Border).Center().
 			Label(i18n.T("移除标注")).KeepFocus().Cursor(ui.CursorPointer)
 		if remove.Hovered() {
 			remove.Background(pg.Hover)
@@ -787,12 +915,12 @@ func (e *Editor) markBar(c *ui.Context, surface ui.Element) {
 	pg := e.page
 	t := c.Theme()
 	ui.Overlay(c, func() {
-		bar := ui.Column(c.Key("mark-bar")).Absolute().Left(x).Top(y).Width(w).Padding(6, 8, 6, 8).Gap(4)
+		bar := ui.Column(c.Key("mark-bar")).Absolute().Left(x).Top(y).Width(w).Padding(8, 12, 8, 12).Gap(8)
 		e.popover(c, bar).Children(func() {
-			ui.Row(c).Gap(2).Children(func() {
+			ui.Row(c).Gap(4).Children(func() {
 				for _, look := range annotationLooks {
 					name := i18n.T(AnnotationNames[look.name])
-					b := ui.ButtonBase(c.Key("mk:"+look.name)).Size(26, 26).Radius(4).Label(i18n.T("改为") + name).Tooltip(name).KeepFocus().Cursor(ui.CursorPointer)
+					b := ui.ButtonBase(c.Key("mk:"+look.name)).Size(26, 26).Radius(8).Label(i18n.T("改为") + name).Tooltip(name).KeepFocus().Cursor(ui.CursorPointer)
 					switch {
 					case run.variant == look.name:
 						b.Background(pg.TurnActive)
@@ -807,13 +935,13 @@ func (e *Editor) markBar(c *ui.Context, surface ui.Element) {
 					}
 				}
 			})
-			ui.Row(c).Gap(2).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 				for _, name := range append([]string{""}, document.TextColors...) {
 					label := i18n.T("标注自带颜色")
 					if name != "" {
 						label = i18n.T("标注颜色：") + ColorName(name, false)
 					}
-					s := ui.ButtonBase(c.Key("mc:"+name)).Size(26, 26).Radius(13).Center().Label(label).Tooltip(label).KeepFocus().Cursor(ui.CursorPointer)
+					s := ui.ButtonBase(c.Key("mc:"+name)).Size(26, 26).Radius(999).Center().Label(label).Tooltip(label).KeepFocus().Cursor(ui.CursorPointer)
 					if run.color == name {
 						s.Border(2, pg.CodeHover)
 					} else if s.Hovered() {
@@ -826,7 +954,7 @@ func (e *Editor) markBar(c *ui.Context, surface ui.Element) {
 					}
 				}
 				ui.Box(c).Grow(1)
-				remove := ui.ButtonBase(c.Key("mark-remove")).Height(26).PaddingX(10).Radius(6).Center().Label(i18n.T("移除标注")).KeepFocus().Cursor(ui.CursorPointer)
+				remove := ui.ButtonBase(c.Key("mark-remove")).Height(26).PaddingX(16).Radius(8).Center().Label(i18n.T("移除标注")).KeepFocus().Cursor(ui.CursorPointer)
 				if remove.Hovered() {
 					remove.Background(pg.DangerCell)
 				}
@@ -849,7 +977,7 @@ func colorDot(c *ui.Context, pg Page, name string) {
 	dot := ui.Box(c).Size(16, 16).Radius(8)
 	if name == "" {
 		dot.Border(1.5, t.TextMuted).Center().Children(func() {
-			ui.Box(c).Size(6, 6).Radius(3).Background(t.TextMuted)
+			ui.Box(c).Size(6, 6).Radius(8).Background(t.TextMuted)
 		})
 	} else {
 		dot.Background(pg.TextColors[name])

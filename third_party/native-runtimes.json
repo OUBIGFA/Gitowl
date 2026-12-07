@@ -97,6 +97,17 @@
       ]
     },
     {
+      "module": "github.com/clipperhouse/uax29/v2",
+      "version": "v2.7.0",
+      "source": "https://pkg.go.dev/github.com/clipperhouse/uax29/v2@v2.7.0",
+      "licenses": [
+        {
+          "path": "third_party/licenses/native/github.com_clipperhouse_uax29_v2-LICENSE",
+          "sha256": "07e9e3daaccc707c9b7d535ed1405a65d37919fdd42197fe55e68820e974688c"
+        }
+      ]
+    },
+    {
       "module": "github.com/cloudflare/circl",
       "version": "v1.6.2",
       "source": "https://pkg.go.dev/github.com/cloudflare/circl@v1.6.2",
@@ -131,8 +142,8 @@
     },
     {
       "module": "github.com/egoist/mygo",
-      "version": "v0.10.0",
-      "source": "https://pkg.go.dev/github.com/egoist/mygo@v0.10.0",
+      "version": "v0.11.1",
+      "source": "https://pkg.go.dev/github.com/egoist/mygo@v0.11.1",
       "licenses": [
         {
           "path": "third_party/licenses/native/github.com_egoist_mygo-LICENSE",
@@ -295,6 +306,21 @@
       ]
     },
     {
+      "module": "go.yaml.in/yaml/v3",
+      "version": "v3.0.6",
+      "source": "https://pkg.go.dev/go.yaml.in/yaml/v3@v3.0.6",
+      "licenses": [
+        {
+          "path": "third_party/licenses/native/go.yaml.in_yaml_v3-LICENSE",
+          "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b"
+        },
+        {
+          "path": "third_party/licenses/native/go.yaml.in_yaml_v3-NOTICE",
+          "sha256": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+        }
+      ]
+    },
+    {
       "module": "golang.org/x/crypto",
       "version": "v0.57.0",
       "source": "https://pkg.go.dev/golang.org/x/crypto@v0.57.0",
@@ -382,11 +408,11 @@
     },
     {
       "path": "app/native/go.mod",
-      "sha256": "987d1c085a4f11c791fd57bd160e6c54a24ed1f2235c3a0019a4c250e485a60e"
+      "sha256": "a09f7df933ea4ae443c4a3bbc642f1e02f39fc55594ece560b3cef477c10aaff"
     },
     {
       "path": "app/native/go.sum",
-      "sha256": "ed69d5b6447acb4bfd7336861be3fe74b9f78525f3e4aa840551b029b929b1b7"
+      "sha256": "7751b92b98c4cf72dd55ad2bab432e56915315e95846e37ee4a184fc188366e5"
     }
   ]
 }
