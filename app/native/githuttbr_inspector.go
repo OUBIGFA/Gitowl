@@ -263,6 +263,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 		vm := a.nativeCommitView()
 		saveAndPush := a.core != nil && (vm == nil || vm.Mode != "copilot") && a.windowPreferences.PushAfterCommit
 		canCommit := strings.TrimSpace(a.commitSummary) != "" && (len(staged) > 0 || a.wb.composerAmend || len(a.included) > 0) && !a.savingVersion
+		canCommit = canCommit && !a.opening && (a.coreSnapshot == nil || a.coreSnapshot.Selected == nil || !a.coreSnapshot.Selected.Refreshing)
 		saveDisabled := !canCommit
 		if saveAndPush && a.coreSnapshot != nil && a.coreSnapshot.Selected != nil {
 			saveDisabled = saveDisabled || a.coreRemotePending || a.coreSnapshot.Selected.RemoteInProgress

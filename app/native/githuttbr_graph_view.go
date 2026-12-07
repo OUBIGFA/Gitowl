@@ -234,7 +234,11 @@ func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors work
 		totalRows++
 	}
 	if totalRows == 0 {
-		emptyStateIcon(c, "git-branch", wbLabel(c, "workbench.emptyGraph"))
+		label := wbLabel(c, "workbench.emptyGraph")
+		if a.wb.graphLoading || a.coreSnapshot != nil && a.coreSnapshot.Selected != nil && a.coreSnapshot.Selected.Refreshing {
+			label = locales.In(c.Locale()).LoadingHistory()
+		}
+		emptyStateIcon(c, "git-branch", label)
 		return
 	}
 

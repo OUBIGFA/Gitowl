@@ -19,15 +19,22 @@ type nativeMetadata struct {
 
 // These reads have no ordering dependency. Start them together once per real
 // metadata change; the state owner applies all results only after they finish.
-func (n *NativeOwner) readMetadata(ctx context.Context) (nativeMetadata, error) {
+func (n *NativeOwner) readMetadata(ctx context.Context, reuse bool) (nativeMetadata, error) {
 	var result nativeMetadata
 	errs := make([]error, 4)
 	var group sync.WaitGroup
-	group.Go(func() { result.refs, errs[0] = n.current.References(ctx) })
+	if reuse {
+		result.refs, result.stash = n.metadata.refs, n.metadata.stash
+	} else {
+		group.Go(func() { result.refs, errs[0] = n.current.References(ctx) })
+		group.Go(func() {
+			result.stash, errs[2] = n.current.Run(ctx, nil, "stash", "list", "--format=%H%x00%gs%x00")
+		})
+	}
+	// Worktree availability also depends on paths outside the repository.
 	group.Go(func() { result.worktrees, errs[1] = n.current.Run(ctx, nil, "worktree", "list", "--porcelain", "-z") })
-	group.Go(func() {
-		result.stash, errs[2] = n.current.Run(ctx, nil, "stash", "list", "--format=%H%x00%gs%x00")
-	})
+	// Identity and remote configuration can inherit global/includeIf settings,
+	// so a repository-local fingerprint must never stand in for these reads.
 	group.Go(func() { result.remotes, errs[3] = n.current.Run(ctx, nil, "remote") })
 	group.Go(func() { result.author, result.authorErr = n.current.Run(ctx, nil, "var", "GIT_AUTHOR_IDENT") })
 	group.Wait()

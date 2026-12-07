@@ -339,7 +339,14 @@ func (a *app) syncGitHuttBrGraph() {
 	}
 	// The folded basic workbench shows no graph data. Skip the Git reads until
 	// it expands; the stamp check below then loads the current repository.
-	if !a.wb.proOpen {
+	if !a.wb.proOpen || a.wb.pendingRepoPath != "" && !samePath(a.wb.pendingRepoPath, repoPath) {
+		return
+	}
+	if a.coreSnapshot != nil && a.coreSnapshot.Selected != nil && a.coreSnapshot.Selected.Refreshing {
+		if a.wb.graphSnap == nil || !samePath(a.wb.graphSnap.RepoPath, repoPath) {
+			a.wb.graphSnap = a.buildFallbackGraphSnapshot(repoPath)
+			a.wb.graphList = ui.ListState{}
+		}
 		return
 	}
 	stamp := ""
@@ -533,7 +540,7 @@ func (a *app) buildFallbackGraphSnapshot(repoPath string) *backend.KernelGraphSn
 }
 
 func (a *app) runGitHuttBrMutation(notice string, fn func(context.Context, *backend.Kernel, string) error) {
-	if a.core == nil || a.closed {
+	if a.core == nil || a.closed || a.opening || a.coreSnapshot != nil && a.coreSnapshot.Selected != nil && a.coreSnapshot.Selected.Refreshing {
 		return
 	}
 	repoPath := a.currentRepoPath()

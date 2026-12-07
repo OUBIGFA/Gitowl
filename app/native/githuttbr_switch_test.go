@@ -80,7 +80,20 @@ func TestGitHuttBrRepositorySwitchAndGraphReloadUseGitState(t *testing.T) {
 		t.Helper()
 		deadline := time.After(20 * time.Second)
 		for {
+			loadsBefore := a.wb.graphSeq
 			tt.Frame()
+			if s := a.coreSnapshot.Selected; s != nil && s.Refreshing {
+				if a.canSaveVersion() || a.wb.graphSeq != loadsBefore {
+					t.Fatal("an unvalidated view enabled saving or reloaded the graph")
+				}
+				if a.wb.graphSnap != nil && !samePath(a.wb.graphSnap.RepoPath, s.Repository.Path) {
+					t.Fatal("initial view retained another repository's graph")
+				}
+				if tt.HasText("No commits in this repository yet") {
+					t.Fatal("loading the graph was presented as an empty repository")
+				}
+				saveDesignEvidence(t, tt, "repository-switch-refreshing.png")
+			}
 			if done() {
 				return
 			}
@@ -127,6 +140,21 @@ func TestGitHuttBrRepositorySwitchAndGraphReloadUseGitState(t *testing.T) {
 	if !samePath(a.wb.pendingRepoPath, second) {
 		t.Fatalf("chosen repository is not shown as selected at once: %q", a.wb.pendingRepoPath)
 	}
+	if _, ok := a.coreReference(); ok {
+		t.Fatal("pending tab still targeted the previous repository")
+	}
+	pendingLoads := a.wb.graphSeq
+	tt.Frame()
+	if a.wb.graphSeq != pendingLoads {
+		t.Fatal("pending switch restarted the old repository's graph")
+	}
+	revision := a.coreSnapshot.Revision
+	stale := result.Snapshot
+	stale.Revision = revision + 1
+	a.applyCoreSnapshot(stale)
+	if a.coreSnapshot.Revision != revision {
+		t.Fatal("a late snapshot replaced the chosen tab")
+	}
 	settle(graphFor(second))
 	if a.wb.graphSnap.Graph.Commits[0].Subject != "second start" {
 		t.Fatalf("graph after switch shows %q", a.wb.graphSnap.Graph.Commits[0].Subject)
@@ -140,4 +168,5 @@ func TestGitHuttBrRepositorySwitchAndGraphReloadUseGitState(t *testing.T) {
 	if a.wb.graphSnap.Graph.Commits[0].Subject != "first start" {
 		t.Fatalf("graph after switching back shows %q", a.wb.graphSnap.Graph.Commits[0].Subject)
 	}
+	saveDesignEvidence(t, tt, "repository-switch-ready.png")
 }

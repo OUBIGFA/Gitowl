@@ -27,7 +27,9 @@ func (r *Repository) MetadataFingerprint() (string, error) {
 		return nil
 	}
 	for _, base := range []string{r.CommonDir, r.GitDir} {
-		for _, name := range []string{"HEAD", "config", "config.worktree", "packed-refs", "refs/stash", "MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"} {
+		// Reftable writes immutable tables and atomically replaces tables.list.
+		// Its list is the equivalent of loose/packed refs for invalidation.
+		for _, name := range []string{"HEAD", "config", "config.worktree", "packed-refs", "refs/stash", "logs/refs/stash", "reftable/tables.list", "MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"} {
 			if err := read(filepath.Join(base, name)); err != nil {
 				return "", err
 			}

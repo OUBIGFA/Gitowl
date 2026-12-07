@@ -2,6 +2,33 @@
 
 当前运行边界见 [Go 后台说明](native-backend.md)，模块与测量入口见 [架构说明](architecture.md)。下文按日期保留历史结果；早期 Electron/Node 数值不能直接用于当前 Go 版本。
 
+## 2026-12-07 标签切换的内容等待
+
+在 `421ce0fb40` 上，标签先显示选中，但内容仍等待 `rev-parse`、`status`、refs、worktrees、stash、remote 和作者读取全部完成。切回已打开的仓库也会重新读取所有资料，每次选择启动 7 条 Git 命令。
+
+本轮参考两个已核对的社区实现：
+
+- [SourceGit `197646fd`](https://github.com/sourcegit-org/sourcegit/blob/197646fd4e4cdd344bc9baa21aaedfbb4de53865/src/ViewModels/LauncherPage.cs) 为标签保留仓库页面；[切换活动页](https://github.com/sourcegit-org/sourcegit/blob/197646fd4e4cdd344bc9baa21aaedfbb4de53865/src/ViewModels/Launcher.cs#L516) 不重新打开仓库。[Watcher](https://github.com/sourcegit-org/sourcegit/blob/197646fd4e4cdd344bc9baa21aaedfbb4de53865/src/Models/Watcher.cs) 分别刷新实际变化的内容。此修订为本轮查询到的默认分支 HEAD，MIT 许可。
+- [GitHuttBr `b64e0f50`](https://github.com/StarleyDev/githuttbr/blob/b64e0f50e4df1dc2f48501c5df8b44a87c666327/src/renderer/src/stores/repo.ts#L591) 保留未变化的状态分区，只重新读取指定分区。参考快照版本为 4.91.0，Apache-2.0 许可。
+
+采用其保留视图、按变化读取的思路，没有复制源码或新增依赖。后台为最近离开的仓库保存初始改动视图，最多 8 项、序列化数据合计 4 MiB；不保存差异、图片、历史、草稿或凭据。回到仓库仍先由官方 Git 核实路径，然后显示缓存内容，同时读取真实状态。首次打开没有缓存时，状态返回后即可显示改动列表，不等待其余资料。草稿仍从 SQLite 读取。
+
+返回标签时，元数据指纹一致才复用 refs 与 stash；状态、worktree 可用性、继承配置中的远端与作者仍重读，显式刷新仍完整读取。指纹增加 stash reflog 与 reftable 表清单，覆盖“删除较早的 stash、但 tip 不变”和 reftable 引用改变。校验前不允许保存版本、不生成操作菜单、不加载提交图；连续切换取消旧读取并过滤迟到快照。提交图尚未返回时显示读取状态。
+
+Windows x64、i7-12700K、随包 Git 2.56.0.windows.4。两个隔离仓库各 128 个未跟踪小文件，真实 SQLite/Go 后台，关闭 watcher 干扰。固定旧源码和新源码分别编译测试程序，按旧→新→新→旧交替执行，每组 5 次切换：
+
+| 项目 | 旧代码，两组均值 | 新代码，两组均值 |
+| --- | --- | --- |
+| 首份可显示内容发布 | 112.1 / 105.7 ms | 38.42 / 43.99 ms |
+| 完整选择与状态校验 | 112.10 / 105.77 ms | 97.37 / 101.82 ms |
+| Git 命令数 | 7 / 次 | 5 / 次 |
+| 每次分配量 | 3.00 / 3.02 MB | 3.18 / 3.19 MB |
+| 每次分配次数 | 7,291 / 7,293 | 7,231 / 7,231 |
+
+此条件下内容提前约 62% 可用；完整校验耗时仅小幅减少。每次分配量增加约 6%，来自缓存序列化和提前发布，保留的缓存总量另有 4 MiB 上限。计时终点是后台发布可显示快照，不含屏幕合成、专业提交图完成、网络同步或安装版实际交互。早期高负载样本为旧 301 ms、新 272 ms，不与后续低负载样本混算。
+
+复现入口：`npm run test:kernel -- --package ./internal/backend --run Benchmark --bench BenchmarkNativeRepositorySwitch`。固定回归通过真实 Git 与受控等待验证缓存先于 status 显示、冷状态先于元数据显示、过期取消、草稿隔离、外部修改、stash/reftable 失效及缓存预算。真实 MyGo 控件测试核对加载期禁止保存、提交图延后、旧仓库结果隔离；渲染图不是独立 Windows 桌面验收。日志与图像保存在本地 `output/reports/repository-switch-20261207/`。
+
 ## 2026-12-07 切换仓库与提交图
 
 点击顶部仓库标签时明显卡顿。实测根因在提交图读取：每次快照修订号变化（包括草稿每次输入）都重新读取提交图；提交日志格式含 `%G?`，Git 对每个签名提交运行 GPG；`git submodule status` 走脚本并逐个子模块启动进程；约 10 个 Git 读取串行执行；新仓库读取不取消旧仓库读取，迟到结果可覆盖当前图。

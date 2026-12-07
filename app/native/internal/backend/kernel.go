@@ -110,6 +110,9 @@ type KernelSelected struct {
 	GenerationAvailable  bool                 `json:"generationAvailable"`
 	RemoteInProgress     bool                 `json:"remoteInProgress"`
 	ConflictKind         *string              `json:"conflictKind"`
+	// Refreshing marks an initial/cached view until Git has validated it.
+	// It is displayable but cannot authorize a commit or a derived graph read.
+	Refreshing bool `json:"refreshing,omitempty"`
 	// StateStamp changes exactly when the working tree status or Git metadata
 	// (refs, stash, config, worktrees) changes. Views derived from Git state
 	// reload on it instead of on every snapshot revision.

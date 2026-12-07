@@ -26,6 +26,11 @@ func (n *NativeOwner) workspaceMenus() {
 		return
 	}
 	w.Menus = []KernelWorkspaceMenu{}
+	// An initial/cached view is display-only until validation completes. Avoid
+	// building actionable menus (and cloning them) for every stale file/ref.
+	if s.Refreshing {
+		return
+	}
 	add := func(kind, id string, labels ...string) {
 		digest := sha256.Sum256([]byte(s.Repository.Path + "\x00" + n.status.Fingerprint + "\x00" + kind + "\x00" + id + "\x00" + strings.Join(labels, "\x00")))
 		menu := KernelWorkspaceMenu{Target: KernelWorkspaceMenuTarget{kind, id}, Lease: fmt.Sprintf("%x", digest[:])}

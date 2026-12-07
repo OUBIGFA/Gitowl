@@ -66,6 +66,8 @@ type NativeOwner struct {
 	httpClient          *http.Client
 	tags                map[string][]string
 	metadataStamp       string
+	metadata            nativeMetadata
+	repositoryViews     []nativeRepositoryCacheEntry
 	refreshPending      bool
 	refreshWake         chan struct{}
 	windowFocused       atomic.Bool

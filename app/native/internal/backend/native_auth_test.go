@@ -20,6 +20,9 @@ import (
 // Child invocations use the production helper functions, so Git really spawns
 // and communicates with an executable instead of a mocked credential callback.
 func TestMain(m *testing.M) {
+	if runRepositorySwitchTestGit() {
+		return
+	}
 	if runHistoryStatisticsTestGit() {
 		return
 	}

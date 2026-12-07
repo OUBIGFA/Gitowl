@@ -34,6 +34,9 @@ func (a *app) canSaveVersion() bool {
 		// co-authors and recovery. Do not substitute the research Git gate.
 		ready := a.ready && a.repo != nil && a.status != nil && a.tab == changesTab && !a.composerLocked() &&
 			!a.opening && !a.loadingStatus && a.statusErr == nil && a.coreInclusionPending == 0
+		if a.coreSnapshot != nil && a.coreSnapshot.Selected != nil && a.coreSnapshot.Selected.Refreshing {
+			ready = false
+		}
 		if vm := a.nativeCommitView(); vm != nil {
 			if vm.Mode == "copilot" {
 				return ready && vm.CanCommit

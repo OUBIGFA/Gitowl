@@ -138,6 +138,11 @@ func (a *app) applyCoreSnapshot(snapshot backend.KernelSnapshot) {
 	if a.closed || (a.coreSnapshot != nil && snapshot.Revision < a.coreSnapshot.Revision) {
 		return
 	}
+	// A superseded selection may have published its initial view just before
+	// cancellation. Keep the content on the tab the user most recently chose.
+	if a.wb.pendingRepoPath != "" && snapshot.Selected != nil && !samePath(a.wb.pendingRepoPath, snapshot.Selected.Repository.Path) {
+		return
+	}
 	if snapshot.FocusCommitMessage && (a.coreSnapshot == nil || !a.coreSnapshot.FocusCommitMessage) {
 		a.coreFocusTarget = "commit-summary"
 	}
@@ -306,6 +311,9 @@ func (a *app) coreReference() (backend.KernelRepositoryReference, bool) {
 	if a.coreSnapshot == nil || a.coreSnapshot.Selected == nil || !a.ready || a.closed {
 		return backend.KernelRepositoryReference{}, false
 	}
+	if a.wb.pendingRepoPath != "" && !samePath(a.wb.pendingRepoPath, a.coreSnapshot.Selected.Repository.Path) {
+		return backend.KernelRepositoryReference{}, false
+	}
 	return a.coreSnapshot.Selected.Repository.KernelRepositoryReference, true
 }
 
@@ -413,6 +421,13 @@ func (a *app) openCoreRepository(path string) {
 func (a *app) selectCoreRepository(reference backend.KernelRepositoryReference) {
 	if a.coreSelectCancel != nil {
 		a.coreSelectCancel()
+	}
+	if a.wb.graphCancel != nil {
+		a.wb.graphCancel()
+		a.wb.graphCancel = nil
+		a.wb.graphSeq++
+		a.wb.graphLoading = false
+		a.wb.graphStamp = ""
 	}
 	a.openSeq++
 	seq := a.openSeq

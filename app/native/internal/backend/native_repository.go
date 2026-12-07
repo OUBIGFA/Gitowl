@@ -47,7 +47,7 @@ func textPointer(value string) *string {
 	return &value
 }
 func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepositoryReference) error {
-	if n.current != nil && n.state.Selected != nil && n.state.Selected.Repository.KernelRepositoryReference == reference {
+	if n.current != nil && n.state.Selected != nil && !n.state.Selected.Refreshing && n.state.Selected.Repository.KernelRepositoryReference == reference {
 		_, err := n.refresh(ctx, false)
 		return err
 	}
@@ -74,6 +74,7 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 	if selected == nil {
 		return errors.New("repository is no longer registered")
 	}
+	n.cacheRepositoryView()
 	r, err := n.git.Open(ctx, reference.Path)
 	if err != nil {
 		if ctx.Err() != nil {
@@ -98,6 +99,7 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 	n.media.clear()
 	n.historyBase, n.historyTip = "", ""
 	n.status = gitcli.Status{}
+	n.metadata, n.metadataStamp, n.refreshPending = nativeMetadata{}, "", false
 	n.include = make(map[string]bool)
 	n.partial = make(map[string]nativePartialSelection)
 	n.state.Selected = &KernelSelected{Repository: *selected, Section: "changes", Files: []KernelFile{}, SelectedFileIDs: []string{}, History: []Commit{}, HistorySelection: []string{}, HistoryFiles: []KernelFile{}, CommitView: &KernelCommitView{Mode: "manual", CoAuthorsAvailable: true, ShowSkipHooks: true, Assisted: KernelAssistedState{Kind: "idle"}}}
@@ -111,6 +113,12 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 		if err := json.Unmarshal([]byte(draft), &n.state.Selected.Message); err != nil {
 			return err
 		}
+	}
+	n.state.Selected.Refreshing = true
+	if n.restoreRepositoryView() {
+		// The cached view belongs to this resolved repository. Publish it before
+		// status/metadata I/O, keeping writes gated until validation completes.
+		n.publish()
 	}
 	_, err = n.refresh(ctx, true)
 	if err == nil {
@@ -139,9 +147,8 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 	// pending so the next watcher/status check can recover without another edit.
 	full = full || n.refreshPending
 	defer func() { n.refreshPending = resultErr != nil }()
-	// A full refresh (repository switch, explicit refresh, metadata change)
-	// always rereads metadata. Start it beside the status read: neither
-	// depends on the other, and together they bound the switch wait.
+	// Validate metadata beside status. Only a returning tab may reuse refs and
+	// stashes after checking the fingerprint; explicit refresh stays unconditional.
 	var prefetch struct {
 		stamp             string
 		metadata          nativeMetadata
@@ -154,7 +161,8 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 		go func() {
 			defer close(prefetched)
 			prefetch.stamp, prefetch.stampErr = current.MetadataFingerprint()
-			prefetch.metadata, prefetch.readErr = n.readMetadata(ctx)
+			reuse := n.state.Selected.Refreshing && !n.refreshPending && n.metadataStamp != "" && prefetch.stamp == n.metadataStamp && prefetch.stampErr == nil
+			prefetch.metadata, prefetch.readErr = n.readMetadata(ctx, reuse)
 		}()
 	}
 	status, err := n.current.Status(ctx)
@@ -183,11 +191,64 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 	}()
 	n.status = status
 	selected := n.state.Selected
-	selected.Branch = textPointer(status.Branch)
-	selected.HeadSHA = textPointer(status.Head)
-	selected.Upstream = textPointer(status.Upstream)
-	selected.Ahead = status.Ahead
-	selected.Behind = status.Behind
+	present := n.applyRepositoryStatus(status)
+	if selected.Refreshing && (changed || n.metadataStamp == "") {
+		// Cold repositories can show real changes as soon as status is ready;
+		// branches, stashes and author lookup do not hold the list hostage.
+		n.publish()
+	}
+	metadataStamp := n.metadataStamp
+	if full || before.Head != status.Head {
+		var stamp string
+		var metadata nativeMetadata
+		if prefetched != nil {
+			<-prefetched
+			if err := errors.Join(prefetch.stampErr, prefetch.readErr); err != nil {
+				return false, err
+			}
+			stamp, metadata = prefetch.stamp, prefetch.metadata
+		} else {
+			if stamp, err = n.current.MetadataFingerprint(); err != nil {
+				return false, err
+			}
+			if metadata, err = n.readMetadata(ctx, false); err != nil {
+				return false, err
+			}
+		}
+		if err := n.applyRepositoryMetadata(metadata); err != nil {
+			return false, err
+		}
+		if selected.Section == "history" {
+			if err := n.history(ctx, 0); err != nil {
+				return false, err
+			}
+		}
+		metadataStamp = stamp
+	}
+	if selected.Section == "changes" && len(selected.SelectedFileIDs) > 0 {
+		selected.SelectedFileIDs = slices.DeleteFunc(selected.SelectedFileIDs, func(id string) bool { return !present[id] })
+		if len(selected.SelectedFileIDs) == 0 {
+			n.clearDiff()
+		} else if err := n.selectDiff(ctx, selected.SelectedFileIDs[0], false); err != nil {
+			return false, err
+		}
+	}
+	n.metadataStamp = metadataStamp
+	selected.Refreshing = false
+	n.updateInclusions()
+	selected.StateStamp = status.Fingerprint + "/" + metadataStamp
+	for i := range n.state.Repositories {
+		if n.state.Repositories[i].Path == n.current.Path {
+			n.state.Repositories[i].Local = &KernelRepositoryLocal{Ahead: &status.Ahead, Behind: &status.Behind, ChangedFiles: len(status.Files)}
+		}
+	}
+	return changed || full, nil
+}
+
+func (n *NativeOwner) applyRepositoryStatus(status gitcli.Status) map[string]bool {
+	selected := n.state.Selected
+	selected.Branch, selected.HeadSHA, selected.Upstream = textPointer(status.Branch), textPointer(status.Head), textPointer(status.Upstream)
+	selected.Ahead, selected.Behind = status.Ahead, status.Behind
 	selected.ConflictKind = textPointer(status.Operation)
 	selected.Files = []KernelFile{}
 	present := make(map[string]bool, len(status.Files))
@@ -207,81 +268,44 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 	}
 	n.refreshConflict()
 	n.updateInclusions()
-	metadataStamp := n.metadataStamp
-	if full || before.Head != status.Head {
-		var stamp string
-		var metadata nativeMetadata
-		if prefetched != nil {
-			<-prefetched
-			if err := errors.Join(prefetch.stampErr, prefetch.readErr); err != nil {
-				return false, err
+	return present
+}
+
+func (n *NativeOwner) applyRepositoryMetadata(metadata nativeMetadata) error {
+	groups := []KernelWorkspaceBranchGroup{{Group: "local", Items: []KernelWorkspaceBranch{}}, {Group: "remote", Items: []KernelWorkspaceBranch{}}}
+	n.tags = map[string][]string{}
+	for _, ref := range metadata.refs {
+		if strings.HasPrefix(ref.Name, "refs/tags/") {
+			sha := ref.ID
+			if ref.Peeled != "" {
+				sha = ref.Peeled
 			}
-			stamp, metadata = prefetch.stamp, prefetch.metadata
-		} else {
-			if stamp, err = n.current.MetadataFingerprint(); err != nil {
-				return false, err
-			}
-			if metadata, err = n.readMetadata(ctx); err != nil {
-				return false, err
-			}
+			n.tags[sha] = append(n.tags[sha], strings.TrimPrefix(ref.Name, "refs/tags/"))
+			continue
 		}
-		groups := []KernelWorkspaceBranchGroup{{Group: "local", Items: []KernelWorkspaceBranch{}}, {Group: "remote", Items: []KernelWorkspaceBranch{}}}
-		n.tags = map[string][]string{}
-		for _, ref := range metadata.refs {
-			if strings.HasPrefix(ref.Name, "refs/tags/") {
-				sha := ref.ID
-				if ref.Peeled != "" {
-					sha = ref.Peeled
-				}
-				n.tags[sha] = append(n.tags[sha], strings.TrimPrefix(ref.Name, "refs/tags/"))
-				continue
-			}
-			remote := strings.HasPrefix(ref.Name, "refs/remotes/")
-			index := 0
-			prefix := "refs/heads/"
-			if remote {
-				index = 1
-				prefix = "refs/remotes/"
-			}
-			groups[index].Items = append(groups[index].Items, KernelWorkspaceBranch{Ref: ref.Name, Name: strings.TrimPrefix(ref.Name, prefix), Remote: remote, Current: ref.Current, Tip: ref.ID})
+		remote, index, prefix := strings.HasPrefix(ref.Name, "refs/remotes/"), 0, "refs/heads/"
+		if remote {
+			index, prefix = 1, "refs/remotes/"
 		}
-		n.state.Workspace.Branches = groups
-		if err := n.refreshWorkspaceMetadata(metadata.worktrees, metadata.stash); err != nil {
-			return false, err
-		}
-		selected.HasRemote = len(metadata.remotes) > 0
-		selected.CommitView.Author = nil
-		if metadata.authorErr == nil {
-			identity := string(metadata.author)
-			if start := strings.LastIndex(identity, " <"); start >= 0 {
-				if end := strings.Index(identity[start+2:], ">"); end >= 0 {
-					selected.CommitView.Author = &KernelGitAuthor{Name: identity[:start], Email: identity[start+2 : start+2+end]}
-				}
-			}
-		}
-		if selected.Section == "history" {
-			if err := n.history(ctx, 0); err != nil {
-				return false, err
-			}
-		}
-		metadataStamp = stamp
+		groups[index].Items = append(groups[index].Items, KernelWorkspaceBranch{Ref: ref.Name, Name: strings.TrimPrefix(ref.Name, prefix), Remote: remote, Current: ref.Current, Tip: ref.ID})
 	}
-	if selected.Section == "changes" && len(selected.SelectedFileIDs) > 0 {
-		selected.SelectedFileIDs = slices.DeleteFunc(selected.SelectedFileIDs, func(id string) bool { return !present[id] })
-		if len(selected.SelectedFileIDs) == 0 {
-			n.clearDiff()
-		} else if err := n.selectDiff(ctx, selected.SelectedFileIDs[0], false); err != nil {
-			return false, err
+	n.state.Workspace.Branches = groups
+	if err := n.refreshWorkspaceMetadata(metadata.worktrees, metadata.stash); err != nil {
+		return err
+	}
+	selected := n.state.Selected
+	selected.HasRemote = len(metadata.remotes) > 0
+	selected.CommitView.Author = nil
+	if metadata.authorErr == nil {
+		identity := string(metadata.author)
+		if start := strings.LastIndex(identity, " <"); start >= 0 {
+			if end := strings.Index(identity[start+2:], ">"); end >= 0 {
+				selected.CommitView.Author = &KernelGitAuthor{Name: identity[:start], Email: identity[start+2 : start+2+end]}
+			}
 		}
 	}
-	n.metadataStamp = metadataStamp
-	selected.StateStamp = status.Fingerprint + "/" + metadataStamp
-	for i := range n.state.Repositories {
-		if n.state.Repositories[i].Path == n.current.Path {
-			n.state.Repositories[i].Local = &KernelRepositoryLocal{Ahead: &status.Ahead, Behind: &status.Behind, ChangedFiles: len(status.Files)}
-		}
-	}
-	return changed || full, nil
+	n.metadata = metadata
+	return nil
 }
 func (n *NativeOwner) updateInclusions() {
 	s := n.state.Selected
@@ -315,7 +339,7 @@ func (n *NativeOwner) updateInclusions() {
 	if n.state.Workspace != nil {
 		n.state.Workspace.VisibleFileIDs = ids
 	}
-	s.CommitView.CanCommit = n.status.Operation == "" && (count > 0 || s.CommitView.AllowEmpty || s.CommitView.Amending) && strings.TrimSpace(s.Message.Summary) != ""
+	s.CommitView.CanCommit = !s.Refreshing && n.status.Operation == "" && (count > 0 || s.CommitView.AllowEmpty || s.CommitView.Amending) && strings.TrimSpace(s.Message.Summary) != ""
 	s.CommitView.CanAmend = s.HeadSHA != nil
 	s.GenerationAvailable = n.state.CommitGeneration.Source == "custom" || s.Repository.Account != nil
 }

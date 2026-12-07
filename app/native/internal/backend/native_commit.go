@@ -12,6 +12,9 @@ import (
 // The caller holds the owner lock; Git owns the durable write/recovery boundary.
 func (n *NativeOwner) commitIncluded(ctx context.Context, request KernelCommitContext) (KernelResult, error) {
 	result := KernelResult{}
+	if n.state.Selected.Refreshing {
+		return result, errors.New("refresh repository state before creating a commit")
+	}
 	var err error
 	if err = n.refreshRecovery(); err != nil {
 		return result, err
