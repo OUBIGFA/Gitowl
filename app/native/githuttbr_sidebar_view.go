@@ -28,9 +28,6 @@ func (a *app) githuttbrSidebarView(c *ui.Context, tx locales.Messages, colors wo
 				ui.Image(c, a.logo).Size(24, 24).Fit(ui.Contain).Label(tx.AppName()).Shrink(0)
 			}
 			ui.Text(c, tx.AppName()).FontSize(t.Rem(16.0 / textBody)).FontWeight(600).NoWrap().Grow(1).MinWidth(0)
-			iconButton(c.Key("wb-rail-mission"), wbLabel(c, "workbench.tabMissionControl"), "server").
-				Size(compactHeight, compactHeight).Padding(8).
-				OnClick(func() { a.openWorkbenchPage(wbPageMission) })
 		})
 
 		if a.repo == nil {
@@ -40,12 +37,27 @@ func (a *app) githuttbrSidebarView(c *ui.Context, tx locales.Messages, colors wo
 				a.coreProjectList(c, tx, colors)
 			})
 		} else {
-			// Mode switch ([Git | Files]).
+			// Mode switch: Projects and Files for everyone, plus the Git
+			// reference tree while the professional workbench is expanded.
+			modes := []int{wbSidebarProjects, wbSidebarFiles}
+			labels := []string{tx.Projects(), wbLabel(c, "workbench.sidebarFiles")}
+			if a.wb.proOpen {
+				modes = []int{wbSidebarProjects, wbSidebarGit, wbSidebarFiles}
+				labels = []string{tx.Projects(), wbLabel(c, "workbench.sidebarGit"), wbLabel(c, "workbench.sidebarFiles")}
+			}
+			segment := 0
+			for i, mode := range modes {
+				if mode == a.wb.sidebarMode {
+					segment = i
+				}
+			}
+			a.wb.sidebarMode = modes[segment]
 			ui.Column(c.Key("wb-sidebar-top")).FillWidth().Shrink(0).Padding(12, 12, 8, 12).Gap(8).Children(func() {
-				workspaceSegmented(c.Key("wb-sidebar-mode"), &a.wb.sidebarMode,
-					wbLabel(c, "workbench.sidebarGit"), wbLabel(c, "workbench.sidebarFiles")).
-					FillWidth().Label(tx.Projects())
-				if a.wb.sidebarMode == 0 {
+				// The radio segments apply a click while they are built.
+				workspaceSegmented(c.Key("wb-sidebar-mode"), &segment, labels...).
+					FillWidth().Label(wbLabel(c, "workbench.sidebarView"))
+				a.wb.sidebarMode = modes[segment]
+				if a.wb.sidebarMode == wbSidebarGit {
 					ui.TextInput(c.Key("wb-sidebar-filter"), &a.wb.sidebarFilter).
 						FillWidth().Height(compactHeight).Padding(4, 8).
 						Placeholder(wbLabel(c, "workbench.filterSections")).
@@ -53,11 +65,16 @@ func (a *app) githuttbrSidebarView(c *ui.Context, tx locales.Messages, colors wo
 				}
 			})
 
-			if a.wb.sidebarMode == 0 {
+			switch a.wb.sidebarMode {
+			case wbSidebarGit:
 				a.renderGitSidebarSections(c, tx, colors)
-			} else {
+			case wbSidebarFiles:
 				ui.Column(c.Key("wb-sidebar-files")).Grow(1).MinHeight(0).FillWidth().Padding(0, 12, 0, 12).Children(func() {
 					a.notebookRail(c, tx, colors)
+				})
+			default:
+				ui.Column(c.Key("wb-sidebar-projects")).Grow(1).MinHeight(0).FillWidth().Padding(0, 12, 0, 12).Children(func() {
+					a.coreProjectList(c, tx, colors)
 				})
 			}
 		}
@@ -123,12 +140,12 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 						if collapsed {
 							chev = "chevron-right"
 						}
-						folderRow := ui.ButtonBase(c.Key("brgrp:" + prefix)).FillWidth().Height(compactHeight).
+						folderRow := ui.ButtonBase(c.Key("brgrp:"+prefix)).FillWidth().Height(compactHeight).
 							Padding(0, 8).Gap(4).AlignItems(ui.Center).Justify(ui.Start).Label(prefix)
 						quietSurface(c, folderRow).Children(func() {
 							ui.Icon(c, icons[chev]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
 							ui.Icon(c, icons["folder"]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-							ui.Text(c, prefix).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody)).TextColor(t.TextMuted)
+							ui.Text(c, prefix).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted)
 							countText(c, len(grp.Branches), t.TextMuted)
 						}).OnClick(func() {
 							a.wb.collapsedPrefix[prefix] = !a.wb.collapsedPrefix[prefix]
@@ -160,11 +177,11 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 				if a.wb.secRemotesOpen || filter != "" {
 					for _, rb := range matchedRemotes {
 						branch := rb
-						row := ui.ButtonBase(c.Key("rbr:" + branch.Name)).FillWidth().Height(compactHeight).
+						row := ui.ButtonBase(c.Key("rbr:"+branch.Name)).FillWidth().Height(compactHeight).
 							Padding(0, 8).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(branch.Name)
 						quietSurface(c, row).Children(func() {
 							ui.Icon(c, icons["cloud-upload"]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-							ui.Text(c, branch.Name).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody)).TextColor(t.TextMuted)
+							ui.Text(c, branch.Name).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted)
 						}).OnClick(func() {
 							a.wb.selectedKind = "commit"
 							a.wb.selectedSHA = branch.Hash
@@ -194,11 +211,11 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 				if a.wb.secTagsOpen || filter != "" {
 					for _, tg := range matchedTags {
 						tag := tg
-						row := ui.ButtonBase(c.Key("tag:" + tag.Name)).FillWidth().Height(compactHeight).
+						row := ui.ButtonBase(c.Key("tag:"+tag.Name)).FillWidth().Height(compactHeight).
 							Padding(0, 8).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(tag.Name)
 						quietSurface(c, row).Children(func() {
 							ui.Icon(c, icons["tag"]).FontSize(14).TextColor(t.Warning).Shrink(0)
-							ui.Text(c, tag.Name).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody))
+							ui.Text(c, tag.Name).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody))
 						}).OnClick(func() {
 							a.wb.selectedKind = "commit"
 							a.wb.selectedSHA = tag.Hash
@@ -227,7 +244,7 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 					for _, st := range matchedStashes {
 						stash := st
 						selected := a.wb.selectedKind == "stash" && a.wb.selectedStash == stash.Ref
-						row := ui.ButtonBase(c.Key("st:" + stash.Ref)).FillWidth().Height(compactHeight).
+						row := ui.ButtonBase(c.Key("st:"+stash.Ref)).FillWidth().Height(compactHeight).
 							Padding(0, 8).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(stash.Ref)
 						quietSurface(c, row)
 						if selected {
@@ -235,7 +252,7 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 						}
 						row.Children(func() {
 							ui.Icon(c, icons["history"]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-							ui.Text(c, stash.Message).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody)).Tooltip(stash.Ref)
+							ui.Text(c, stash.Message).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody)).Tooltip(stash.Ref)
 						}).OnClick(func() {
 							a.wb.selectedKind = "stash"
 							a.wb.selectedStash = stash.Ref
@@ -265,7 +282,7 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 				if a.wb.secWorktreesOpen || filter != "" {
 					for _, wt := range worktrees {
 						item := wt
-						row := ui.ButtonBase(c.Key("wt:" + item.Path)).FillWidth().Height(compactHeight).
+						row := ui.ButtonBase(c.Key("wt:"+item.Path)).FillWidth().Height(compactHeight).
 							Padding(0, 8).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(item.Name).Tooltip(item.Path)
 						quietSurface(c, row)
 						if item.Current {
@@ -273,7 +290,7 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 						}
 						row.Children(func() {
 							ui.Icon(c, icons["folder-open"]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-							ui.Text(c, item.Name).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody))
+							ui.Text(c, item.Name).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody))
 						}).OnClick(func() {
 							a.openRepository(item.Path)
 						})
@@ -294,11 +311,11 @@ func (a *app) renderGitSidebarSections(c *ui.Context, tx locales.Messages, color
 				if a.wb.secSubmodOpen || filter != "" {
 					for _, sm := range matchedSub {
 						sub := sm
-						ui.Row(c.Key("sub:" + sub.Path)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
+						ui.Row(c.Key("sub:"+sub.Path)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
 							AlignItems(ui.Center).Children(func() {
 							ui.Icon(c, icons["plug"]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-							ui.Text(c, sub.Path).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody))
-							ui.Text(c, sub.Status).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).Shrink(0)
+							ui.Text(c, sub.Path).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody))
+							ui.Text(c, sub.Status).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).Shrink(0)
 						})
 					}
 				}
@@ -314,16 +331,16 @@ func (a *app) renderSidebarSectionHeader(c *ui.Context, key, title string, match
 		if *open || filtering {
 			chev = "chevron-down"
 		}
-		toggle := ui.ButtonBase(c.Key(key + ":toggle")).Grow(1).MinWidth(0).Height(compactHeight).
+		toggle := ui.ButtonBase(c.Key(key+":toggle")).Grow(1).MinWidth(0).Height(compactHeight).
 			Padding(0, 4).Gap(4).AlignItems(ui.Center).Justify(ui.Start).Label(title)
 		quietSurface(c, toggle).Children(func() {
 			ui.Icon(c, icons[chev]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-			ui.Text(c, title).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+			ui.Text(c, title).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 			badge := fmt.Sprintf("%d", total)
 			if filtering && matched != total {
 				badge = fmt.Sprintf("%d/%d", matched, total)
 			}
-			ui.Text(c, badge).FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(t.TextMuted).Shrink(0)
+			ui.Text(c, badge).FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(t.TextMuted).Shrink(0)
 		}).OnClick(func() { *open = !*open })
 		if onAdd != nil {
 			iconButton(c.Key(key+":add"), title, "plus").Size(24, 24).Padding(4).OnClick(onAdd)
@@ -334,7 +351,7 @@ func (a *app) renderSidebarSectionHeader(c *ui.Context, key, title string, match
 func (a *app) renderSidebarBranchRow(c *ui.Context, br gitcli.GraphBranch, label string, indent float32, colors workspaceColors) {
 	t := c.Theme()
 	branch := br
-	row := ui.ButtonBase(c.Key("lbr:" + branch.Name)).FillWidth().Height(compactHeight).
+	row := ui.ButtonBase(c.Key("lbr:"+branch.Name)).FillWidth().Height(compactHeight).
 		Padding(0, 8, 0, 8+indent).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(branch.Name).Tooltip(branch.Name)
 	quietSurface(c, row)
 	if branch.IsCurrent {
@@ -350,12 +367,12 @@ func (a *app) renderSidebarBranchRow(c *ui.Context, br gitcli.GraphBranch, label
 			weight = 600
 		}
 		ui.Icon(c, icons["git-branch"]).FontSize(14).TextColor(iconCol).Shrink(0)
-		ui.Text(c, label).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody)).FontWeight(weight).TextColor(textCol)
+		ui.Text(c, label).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody)).FontWeight(weight).TextColor(textCol)
 		if branch.Ahead > 0 {
-			ui.Text(c, fmt.Sprintf("↑%d", branch.Ahead)).FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(t.Accent).Shrink(0)
+			ui.Text(c, fmt.Sprintf("↑%d", branch.Ahead)).FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(t.Accent).Shrink(0)
 		}
 		if branch.Behind > 0 {
-			ui.Text(c, fmt.Sprintf("↓%d", branch.Behind)).FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(t.Warning).Shrink(0)
+			ui.Text(c, fmt.Sprintf("↓%d", branch.Behind)).FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(t.Warning).Shrink(0)
 		}
 	}).OnClick(func() {
 		if branch.IsCurrent {

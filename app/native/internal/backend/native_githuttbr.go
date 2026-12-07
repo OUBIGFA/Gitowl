@@ -173,17 +173,25 @@ func (k *Kernel) GraphSnapshot(ctx context.Context, repoPath string, maxCount in
 	if err != nil {
 		return KernelGraphSnapshot{}, err
 	}
+	// The working-tree split does not depend on the graph; read both at once.
+	var st gitcli.Status
+	var statusErr error
+	statusDone := make(chan struct{})
+	go func() {
+		defer close(statusDone)
+		st, statusErr = repo.Status(ctx)
+	}()
 	graph, err := repo.GraphLog(ctx, gitcli.GraphLogOptions{
 		MaxCount:     maxCount,
 		IncludeStash: includeStash,
 		Topology:     topology,
 	})
+	<-statusDone
 	if err != nil {
 		return KernelGraphSnapshot{}, err
 	}
-	st, err := repo.Status(ctx)
-	if err != nil {
-		return KernelGraphSnapshot{}, err
+	if statusErr != nil {
+		return KernelGraphSnapshot{}, statusErr
 	}
 	return KernelGraphSnapshot{
 		RepoPath:  repo.Path,

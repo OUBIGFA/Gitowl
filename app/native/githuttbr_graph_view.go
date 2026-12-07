@@ -73,6 +73,28 @@ func buildGraphRowPaints(commits []gitcli.GraphCommit, layout gitcli.GraphLayout
 	return paints
 }
 
+// graphViewCache keeps the filtered rows, relayout and per-row rail paints of
+// the last graph frame. Frames arrive for every hover and keystroke; the rows
+// change only with a new snapshot, focus mode, search text or WIP row.
+type graphViewCache struct {
+	snap    *backend.KernelGraphSnapshot
+	focus   graphFocusMode
+	query   string
+	showWip bool
+	commits []gitcli.GraphCommit
+	layout  gitcli.GraphLayout
+	paints  []graphRowPaint
+}
+
+func (g *graphViewCache) rows(snap *backend.KernelGraphSnapshot, focus graphFocusMode, query string, showWip bool) ([]gitcli.GraphCommit, gitcli.GraphLayout, []graphRowPaint) {
+	if g.snap != snap || g.focus != focus || g.query != query || g.showWip != showWip {
+		g.snap, g.focus, g.query, g.showWip = snap, focus, query, showWip
+		g.commits, g.layout = filterGraphForView(snap.Graph, focus, query)
+		g.paints = buildGraphRowPaints(g.commits, g.layout, snap.Graph.HeadSHA, showWip)
+	}
+	return g.commits, g.layout, g.paints
+}
+
 func laneCenterX(originX float32, lane int) float32 {
 	return originX + graphLeftPad + float32(lane)*graphLaneWidth
 }
@@ -195,14 +217,18 @@ func paintGraphRowCanvas(c *ui.Context, p *ui.Painter, r ui.Rect, rp graphRowPai
 func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors workspaceColors, availWidth float32) {
 	snap := a.wb.graphSnap
 	t := c.Theme()
+	if a.wb.graphErr != "" {
+		// A failed read keeps the last graph and says why; refresh retries.
+		showError(c.Key("graph-err"), a.wb.graphErr)
+	}
 	if snap == nil {
 		emptyStateIcon(c, "git-branch", wbLabel(c, "workbench.emptyGraph"))
 		return
 	}
 
-	commits, layout := filterGraphForView(snap.Graph, a.wb.graphFocus, a.wb.graphQuery)
 	workingCount := len(snap.Working.Staged) + len(snap.Working.Unstaged) + len(snap.Working.Conflicted)
 	showWip := workingCount > 0 && strings.TrimSpace(a.wb.graphQuery) == ""
+	commits, layout, paints := a.wb.graphView.rows(snap, a.wb.graphFocus, a.wb.graphQuery, showWip)
 	totalRows := len(commits)
 	if showWip {
 		totalRows++
@@ -212,7 +238,6 @@ func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors work
 		return
 	}
 
-	paints := buildGraphRowPaints(commits, layout, snap.Graph.HeadSHA, showWip)
 	laneCount := max(1, layout.LaneCount)
 	if laneCount > 8 {
 		laneCount = 8
@@ -236,20 +261,20 @@ func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors work
 		ui.Row(c.Key("graph-header")).FillWidth().Height(32).Shrink(0).Padding(0, 12).Gap(8).AlignItems(ui.Center).
 			BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 			ui.Text(c, wbLabel(c, "workbench.colRefs")).Width(refColW).Shrink(0).SingleLine().
-				FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+				FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 			ui.Text(c, wbLabel(c, "workbench.colGraph")).Width(graphColW).Shrink(0).SingleLine().
-				FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+				FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 			ui.Text(c, wbLabel(c, "workbench.colMessage")).Grow(1).MinWidth(0).SingleLine().
-				FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+				FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 			if showMetaCols {
 				ui.Text(c, wbLabel(c, "workbench.colAuthor")).Width(authorColW).Shrink(0).SingleLine().
-					FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+					FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 				ui.Text(c, wbLabel(c, "workbench.colDate")).Width(dateColW).Shrink(0).SingleLine().
-					FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+					FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 			}
 			if showSHACol {
 				ui.Text(c, wbLabel(c, "workbench.colSHA")).Width(68).Shrink(0).SingleLine().
-					FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+					FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 			}
 		})
 
@@ -271,7 +296,7 @@ func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors work
 			if selected {
 				rowBg = colors.selected
 			}
-			row := ui.Row(c.Key("gr:" + commit.Hash)).FillWidth().Height(graphRowHeight).Padding(0, 12).Gap(8).
+			row := ui.Row(c.Key("gr:"+commit.Hash)).FillWidth().Height(graphRowHeight).Padding(0, 12).Gap(8).
 				AlignItems(ui.Center).Background(rowBg).Cursor(ui.CursorPointer)
 			if !selected && row.Hovered() {
 				row.Background(t.SurfaceHover)
@@ -308,7 +333,7 @@ func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors work
 						}
 						if len(groups) > shown {
 							ui.Text(c, fmt.Sprintf("+%d", len(groups)-shown)).
-								FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).Shrink(0)
+								FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).Shrink(0)
 						}
 					}
 				})
@@ -333,13 +358,13 @@ func (a *app) githuttbrGraphView(c *ui.Context, tx locales.Messages, colors work
 				// 4. Author + Date + Short SHA.
 				if showMetaCols {
 					ui.Text(c, commit.Author).Width(authorColW).Shrink(0).SingleLine().
-						FontSize(t.Rem(textSecondary/textBody)).TextColor(t.TextMuted)
+						FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted)
 					ui.Text(c, formatShortRelativeTime(c.Locale(), commit.Timestamp, now)).Width(dateColW).Shrink(0).SingleLine().
-						FontSize(t.Rem(textSecondary/textBody)).FontFeatures("tnum").TextColor(t.TextMuted)
+						FontSize(t.Rem(textSecondary / textBody)).FontFeatures("tnum").TextColor(t.TextMuted)
 				}
 				if showSHACol {
 					ui.Text(c, commit.ShortHash).Width(68).Shrink(0).SingleLine().
-						Font(workspaceCodeFont()).FontSize(t.Rem(13.0/textBody)).FontFeatures("tnum").TextColor(t.TextMuted)
+						Font(workspaceCodeFont()).FontSize(t.Rem(13.0 / textBody)).FontFeatures("tnum").TextColor(t.TextMuted)
 				}
 			})
 		}).Grow(1).MinHeight(0).FillWidth().Label(wbLabel(c, "workbench.tabGraph"))
@@ -380,7 +405,7 @@ func (a *app) renderGraphWipRow(c *ui.Context, colors workspaceColors, snap *bac
 		}
 		if showSHACol {
 			ui.Text(c, "WIP").Width(68).Shrink(0).SingleLine().Font(workspaceCodeFont()).
-				FontSize(t.Rem(13.0/textBody)).TextColor(t.Accent)
+				FontSize(t.Rem(13.0 / textBody)).TextColor(t.Accent)
 		}
 	})
 }
@@ -417,7 +442,7 @@ func renderRefPill(c *ui.Context, label, kind string, hasRemote bool) {
 		} else if kind == "head" {
 			ui.Icon(c, icons["git-branch"]).FontSize(12).TextColor(fg).Shrink(0)
 		}
-		ui.Text(c, label).SingleLine().MinWidth(0).Shrink(1).FontSize(t.Rem(12.0/textBody)).FontWeight(weight).TextColor(fg)
+		ui.Text(c, label).SingleLine().MinWidth(0).Shrink(1).FontSize(t.Rem(12.0 / textBody)).FontWeight(weight).TextColor(fg)
 		if hasRemote {
 			ui.Icon(c, icons["cloud-upload"]).FontSize(11).TextColor(fg.Alpha(0.8)).Shrink(0)
 		}

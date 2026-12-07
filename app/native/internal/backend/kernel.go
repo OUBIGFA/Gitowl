@@ -110,6 +110,10 @@ type KernelSelected struct {
 	GenerationAvailable  bool                 `json:"generationAvailable"`
 	RemoteInProgress     bool                 `json:"remoteInProgress"`
 	ConflictKind         *string              `json:"conflictKind"`
+	// StateStamp changes exactly when the working tree status or Git metadata
+	// (refs, stash, config, worktrees) changes. Views derived from Git state
+	// reload on it instead of on every snapshot revision.
+	StateStamp string `json:"stateStamp,omitempty"`
 }
 
 type KernelAccount struct {

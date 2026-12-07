@@ -420,6 +420,9 @@ func (a *app) selectCoreRepository(reference backend.KernelRepositoryReference) 
 	a.coreSelectCancel = cancel
 	core := a.core
 	a.opening, a.openErr = true, nil
+	if !a.closed && a.core != nil && !a.quitDeferred {
+		a.wb.pendingRepoPath = reference.Path
+	}
 	a.runCoreTask(
 		func() (backend.KernelResult, error) {
 			defer cancel()
@@ -429,6 +432,7 @@ func (a *app) selectCoreRepository(reference backend.KernelRepositoryReference) 
 			if seq != a.openSeq {
 				return
 			}
+			a.wb.pendingRepoPath = ""
 			a.opening, a.openErr = false, err
 			if err == nil {
 				a.openModal = false
@@ -908,6 +912,10 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 		quietSurface(c, button)
 		button.PopoverMenu(func(m *ui.Menu) { a.renderRepositoryMenu(m, c.Locale(), repository.KernelRepositoryReference) })
 		current := a.repo != nil && a.repo.ID == repository.ID && a.repo.Path == repository.Path
+		if pending := a.wb.pendingRepoPath; pending != "" {
+			// A chosen project reads as current at once while it opens.
+			current = samePath(repository.Path, pending)
+		}
 		if clone := a.coreSnapshot.CloningRepository; clone != nil {
 			current = clone.Repository.KernelRepositoryReference == repository.KernelRepositoryReference
 		}

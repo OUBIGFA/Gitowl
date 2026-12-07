@@ -63,7 +63,7 @@ type nativeWorkspaceState struct {
 	workspaceDiffWidth                float32
 	workspaceRailCurrent              float32
 	workspaceRailSplit                float32
-	workspaceLayoutSaved              [2]float32
+	workspaceLayoutSaved              workspaceLayout
 	workspaceRailMaximum              float32
 	WorkspaceRailWidth                float32
 }
@@ -299,17 +299,28 @@ func (a *app) nativeRailWidth(c *ui.Context) float32 {
 	return a.workspaceRailCurrent
 }
 
+// workspaceLayout is the remembered window layout: pane widths in DIPs (0 for
+// the default) and whether the professional workbench is expanded.
+type workspaceLayout struct {
+	rail, inspector, graphInspector float32
+	pro                             bool
+}
+
 // saveWorkspaceLayout remembers the rail and right pane widths once a drag
 // rests (frames only come with input, so a held, still pointer writes none).
 // A failed write is logged and not retried until the widths change again.
 func (a *app) saveWorkspaceLayout() {
-	widths := [2]float32{a.WorkspaceRailWidth, a.notebook.inspector}
-	if a.windowPreferencesPath == "" || widths == a.workspaceLayoutSaved {
+	layout := workspaceLayout{a.WorkspaceRailWidth, a.notebook.inspector, a.wb.inspectorWidth, a.wb.proOpen}
+	if !a.wb.initialized {
+		layout.graphInspector, layout.pro = a.windowPreferences.GraphInspectorWidth, a.windowPreferences.ProWorkbench
+	}
+	if a.windowPreferencesPath == "" || layout == a.workspaceLayoutSaved {
 		return
 	}
-	a.workspaceLayoutSaved = widths
+	a.workspaceLayoutSaved = layout
 	next := a.windowPreferences
-	next.RailWidth, next.InspectorWidth = widths[0], widths[1]
+	next.RailWidth, next.InspectorWidth = layout.rail, layout.inspector
+	next.GraphInspectorWidth, next.ProWorkbench = layout.graphInspector, layout.pro
 	if next == a.windowPreferences {
 		return
 	}

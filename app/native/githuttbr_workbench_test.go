@@ -130,7 +130,7 @@ func populateRichWorkbenchState(a *app, now time.Time) {
 func TestGitHuttBrWorkbenchVisualAndLayoutMatrix(t *testing.T) {
 	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
 	for _, size := range [][2]int{{900, 620}, {1180, 760}, {1920, 1080}} {
-		for _, locale := range []string{"zh-Hans", "en"} {
+		for _, locale := range []string{"zh-Hans", "zh-Hant", "en"} {
 			for _, dark := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%dx%d/%s/dark=%v", size[0], size[1], locale, dark), func(t *testing.T) {
 					a := designEvidenceApp(t, now, "changes")
@@ -138,11 +138,22 @@ func TestGitHuttBrWorkbenchVisualAndLayoutMatrix(t *testing.T) {
 					tt := designEvidenceTester(a, size[0], size[1], locale, dark)
 					tx := locales.In(locale)
 
-					// 1. Primary Graph + Sidebar + WIP Inspector must fit without clipping.
-					visibleControl(t, tt, tx.SaveVersion(), size[0], size[1])
-					visibleControl(t, tt, tx.SaveOptions(), size[0], size[1])
-					visibleControl(t, tt, tx.Settings(), size[0], size[1])
-					saveDesignEvidence(t, tt, fmt.Sprintf("githuttbr-graph-%s-%dx%d-dark-%v.png", locale, size[0], size[1], dark))
+					// 1. The folded basic workbench and the expanded graph with its
+					// WIP inspector both fit without clipping.
+					for _, pro := range []bool{false, true} {
+						a.setProWorkbench(pro)
+						tt.Frame()
+						visibleControl(t, tt, tx.SaveVersion(), size[0], size[1])
+						visibleControl(t, tt, tx.SaveOptions(), size[0], size[1])
+						visibleControl(t, tt, tx.Settings(), size[0], size[1])
+						visibleControl(t, tt, tx.PushChanges(), size[0], size[1])
+						visibleControl(t, tt, nativeDialogLabel(locale, "workbench.proView"), size[0], size[1])
+						layer := "basic"
+						if pro {
+							layer = "pro"
+						}
+						saveDesignEvidence(t, tt, fmt.Sprintf("githuttbr-%s-%s-%dx%d-dark-%v.png", layer, locale, size[0], size[1], dark))
+					}
 
 					// 2. Capture additional key views on standard 1180x760 zh-Hans.
 					if size[0] == 1180 && locale == "zh-Hans" {
@@ -212,4 +223,129 @@ func TestGitHuttBrWorkbenchInteractionsAndShortcuts(t *testing.T) {
 	a.openWorkbenchPage(wbPageMission)
 	tt.Frame()
 	visibleControl(t, tt, "merge-conflict", 1180, 760)
+}
+
+// The commit graph and tool pages start folded: the first screen is the
+// basic save-and-sync workbench, and one toolbar toggle expands or folds the
+// professional workbench. Opening a tool page from a menu expands it too.
+func TestGitHuttBrProfessionalWorkbenchStartsFoldedAndToggles(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	a := designEvidenceApp(t, now, "changes")
+	populateRichWorkbenchState(a, now)
+	tt := designEvidenceTester(a, 1180, 760, "en", false)
+	tx := locales.In("en")
+	graph, tools, advanced := nativeDialogLabel("en", "workbench.tabGraph"), nativeDialogLabel("en", "workbench.toolbarTools"), nativeDialogLabel("en", "workbench.proView")
+	if a.wb.proOpen || tt.HasText(graph) || tt.HasText(tools) {
+		t.Fatalf("professional workbench is not folded on first use: pro=%v texts=%v", a.wb.proOpen, tt.Texts())
+	}
+	visibleControl(t, tt, tx.SaveVersion(), 1180, 760)
+	visibleControl(t, tt, tx.PullUpdates(), 1180, 760)
+	if err := tt.Click(advanced); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !a.wb.proOpen || !tt.HasText(graph) || !tt.HasText(tools) {
+		t.Fatalf("toggle did not expand the professional workbench: pro=%v", a.wb.proOpen)
+	}
+	if err := tt.Click(advanced); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if a.wb.proOpen || tt.HasText(graph) {
+		t.Fatal("toggle did not fold the professional workbench")
+	}
+	a.openWorkbenchPage(wbPageRadar)
+	tt.Frame()
+	if !a.wb.proOpen || a.wb.activePage != wbPageRadar {
+		t.Fatalf("opening a tool page left it folded: pro=%v page=%q", a.wb.proOpen, a.wb.activePage)
+	}
+}
+
+// Dragging the inspector divider past a limit stops at that limit instead of
+// snapping back to the default width, and resizing the rail keeps the width.
+func TestGitHuttBrInspectorDividerStopsAtLimitsWithoutSnapBack(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	a := designEvidenceApp(t, now, "changes")
+	populateRichWorkbenchState(a, now)
+	a.wb.proOpen = true
+	tt := designEvidenceTester(a, 1180, 760, "en", false)
+	// SplitSecond puts the divider just left of the inspector at the window edge.
+	divider := func() float32 {
+		width := a.wb.inspectorWidth
+		if width <= 0 {
+			width = wbInspectorDefault
+		}
+		return 1180 - width - 0.5
+	}
+	drag := func(to float32) {
+		t.Helper()
+		from := divider()
+		tt.Press(from, 400)
+		tt.Move((from+to)/2, 400)
+		tt.Move(to, 400)
+		tt.Release(to, 400)
+		tt.Frame()
+	}
+	drag(1170)
+	if a.wb.inspectorWidth != wbInspectorMin {
+		t.Fatalf("inspector after dragging past its minimum = %v, want %v", a.wb.inspectorWidth, wbInspectorMin)
+	}
+	drag(300)
+	if a.wb.inspectorWidth != wbInspectorMax {
+		t.Fatalf("inspector after dragging past its maximum = %v, want %v", a.wb.inspectorWidth, wbInspectorMax)
+	}
+	drag(700)
+	want := a.wb.inspectorWidth
+	if want <= wbInspectorMin || want >= wbInspectorMax {
+		t.Fatalf("inspector after a free drag = %v", want)
+	}
+	a.WorkspaceRailWidth = 320
+	tt.Frame()
+	tt.Frame()
+	if a.wb.inspectorWidth != want {
+		t.Fatalf("rail resize changed the inspector from %v to %v", want, a.wb.inspectorWidth)
+	}
+}
+
+// The basic workbench divider between the editor and the changes pane stops
+// at its bounds: the remembered right pane always matches what is shown, and
+// moving the pointer back past a bound does not drift the divider.
+func TestBasicWorkbenchDividerKeepsRememberedPaneWithinBounds(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	a := designEvidenceApp(t, now, "changes")
+	populateRichWorkbenchState(a, now)
+	tt := designEvidenceTester(a, 1180, 760, "en", false)
+	n := &a.notebook
+	var divider float32
+	for x := float32(400); x < 1170 && divider == 0; x++ {
+		tt.Move(x, 400)
+		if tt.Cursor() == ui.CursorResizeEW {
+			divider = x
+		}
+	}
+	if divider == 0 {
+		t.Fatal("basic workbench divider not found")
+	}
+	tt.Press(divider, 400)
+	var atBound float32
+	for i, x := range []float32{300, 300, 260, 300} {
+		tt.Move(x, 400)
+		if i == 0 {
+			atBound = n.width
+		}
+		if n.width != atBound || n.width < n.total*.38-1 {
+			t.Fatalf("drag past the left bound: width %v (first %v, total %v)", n.width, atBound, n.total)
+		}
+	}
+	for _, x := range []float32{1100, 1150, 1100} {
+		tt.Move(x, 400)
+		if n.inspector < min(300, n.total*.47)-4 || n.inspector > n.total {
+			t.Fatalf("drag past the right bound remembers a %v DIP pane of %v", n.inspector, n.total)
+		}
+	}
+	tt.Release(1100, 400)
+	tt.Frame()
+	if d := n.total - n.width - n.inspector; d > 4 || d < -4 {
+		t.Fatalf("remembered pane %v does not match shown %v of %v", n.inspector, n.total-n.width, n.total)
+	}
 }

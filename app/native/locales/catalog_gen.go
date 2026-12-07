@@ -4210,11 +4210,11 @@ func (msgs Messages) EditorEdit() string {
 	return Catalog.Format(msgs.locale, "editorEdit", nil)
 }
 
-// EditorChoose says "Open a file from the sidebar"
+// EditorChoose says "Choose a change to review, or open a file from Files"
 // in the language the app shows.
 func EditorChoose() string { return In(i18n.Locale()).EditorChoose() }
 
-// EditorChoose says "Open a file from the sidebar"
+// EditorChoose says "Choose a change to review, or open a file from Files"
 // in the language of msgs.
 func (msgs Messages) EditorChoose() string {
 	return Catalog.Format(msgs.locale, "editorChoose", nil)
@@ -9728,6 +9728,46 @@ func DialogLabel24eec08d6012da82() string { return In(i18n.Locale()).DialogLabel
 // in the language of msgs.
 func (msgs Messages) DialogLabel24eec08d6012da82() string {
 	return Catalog.Format(msgs.locale, "dialogLabel_24eec08d6012da82", nil)
+}
+
+// DialogLabel84af4d5f82eb99b5 says "Advanced"
+// in the language the app shows.
+func DialogLabel84af4d5f82eb99b5() string { return In(i18n.Locale()).DialogLabel84af4d5f82eb99b5() }
+
+// DialogLabel84af4d5f82eb99b5 says "Advanced"
+// in the language of msgs.
+func (msgs Messages) DialogLabel84af4d5f82eb99b5() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_84af4d5f82eb99b5", nil)
+}
+
+// DialogLabelDa09a61173a75edd says "Show commit graph and tools"
+// in the language the app shows.
+func DialogLabelDa09a61173a75edd() string { return In(i18n.Locale()).DialogLabelDa09a61173a75edd() }
+
+// DialogLabelDa09a61173a75edd says "Show commit graph and tools"
+// in the language of msgs.
+func (msgs Messages) DialogLabelDa09a61173a75edd() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_da09a61173a75edd", nil)
+}
+
+// DialogLabel779e6a5f3bf5206f says "Hide commit graph and tools"
+// in the language the app shows.
+func DialogLabel779e6a5f3bf5206f() string { return In(i18n.Locale()).DialogLabel779e6a5f3bf5206f() }
+
+// DialogLabel779e6a5f3bf5206f says "Hide commit graph and tools"
+// in the language of msgs.
+func (msgs Messages) DialogLabel779e6a5f3bf5206f() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_779e6a5f3bf5206f", nil)
+}
+
+// DialogLabel7a86e5485f31b443 says "Sidebar view"
+// in the language the app shows.
+func DialogLabel7a86e5485f31b443() string { return In(i18n.Locale()).DialogLabel7a86e5485f31b443() }
+
+// DialogLabel7a86e5485f31b443 says "Sidebar view"
+// in the language of msgs.
+func (msgs Messages) DialogLabel7a86e5485f31b443() string {
+	return Catalog.Format(msgs.locale, "dialogLabel_7a86e5485f31b443", nil)
 }
 
 // DialogLabel5eef7c65b6322982 says "Image comparison"

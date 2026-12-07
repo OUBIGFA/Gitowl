@@ -58,7 +58,7 @@ func (r *Repository) CompareRefs(ctx context.Context, baseRef, headRef string) (
 		}
 	}
 	if logOut, err := r.Run(ctx, nil, "log", "--max-count=300",
-		"--pretty=format:%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%s%x1f%x1f%x1f%x1e",
+		"--format="+graphCommitFormat,
 		baseRef+".."+headRef); err == nil {
 		res.Commits = parseGraphCommits(string(logOut))
 	}
@@ -163,7 +163,7 @@ func (r *Repository) PreviewCommitEdit(ctx context.Context, sha string) (CommitE
 			p.RewritableSafe = false
 			return p, nil
 		}
-		if logOut, err := r.Run(ctx, nil, "log", "--pretty=format:%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%s%x1f%x1f%x1f%x1e", fullSHA+".."+headSHA); err == nil {
+		if logOut, err := r.Run(ctx, nil, "log", "--format="+graphCommitFormat, fullSHA+".."+headSHA); err == nil {
 			p.Descendants = parseGraphCommits(string(logOut))
 			for _, d := range p.Descendants {
 				if len(d.Parents) > 1 {

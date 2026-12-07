@@ -152,38 +152,29 @@ func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors 
 				}
 				a.workspaceNotices(c, tx)
 				ui.Column(c.Key("wb-main-body")).Grow(1).MinHeight(0).FillWidth().Children(func() {
-					if a.repo == nil && a.wb.activePage != wbPageMission {
+					switch {
+					case a.repo == nil && a.wb.activePage != wbPageMission:
 						ui.Column(c).Fill().Padding(24).Children(func() {
 							a.noProject(c, tx)
 						})
-						return
-					}
-					showInspector := a.wb.inspectorOpen && a.repo != nil && a.wb.activePage == wbPageGraph && canvasWidth >= 620
-					if showInspector {
-						inspTarget := float32(356)
-						if canvasWidth < 760 {
-							inspTarget = 296
-						} else if canvasWidth >= 1400 {
-							inspTarget = 400
-						}
-						defaultCenter := max(float32(340), canvasWidth-inspTarget)
-						if a.wb.inspectorSplit <= 0 || a.wb.inspectorLastCanvas != canvasWidth ||
-							a.wb.inspectorSplit < 280 || a.wb.inspectorSplit > canvasWidth-260 {
-							a.wb.inspectorSplit = defaultCenter
-							a.wb.inspectorLastCanvas = canvasWidth
-						}
-						ui.Split(c.Key("wb-inspector-split"), &a.wb.inspectorSplit, func() {
-							a.githuttbrCenterView(c, tx, colors, a.wb.inspectorSplit)
-						}, func() {
-							a.githuttbrInspectorView(c, tx, colors, canvasWidth-a.wb.inspectorSplit)
-						}).Fill().SplitReset(defaultCenter)
-					} else {
+					case a.wb.activePage == wbPageMission:
+						// Project overview is a home for every user, not a tool tab.
+						a.renderMissionControlPage(c, tx, colors)
+					case !a.wb.proOpen:
+						// Basic workbench: changes, save and history beside the
+						// diff and editor. The graph and tool pages stay folded.
+						ui.Column(c.Key("wb-editor-host")).Fill().Padding(4, 12, 8, 12).Children(func() {
+							a.notebookView(c, tx, colors, max(float32(360), canvasWidth-24))
+						})
+					case a.wb.inspectorOpen && a.wb.activePage == wbPageGraph && canvasWidth >= wbInspectorMinCanvas:
+						a.githuttbrGraphWithInspector(c, tx, colors, canvasWidth)
+					default:
 						a.githuttbrCenterView(c, tx, colors, canvasWidth)
 					}
 				})
 				a.githuttbrStatusBar(c, tx, colors)
 			})
-		}).Fill().SplitReset(workbenchRailWidth)
+		}).Fill().SplitReset(workbenchRailWidth).SplitLimits(ui.SplitLimits{FirstMin: 200, FirstMax: a.workspaceRailMaximum})
 		if !rail.Changed() {
 			a.saveWorkspaceLayout()
 		}
@@ -201,6 +192,33 @@ func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors 
 	a.finishCorePresentation(c)
 	if a.syncMenu != nil {
 		a.syncMenu()
+	}
+}
+
+// githuttbrGraphWithInspector shows the commit graph beside the contextual
+// inspector. *size measures the inspector (SplitSecond) and SplitLimits bound
+// both panes, so the window and rail can change without resetting the width
+// and a drag past a limit stops at it instead of snapping back to a default.
+func (a *app) githuttbrGraphWithInspector(c *ui.Context, tx locales.Messages, colors workspaceColors, canvasWidth float32) {
+	target := wbInspectorDefault
+	if canvasWidth < 760 {
+		target = 296
+	} else if canvasWidth >= 1400 {
+		target = 400
+	}
+	width := a.wb.inspectorWidth
+	if width <= 0 {
+		width = target
+	}
+	shown := max(wbInspectorMin, min(width, wbInspectorMax, canvasWidth-wbGraphPaneMin))
+	split := ui.Split(c.Key("wb-inspector-split"), &width, func() {
+		a.githuttbrCenterView(c, tx, colors, canvasWidth-shown)
+	}, func() {
+		a.githuttbrInspectorView(c, tx, colors, shown)
+	}).SplitSecond().SplitLimits(ui.SplitLimits{FirstMin: wbGraphPaneMin, SecondMin: wbInspectorMin, SecondMax: wbInspectorMax}).
+		SplitReset(target).Fill()
+	if split.Changed() {
+		a.wb.inspectorWidth = width
 	}
 }
 
@@ -299,7 +317,7 @@ func (a *app) workspaceTitleBar(c *ui.Context, tx locales.Messages, colors works
 			ui.Text(c, a.repo.Name).SingleLine().MinWidth(0).MaxWidth(260).Shrink(1).FontWeight(600).Tooltip(a.repo.Path)
 			if a.core != nil {
 				ui.Text(c, "/").TextColor(c.Theme().TextMuted).Shrink(0)
-				a.workspaceTitleControls(c)
+				a.workspaceTitleControls(c, true, false)
 			}
 			ui.Spacer(c)
 			if inlineRemote {

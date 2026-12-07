@@ -139,10 +139,7 @@ func TestNativeHistoryAndDiscardThroughView(t *testing.T) {
 			}
 			await(func() bool { return tt.HasText("Skill 技能合集.md") })
 			if scenario == "history" {
-				if err := tt.Click(nativeDialogLabel("zh-Hans", "workbench.tabEditor")); err != nil {
-					t.Fatal(err)
-				}
-				tt.Frame()
+				// The basic workbench already hosts the editor and its history.
 				if err := tt.Click(locales.In("zh-Hans").History()); err != nil {
 					t.Fatal(err)
 				}

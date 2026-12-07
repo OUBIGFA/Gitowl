@@ -139,8 +139,29 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 	// pending so the next watcher/status check can recover without another edit.
 	full = full || n.refreshPending
 	defer func() { n.refreshPending = resultErr != nil }()
+	// A full refresh (repository switch, explicit refresh, metadata change)
+	// always rereads metadata. Start it beside the status read: neither
+	// depends on the other, and together they bound the switch wait.
+	var prefetch struct {
+		stamp             string
+		metadata          nativeMetadata
+		stampErr, readErr error
+	}
+	var prefetched chan struct{}
+	if full {
+		prefetched = make(chan struct{})
+		current := n.current
+		go func() {
+			defer close(prefetched)
+			prefetch.stamp, prefetch.stampErr = current.MetadataFingerprint()
+			prefetch.metadata, prefetch.readErr = n.readMetadata(ctx)
+		}()
+	}
 	status, err := n.current.Status(ctx)
 	if err != nil {
+		if prefetched != nil {
+			<-prefetched
+		}
 		return false, err
 	}
 	changed = status.Fingerprint != n.status.Fingerprint
@@ -188,13 +209,21 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 	n.updateInclusions()
 	metadataStamp := n.metadataStamp
 	if full || before.Head != status.Head {
-		stamp, err := n.current.MetadataFingerprint()
-		if err != nil {
-			return false, err
-		}
-		metadata, err := n.readMetadata(ctx)
-		if err != nil {
-			return false, err
+		var stamp string
+		var metadata nativeMetadata
+		if prefetched != nil {
+			<-prefetched
+			if err := errors.Join(prefetch.stampErr, prefetch.readErr); err != nil {
+				return false, err
+			}
+			stamp, metadata = prefetch.stamp, prefetch.metadata
+		} else {
+			if stamp, err = n.current.MetadataFingerprint(); err != nil {
+				return false, err
+			}
+			if metadata, err = n.readMetadata(ctx); err != nil {
+				return false, err
+			}
 		}
 		groups := []KernelWorkspaceBranchGroup{{Group: "local", Items: []KernelWorkspaceBranch{}}, {Group: "remote", Items: []KernelWorkspaceBranch{}}}
 		n.tags = map[string][]string{}
@@ -246,6 +275,7 @@ func (n *NativeOwner) refresh(ctx context.Context, full bool) (changed bool, res
 		}
 	}
 	n.metadataStamp = metadataStamp
+	selected.StateStamp = status.Fingerprint + "/" + metadataStamp
 	for i := range n.state.Repositories {
 		if n.state.Repositories[i].Path == n.current.Path {
 			n.state.Repositories[i].Local = &KernelRepositoryLocal{Ahead: &status.Ahead, Behind: &status.Behind, ChangedFiles: len(status.Files)}

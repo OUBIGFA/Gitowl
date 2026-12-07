@@ -27,6 +27,10 @@ type nativeWindowPreferences struct {
 	// DIPs; zero keeps the default. Each frame fits them to the window.
 	RailWidth      float32 `json:"railWidth,omitempty"`
 	InspectorWidth float32 `json:"inspectorWidth,omitempty"`
+	// GraphInspectorWidth is the commit inspector beside the graph.
+	GraphInspectorWidth float32 `json:"graphInspectorWidth,omitempty"`
+	// ProWorkbench keeps the commit graph and tool pages expanded.
+	ProWorkbench bool `json:"proWorkbench,omitempty"`
 }
 
 func readWindowPreferences(path string) (nativeWindowPreferences, error) {
@@ -46,7 +50,7 @@ func readWindowPreferences(path string) (nativeWindowPreferences, error) {
 	}
 	// A hand-edited or damaged width falls back to the default layout rather
 	// than failing the whole profile, whose close behavior is still valid.
-	for _, width := range []*float32{&prefs.RailWidth, &prefs.InspectorWidth} {
+	for _, width := range []*float32{&prefs.RailWidth, &prefs.InspectorWidth, &prefs.GraphInspectorWidth} {
 		if !(*width > 0 && *width < 1e5) {
 			*width = 0
 		}

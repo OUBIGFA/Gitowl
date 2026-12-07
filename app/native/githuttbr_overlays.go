@@ -49,6 +49,11 @@ func (a *app) renderCommandPaletteDialog(c *ui.Context, tx locales.Messages) {
 		icon, label := workbenchPageMeta(c, p)
 		addItem("page:"+p, icon, label, "", func() { a.openWorkbenchPage(p) })
 	}
+	proKey := "workbench.proViewShow"
+	if a.wb.proOpen {
+		proKey = "workbench.proViewHide"
+	}
+	addItem("act:pro", "git-branch", wbLabel(c, proKey), wbLabel(c, "workbench.proView"), func() { a.setProWorkbench(!a.wb.proOpen) })
 	addItem("act:branch", "git-branch", wbLabel(c, "workbench.toolbarBranch"), "", func() {
 		a.wb.quickBranchName = ""
 		a.wb.quickBranchOpen = true
@@ -114,14 +119,14 @@ func (a *app) renderCommandPaletteDialog(c *ui.Context, tx locales.Messages) {
 				}
 				for _, item := range candidates {
 					it := item
-					row := ui.ButtonBase(c.Key("pal:" + it.id)).FillWidth().Height(controlHeight).
+					row := ui.ButtonBase(c.Key("pal:"+it.id)).FillWidth().Height(controlHeight).
 						Padding(0, 12).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(it.title)
 					quietSurface(c, row).Children(func() {
 						ui.Icon(c, icons[it.icon]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
 						ui.Text(c, it.title).SingleLine().FontWeight(500).Shrink(0)
 						if it.subtitle != "" {
 							ui.Text(c, it.subtitle).SingleLine().Grow(1).MinWidth(0).
-								FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+								FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 						}
 					}).OnClick(func() {
 						a.wb.paletteOpen = false
@@ -163,12 +168,12 @@ func (a *app) renderRepoSwitcherDialog(c *ui.Context, tx locales.Messages) {
 			ui.Column(c).FillWidth().Gap(4).Children(func() {
 				for _, repo := range matches {
 					r := repo
-					row := ui.ButtonBase(c.Key("rs:" + r.Path)).FillWidth().Height(44).Padding(0, 12).Gap(8).
+					row := ui.ButtonBase(c.Key("rs:"+r.Path)).FillWidth().Height(44).Padding(0, 12).Gap(8).
 						AlignItems(ui.Center).Justify(ui.Start).Label(r.Name)
 					quietSurface(c, row).Children(func() {
 						ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 							ui.Text(c, r.Name).FontWeight(600).SingleLine()
-							ui.Text(c, r.Path).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).SingleLine()
+							ui.Text(c, r.Path).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).SingleLine()
 						})
 					}).OnClick(func() {
 						a.wb.repoSwitcherOpen = false
@@ -187,7 +192,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 			back.Background(ui.RGBA(0, 0, 0, 0.3))
 			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(24).Gap(16).
 				Label(wbLabel(c, "workbench.toolbarBranch"))
-			ui.Text(c, wbLabel(c, "workbench.toolbarBranch")).FontSize(c.Theme().Rem(textHeading/textBody)).FontWeight(600)
+			ui.Text(c, wbLabel(c, "workbench.toolbarBranch")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 			submit := func() {
 				name := strings.TrimSpace(a.wb.quickBranchName)
 				if name == "" {
@@ -216,7 +221,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 			back.Background(ui.RGBA(0, 0, 0, 0.3))
 			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(24).Gap(16).
 				Label(wbLabel(c, "workbench.createTag"))
-			ui.Text(c, wbLabel(c, "workbench.createTag")).FontSize(c.Theme().Rem(textHeading/textBody)).FontWeight(600)
+			ui.Text(c, wbLabel(c, "workbench.createTag")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 			submit := func() {
 				name := strings.TrimSpace(a.wb.quickTagName)
 				if name == "" {
@@ -248,7 +253,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 			back.Background(ui.RGBA(0, 0, 0, 0.3))
 			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(24).Gap(16).
 				Label(wbLabel(c, "workbench.toolbarStash"))
-			ui.Text(c, wbLabel(c, "workbench.toolbarStash")).FontSize(c.Theme().Rem(textHeading/textBody)).FontWeight(600)
+			ui.Text(c, wbLabel(c, "workbench.toolbarStash")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 			submit := func() {
 				msg := strings.TrimSpace(a.wb.quickStashMsg)
 				a.wb.quickStashOpen = false

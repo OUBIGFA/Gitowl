@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 const (
@@ -84,18 +85,17 @@ type GraphLogResult struct {
 // `git log --all --date-order` projection without invoking extra per-commit
 // processes.
 type GraphCommit struct {
-	Hash            string   `json:"hash"`
-	ShortHash       string   `json:"shortHash"`
-	Parents         []string `json:"parents"`
-	Refs            []string `json:"refs"`
-	Subject         string   `json:"subject"`
-	Body            string   `json:"body"`
-	Author          string   `json:"author"`
-	AuthorEmail     string   `json:"authorEmail"`
-	Timestamp       int64    `json:"timestamp"`
-	SignatureStatus string   `json:"signatureStatus"`
-	IsStash         bool     `json:"isStash,omitempty"`
-	StashRef        string   `json:"stashRef,omitempty"`
+	Hash        string   `json:"hash"`
+	ShortHash   string   `json:"shortHash"`
+	Parents     []string `json:"parents"`
+	Refs        []string `json:"refs"`
+	Subject     string   `json:"subject"`
+	Body        string   `json:"body"`
+	Author      string   `json:"author"`
+	AuthorEmail string   `json:"authorEmail"`
+	Timestamp   int64    `json:"timestamp"`
+	IsStash     bool     `json:"isStash,omitempty"`
+	StashRef    string   `json:"stashRef,omitempty"`
 }
 
 // GraphBranch describes a local or remote-tracking branch for the Git sidebar,
@@ -161,49 +161,50 @@ func (r *Repository) ReadGraph(ctx context.Context, limit int) (GraphData, error
 		limit = 300
 	}
 	var out GraphData
-
-	if headOut, err := r.Run(ctx, nil, "rev-parse", "--verify", "HEAD"); err == nil {
-		out.HeadSHA = strings.TrimSpace(string(headOut))
+	// Each read is an independent Git process. Running them together bounds a
+	// repository switch by the slowest read instead of the sum of ~10 process
+	// launches, which dominates on Windows. Only the commit and branch reads
+	// can fail the snapshot; the others keep their best-effort behavior.
+	var wg sync.WaitGroup
+	var commitsErr, branchesErr error
+	run := func(f func()) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			f()
+		}()
 	}
-	if branchOut, err := r.Run(ctx, nil, "symbolic-ref", "--quiet", "--short", "HEAD"); err == nil {
-		out.CurrentBranch = strings.TrimSpace(string(branchOut))
-	}
-
-	if remotesOut, err := r.Run(ctx, nil, "remote"); err == nil {
-		for _, line := range strings.Split(strings.TrimSpace(string(remotesOut)), "\n") {
-			if name := strings.TrimSpace(line); name != "" {
-				out.Remotes = append(out.Remotes, name)
+	run(func() {
+		if headOut, err := r.Run(ctx, nil, "rev-parse", "--verify", "HEAD"); err == nil {
+			out.HeadSHA = strings.TrimSpace(string(headOut))
+		}
+	})
+	run(func() {
+		if branchOut, err := r.Run(ctx, nil, "symbolic-ref", "--quiet", "--short", "HEAD"); err == nil {
+			out.CurrentBranch = strings.TrimSpace(string(branchOut))
+		}
+	})
+	run(func() {
+		if remotesOut, err := r.Run(ctx, nil, "remote"); err == nil {
+			for _, line := range strings.Split(strings.TrimSpace(string(remotesOut)), "\n") {
+				if name := strings.TrimSpace(line); name != "" {
+					out.Remotes = append(out.Remotes, name)
+				}
 			}
 		}
+		out.Branches, branchesErr = r.readGraphBranches(ctx, out.Remotes)
+	})
+	run(func() { out.Commits, commitsErr = r.readGraphCommits(ctx, limit) })
+	run(func() { out.Tags, _ = r.readGraphTags(ctx) })
+	run(func() { out.Stashes, _ = r.readGraphStashes(ctx) })
+	run(func() { out.Submodules, _ = r.readGraphSubmodules(ctx) })
+	wg.Wait()
+	if commitsErr != nil {
+		return out, commitsErr
 	}
-
-	commits, err := r.readGraphCommits(ctx, limit)
-	if err != nil {
-		return out, err
+	if branchesErr != nil {
+		return out, branchesErr
 	}
-	out.Commits = commits
-
-	branches, err := r.readGraphBranches(ctx, out.HeadSHA, out.Remotes)
-	if err != nil {
-		return out, err
-	}
-	out.Branches = branches
-
-	tags, err := r.readGraphTags(ctx)
-	if err == nil {
-		out.Tags = tags
-	}
-
-	stashes, err := r.readGraphStashes(ctx)
-	if err == nil {
-		out.Stashes = stashes
-	}
-
-	submodules, err := r.readGraphSubmodules(ctx)
-	if err == nil {
-		out.Submodules = submodules
-	}
-
 	return out, nil
 }
 
@@ -489,18 +490,24 @@ func LayoutGraph(commits []GraphCommit, spurs map[string]bool, topology GraphTop
 
 	return GraphLayout{Nodes: nodes, Edges: edges, LaneCount: laneCount}
 }
+
+// graphCommitFormat is the one record layout parseGraphCommits reads; every
+// log that feeds it must use this format.
+const graphCommitFormat = graphRecordSep +
+	"%H" + graphFieldSep +
+	"%h" + graphFieldSep +
+	"%P" + graphFieldSep +
+	"%D" + graphFieldSep +
+	"%s" + graphFieldSep +
+	"%b" + graphFieldSep +
+	"%an" + graphFieldSep +
+	"%ae" + graphFieldSep +
+	"%at"
+
 func (r *Repository) readGraphCommits(ctx context.Context, limit int) ([]GraphCommit, error) {
-	format := graphRecordSep +
-		"%H" + graphFieldSep +
-		"%h" + graphFieldSep +
-		"%P" + graphFieldSep +
-		"%D" + graphFieldSep +
-		"%s" + graphFieldSep +
-		"%b" + graphFieldSep +
-		"%an" + graphFieldSep +
-		"%ae" + graphFieldSep +
-		"%at" + graphFieldSep +
-		"%G?"
+	// No %G?: it runs GPG for every signed commit (seconds per snapshot on
+	// GitHub-merged histories) and the graph never shows signature state.
+	format := graphCommitFormat
 	data, err := r.Run(ctx, nil, "log", "--all", "--date-order", "--decorate=short", "--max-count="+strconv.Itoa(limit), "--format="+format)
 	if err != nil {
 		var cmdErr *CommandError
@@ -521,7 +528,7 @@ func parseGraphCommits(raw string) []GraphCommit {
 			continue
 		}
 		fields := strings.Split(record, graphFieldSep)
-		if len(fields) < 10 {
+		if len(fields) < 9 {
 			continue
 		}
 		hash := strings.TrimSpace(fields[0])
@@ -542,40 +549,37 @@ func parseGraphCommits(raw string) []GraphCommit {
 		}
 		ts, _ := strconv.ParseInt(strings.TrimSpace(fields[8]), 10, 64)
 		commits = append(commits, GraphCommit{
-			Hash:            hash,
-			ShortHash:       strings.TrimSpace(fields[1]),
-			Parents:         parents,
-			Refs:            refs,
-			Subject:         strings.TrimRight(fields[4], "\r\n"),
-			Body:            strings.TrimRight(fields[5], "\r\n"),
-			Author:          strings.TrimSpace(fields[6]),
-			AuthorEmail:     strings.TrimSpace(fields[7]),
-			Timestamp:       ts,
-			SignatureStatus: strings.TrimSpace(fields[9]),
+			Hash:        hash,
+			ShortHash:   strings.TrimSpace(fields[1]),
+			Parents:     parents,
+			Refs:        refs,
+			Subject:     strings.TrimRight(fields[4], "\r\n"),
+			Body:        strings.TrimRight(fields[5], "\r\n"),
+			Author:      strings.TrimSpace(fields[6]),
+			AuthorEmail: strings.TrimSpace(fields[7]),
+			Timestamp:   ts,
 		})
 	}
 	return commits
 }
 
-func (r *Repository) readGraphBranches(ctx context.Context, headSHA string, remotes []string) ([]GraphBranch, error) {
-	mergedLocal := make(map[string]bool)
-	mergedRemote := make(map[string]bool)
-	if headSHA != "" {
-		if out, err := r.Run(ctx, nil, "branch", "--merged", "HEAD", "--format=%(refname:short)"); err == nil {
+func (r *Repository) readGraphBranches(ctx context.Context, remotes []string) ([]GraphBranch, error) {
+	// One --merged listing replaces separate local and remote "git branch"
+	// runs. It fails without a HEAD commit, which leaves nothing merged.
+	merged := make(map[string]bool)
+	var mergedWG sync.WaitGroup
+	mergedWG.Add(1)
+	go func() {
+		defer mergedWG.Done()
+		if out, err := r.Run(ctx, nil, "for-each-ref", "--merged", "HEAD", "--format=%(refname:short)", "refs/heads", "refs/remotes"); err == nil {
 			for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 				if name := strings.TrimSpace(line); name != "" {
-					mergedLocal[name] = true
+					merged[name] = true
 				}
 			}
 		}
-		if out, err := r.Run(ctx, nil, "branch", "-r", "--merged", "HEAD", "--format=%(refname:short)"); err == nil {
-			for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-				if name := strings.TrimSpace(line); name != "" {
-					mergedRemote[name] = true
-				}
-			}
-		}
-	}
+	}()
+	defer mergedWG.Wait()
 
 	remoteSet := make(map[string]bool, len(remotes))
 	for _, remote := range remotes {
@@ -592,6 +596,7 @@ func (r *Repository) readGraphBranches(ctx context.Context, headSHA string, remo
 	if err != nil {
 		return nil, err
 	}
+	mergedWG.Wait()
 
 	var branches []GraphBranch
 	for _, line := range strings.Split(string(data), "\n") {
@@ -625,9 +630,9 @@ func (r *Repository) readGraphBranches(ctx context.Context, headSHA string, remo
 					b.Name = short[slash+1:]
 				}
 			}
-			b.MergedIntoCurrent = mergedRemote[short]
+			b.MergedIntoCurrent = merged[short]
 		} else {
-			b.MergedIntoCurrent = mergedLocal[short]
+			b.MergedIntoCurrent = merged[short]
 			b.Ahead, b.Behind, b.UpstreamGone = parseUpstreamTrack(fields[5])
 		}
 		branches = append(branches, b)
@@ -726,42 +731,131 @@ func (r *Repository) readGraphStashes(ctx context.Context) ([]GraphStash, error)
 	return stashes, nil
 }
 
+// readGraphSubmodules lists submodules the way "git submodule status" marks
+// them, without its script and per-submodule processes (seconds on Windows):
+// paths come from .gitmodules, recorded commits and conflicts from the index,
+// and the checked-out commit from each submodule's own HEAD file. A checked
+// out submodule that was never initialized in .git/config reads as clean here
+// where the script says uninitialized; the sidebar only lists the state.
 func (r *Repository) readGraphSubmodules(ctx context.Context) ([]GraphSubmodule, error) {
 	if _, err := os.Stat(filepath.Join(r.Path, ".gitmodules")); err != nil {
 		return nil, nil
 	}
-	data, err := r.Run(ctx, nil, "submodule", "status")
+	config, err := r.Run(ctx, nil, "config", "--file", ".gitmodules", "-z", "--get-regexp", `^submodule\..*\.path$`)
 	if err != nil {
 		return nil, err
 	}
+	var paths []string
+	for _, entry := range strings.Split(string(config), "\x00") {
+		if _, value, ok := strings.Cut(entry, "\n"); ok && strings.TrimSpace(value) != "" {
+			paths = append(paths, filepath.ToSlash(strings.TrimSpace(value)))
+		}
+	}
+	if len(paths) == 0 {
+		return nil, nil
+	}
+	index, err := r.Run(ctx, nil, append([]string{"ls-files", "--stage", "-z", "--"}, paths...)...)
+	if err != nil {
+		return nil, err
+	}
+	type gitlink struct {
+		hash     string
+		conflict bool
+	}
+	links := make(map[string]gitlink, len(paths))
+	for _, entry := range strings.Split(string(index), "\x00") {
+		// "<mode> <object> <stage>\t<path>"
+		meta, path, ok := strings.Cut(entry, "\t")
+		fields := strings.Fields(meta)
+		if !ok || len(fields) != 3 || fields[0] != "160000" {
+			continue
+		}
+		link := links[path]
+		if fields[2] != "0" {
+			link.conflict = true
+		} else {
+			link.hash = fields[1]
+		}
+		links[path] = link
+	}
 	var out []GraphSubmodule
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimRight(line, "\r")
-		if len(line) < 2 {
+	for _, path := range paths {
+		link, ok := links[path]
+		if !ok {
 			continue
 		}
-		marker := line[:1]
-		fields := strings.Fields(line[1:])
-		if len(fields) < 2 {
-			continue
+		sub := GraphSubmodule{Name: filepath.Base(path), Path: path, Hash: link.hash, Status: "clean"}
+		head := submoduleHead(filepath.Join(r.Path, filepath.FromSlash(path)))
+		switch {
+		case link.conflict:
+			sub.Status = "conflict"
+		case head == "":
+			sub.Status = "uninitialized"
+		case head != link.hash:
+			sub.Status, sub.Hash = "modified", head
 		}
-		status := "clean"
-		switch marker {
-		case "-":
-			status = "uninitialized"
-		case "+":
-			status = "modified"
-		case "U":
-			status = "conflict"
-		}
-		out = append(out, GraphSubmodule{
-			Name:   filepath.Base(fields[1]),
-			Path:   fields[1],
-			Hash:   fields[0],
-			Status: status,
-		})
+		out = append(out, sub)
 	}
 	return out, nil
+}
+
+// submoduleHead resolves the commit checked out in a submodule work tree from
+// its git directory's HEAD, loose ref or packed-refs; "" means uninitialized
+// or unreadable, as "git submodule status" reports with "-".
+func submoduleHead(worktree string) string {
+	gitDir := filepath.Join(worktree, ".git")
+	info, err := os.Stat(gitDir)
+	if err != nil {
+		return ""
+	}
+	if !info.IsDir() {
+		data, err := os.ReadFile(gitDir)
+		if err != nil {
+			return ""
+		}
+		target, ok := strings.CutPrefix(strings.TrimSpace(string(data)), "gitdir:")
+		if !ok {
+			return ""
+		}
+		gitDir = filepath.FromSlash(strings.TrimSpace(target))
+		if !filepath.IsAbs(gitDir) {
+			gitDir = filepath.Join(worktree, gitDir)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(gitDir, "HEAD"))
+	if err != nil {
+		return ""
+	}
+	head := strings.TrimSpace(string(data))
+	ref, symbolic := strings.CutPrefix(head, "ref:")
+	if !symbolic {
+		return head
+	}
+	ref = strings.TrimSpace(ref)
+	if loose, err := os.ReadFile(filepath.Join(gitDir, filepath.FromSlash(ref))); err == nil {
+		return strings.TrimSpace(string(loose))
+	}
+	// A linked submodule git dir keeps shared refs in its common directory.
+	common := gitDir
+	if data, err := os.ReadFile(filepath.Join(gitDir, "commondir")); err == nil {
+		common = filepath.FromSlash(strings.TrimSpace(string(data)))
+		if !filepath.IsAbs(common) {
+			common = filepath.Join(gitDir, common)
+		}
+		if loose, err := os.ReadFile(filepath.Join(common, filepath.FromSlash(ref))); err == nil {
+			return strings.TrimSpace(string(loose))
+		}
+	}
+	packed, err := os.ReadFile(filepath.Join(common, "packed-refs"))
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(packed), "\n") {
+		if hash, name, ok := strings.Cut(strings.TrimSpace(line), " "); ok && name == ref {
+			return hash
+		}
+	}
+	return ""
 }
 
 func errAsCommand(err error, target **CommandError) bool {

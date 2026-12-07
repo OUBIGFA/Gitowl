@@ -548,5 +548,25 @@
     "en": "Soft Reset Here",
     "zh-Hans": "软重置到此提交",
     "zh-Hant": "軟重設到此提交"
+  },
+  "workbench.proView": {
+    "en": "Advanced",
+    "zh-Hans": "专业视图",
+    "zh-Hant": "專業檢視"
+  },
+  "workbench.proViewShow": {
+    "en": "Show commit graph and tools",
+    "zh-Hans": "展开提交图与专业工具",
+    "zh-Hant": "展開提交圖與專業工具"
+  },
+  "workbench.proViewHide": {
+    "en": "Hide commit graph and tools",
+    "zh-Hans": "收起提交图与专业工具",
+    "zh-Hant": "收合提交圖與專業工具"
+  },
+  "workbench.sidebarView": {
+    "en": "Sidebar view",
+    "zh-Hans": "侧栏视图",
+    "zh-Hant": "側欄檢視"
   }
 }

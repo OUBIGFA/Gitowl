@@ -25,11 +25,34 @@ const (
 	wbPageMaintenance = "maintenance"
 )
 
+// Left sidebar content. Projects and Files serve every user; the Git
+// reference tree belongs to the expanded professional workbench.
+const (
+	wbSidebarGit      = 0
+	wbSidebarFiles    = 1
+	wbSidebarProjects = 2
+)
+
+// Default and minimum widths of the commit inspector beside the graph, and
+// the narrowest graph it may leave. The divider stops at these limits.
+const (
+	wbInspectorDefault   float32 = 356
+	wbInspectorMin       float32 = 280
+	wbInspectorMax       float32 = 560
+	wbGraphPaneMin       float32 = 340
+	wbInspectorMinCanvas float32 = 620
+)
+
 type githuttbrWorkbenchState struct {
 	initialized bool
 
-	// Left sidebar ([Git | Files] segmented toggle + unified filter).
-	sidebarMode      int // 0 = Git, 1 = Files
+	// proOpen expands the professional workbench: commit graph, tool pages,
+	// reference tree and advanced toolbar actions. It starts folded so the
+	// first screen is the plain save-and-sync flow; the choice is remembered.
+	proOpen bool
+
+	// Left sidebar (Projects / Git / Files segmented toggle + unified filter).
+	sidebarMode      int
 	sidebarFilter    string
 	secLocalOpen     bool
 	secRemotesOpen   bool
@@ -44,22 +67,33 @@ type githuttbrWorkbenchState struct {
 	openPages  []string
 
 	// Right contextual inspector panel.
-	inspectorOpen       bool
-	inspectorSplit      float32
-	inspectorLastCanvas float32
-	selectedKind        string // "wip" | "commit" | "stash"
+	inspectorOpen bool
+	// inspectorWidth is the width the user gave the commit inspector, 0 for
+	// the default. It is kept as is when the window or rail changes; the split
+	// fits it within its limits for display, so a drag never snaps back.
+	inspectorWidth float32
+	selectedKind   string // "wip" | "commit" | "stash"
 	selectedSHA    string
 	selectedStash  string
 
 	// Graph data & filters.
 	graphRepoPath string
 	graphRevision int64
+	graphStamp    string
+	graphSeq      int
+	graphCancel   context.CancelFunc
 	graphLoading  bool
 	graphErr      string
 	graphSnap     *backend.KernelGraphSnapshot
 	graphFocus    graphFocusMode
 	graphQuery    string
 	graphList     ui.ListState
+	graphView     graphViewCache
+
+	// pendingRepoPath is the repository tab the user just chose. It shows as
+	// selected at once while the backend switches, so a click never looks
+	// ignored; the arriving snapshot (or a failure) clears it.
+	pendingRepoPath string
 
 	// Commit composer helpers.
 	composerScope string
@@ -83,12 +117,12 @@ type githuttbrWorkbenchState struct {
 	missionErr     string
 
 	// Conflict Radar.
-	radarBase     string
-	radarPreview  *gitcli.MergePreviewResult
-	radarPair     *gitcli.RadarPairResult
-	radarBranch   string
-	radarLoading  bool
-	radarErr      string
+	radarBase    string
+	radarPreview *gitcli.MergePreviewResult
+	radarPair    *gitcli.RadarPairResult
+	radarBranch  string
+	radarLoading bool
+	radarErr     string
 
 	// Branch Cleanup.
 	cleanupScan    *gitcli.BranchCleanupScan
@@ -175,7 +209,9 @@ func (a *app) ensureWorkbenchInitialized() {
 	a.wb.secWorktreesOpen = false
 	a.wb.secSubmodOpen = false
 	a.wb.inspectorOpen = true
-	a.wb.inspectorSplit = 0
+	a.wb.proOpen = a.windowPreferences.ProWorkbench
+	a.wb.inspectorWidth = a.windowPreferences.GraphInspectorWidth
+	a.wb.sidebarMode = wbSidebarProjects
 	a.wb.selectedKind = "wip"
 	a.wb.graphFocus = graphFocusAll
 	a.wb.insightsDays = 90
@@ -187,10 +223,35 @@ func wbLabel(c *ui.Context, key string) string {
 	return nativeDialogLabel(c.Locale(), key)
 }
 
+// isProWorkbenchPage reports the pages that live in the professional
+// workbench. Project overview and the editor belong to the basic workbench.
+func isProWorkbenchPage(page string) bool {
+	return page != wbPageMission && page != wbPageEditor
+}
+
+// setProWorkbench folds or expands the professional workbench and remembers
+// the choice. A failed preference write keeps the visible state for this run.
+func (a *app) setProWorkbench(open bool) {
+	a.ensureWorkbenchInitialized()
+	if a.wb.proOpen == open {
+		return
+	}
+	a.wb.proOpen = open
+	if !open && a.wb.sidebarMode == wbSidebarGit {
+		a.wb.sidebarMode = wbSidebarProjects
+	}
+	a.saveWorkspaceLayout()
+}
+
 func (a *app) openWorkbenchPage(page string) {
 	a.ensureWorkbenchInitialized()
 	a.wb.activePage = page
-	if page != wbPageGraph {
+	// Opening any graph or tool page from a menu, the palette or the sidebar
+	// expands the professional workbench that shows it.
+	if isProWorkbenchPage(page) {
+		a.setProWorkbench(true)
+	}
+	if page != wbPageGraph && page != wbPageMission {
 		exists := false
 		for _, p := range a.wb.openPages {
 			if p == page {
@@ -251,39 +312,62 @@ func (a *app) currentRepoPath() string {
 }
 
 // syncGitHuttBrGraph keeps the GraphSnapshot synchronized with the active
-// repository and revision, falling back cleanly to synthetic snapshot data when
-// rendered inside offscreen UI tests without a live Git engine.
+// repository, falling back cleanly to synthetic snapshot data when rendered
+// inside offscreen UI tests without a live Git engine. With a live backend it
+// reloads only when the repository or its Git state stamp changes: draft
+// edits, inclusion toggles and other snapshot revisions do not touch Git, and
+// nothing loads while the professional workbench is folded.
 func (a *app) syncGitHuttBrGraph() {
 	a.ensureWorkbenchInitialized()
 	repoPath := a.currentRepoPath()
 	if repoPath == "" {
 		return
 	}
-	var rev int64
-	if a.coreSnapshot != nil {
-		rev = a.coreSnapshot.Revision
-	}
-	if a.wb.graphSnap != nil && strings.EqualFold(filepath.Clean(a.wb.graphRepoPath), filepath.Clean(repoPath)) && a.wb.graphRevision == rev {
-		return
-	}
+	sameRepo := samePath(a.wb.graphRepoPath, repoPath)
 	if a.core == nil {
+		var rev int64
+		if a.coreSnapshot != nil {
+			rev = a.coreSnapshot.Revision
+		}
+		if a.wb.graphSnap != nil && sameRepo && a.wb.graphRevision == rev {
+			return
+		}
 		a.wb.graphRepoPath = repoPath
 		a.wb.graphRevision = rev
 		a.wb.graphSnap = a.buildFallbackGraphSnapshot(repoPath)
 		return
 	}
-	if a.wb.graphLoading && strings.EqualFold(filepath.Clean(a.wb.graphRepoPath), filepath.Clean(repoPath)) {
+	// The folded basic workbench shows no graph data. Skip the Git reads until
+	// it expands; the stamp check below then loads the current repository.
+	if !a.wb.proOpen {
+		return
+	}
+	stamp := ""
+	if a.coreSnapshot != nil && a.coreSnapshot.Selected != nil {
+		stamp = a.coreSnapshot.Selected.StateStamp
+	}
+	if sameRepo && a.wb.graphStamp == stamp {
 		return
 	}
 	a.wb.graphRepoPath = repoPath
-	a.wb.graphRevision = rev
-	if a.wb.graphSnap == nil || !strings.EqualFold(filepath.Clean(a.wb.graphSnap.RepoPath), filepath.Clean(repoPath)) {
-		// Populate immediate fallback view while real Git graph loads asynchronously.
+	a.wb.graphStamp = stamp
+	if a.wb.graphSnap == nil || !samePath(a.wb.graphSnap.RepoPath, repoPath) {
+		// Show the new repository's known branch and changes at once while the
+		// real graph loads; never keep the previous repository's rows.
 		a.wb.graphSnap = a.buildFallbackGraphSnapshot(repoPath)
+		a.wb.graphList = ui.ListState{}
 	}
 	a.refreshGitHuttBrGraph()
 }
 
+func samePath(a, b string) bool {
+	return a != "" && b != "" && strings.EqualFold(filepath.Clean(a), filepath.Clean(b))
+}
+
+// refreshGitHuttBrGraph loads the graph for the current repository. A newer
+// load cancels the previous one, so a repository switch never waits behind or
+// competes with the old repository's Git processes, and a late result from a
+// superseded load is dropped instead of replacing the current graph.
 func (a *app) refreshGitHuttBrGraph() {
 	if a.core == nil || a.closed {
 		return
@@ -292,26 +376,32 @@ func (a *app) refreshGitHuttBrGraph() {
 	if repoPath == "" {
 		return
 	}
+	if a.wb.graphCancel != nil {
+		a.wb.graphCancel()
+	}
+	a.wb.graphSeq++
+	seq := a.wb.graphSeq
+	ctx, cancel := context.WithCancel(a.ctx)
+	a.wb.graphCancel = cancel
 	a.wb.graphLoading = true
 	a.wb.graphErr = ""
-	core, ctx := a.core, a.ctx
+	core := a.core
 	go func() {
+		defer cancel()
 		snap, err := core.GraphSnapshot(ctx, repoPath, 300, true, gitcli.GraphTopologyFull)
 		a.update(func() {
-			if a.closed {
+			if a.closed || seq != a.wb.graphSeq {
 				return
 			}
 			a.wb.graphLoading = false
+			a.wb.graphCancel = nil
 			if err != nil {
-				// Keep fallback snapshot in synthetic tests where Kernel has no native Go owner.
-				if a.wb.graphSnap == nil {
-					a.wb.graphSnap = a.buildFallbackGraphSnapshot(repoPath)
+				if ctx.Err() == nil {
+					a.wb.graphErr = err.Error()
 				}
-				a.wb.graphErr = ""
 				return
 			}
 			a.wb.graphSnap = &snap
-			a.wb.graphRepoPath = snap.RepoPath
 			if a.wb.radarBase == "" {
 				a.wb.radarBase = snap.Graph.CurrentBranch
 			}

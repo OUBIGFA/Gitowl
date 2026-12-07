@@ -33,7 +33,7 @@ func workspaceControlsTester(state *nativeWorkspaceState, workspace *backend.Ker
 		setWorkspaceTheme(c)
 		ui.Column(c).Fill().Padding(24).Children(func() {
 			ui.Row(c).FillWidth().Gap(8).Children(func() {
-				renderWorkspaceTitleControls(c, state, workspace, "main", false, func(action backend.KernelWorkspaceAction) { *actions = append(*actions, action) })
+				renderWorkspaceTitleControls(c, state, workspace, "main", false, true, false, func(action backend.KernelWorkspaceAction) { *actions = append(*actions, action) })
 			})
 		})
 	}, 900, 620)
@@ -274,7 +274,7 @@ func TestWorkspaceBranchLabelFollowsOriginalTipState(t *testing.T) {
 			a.coreSnapshot = &backend.KernelSnapshot{Workspace: workspaceFixture(), Selected: &backend.KernelSelected{Branch: tc.branch, HeadSHA: tc.head}}
 			tt := ui.NewTester(func(c *ui.Context) {
 				setWorkspaceTheme(c)
-				ui.Row(c).FillWidth().Gap(8).Children(func() { a.workspaceTitleControls(c) })
+				ui.Row(c).FillWidth().Gap(8).Children(func() { a.workspaceTitleControls(c, true, false) })
 			}, 900, 620)
 			tt.SetLocale("en")
 			tt.Advance(time.Second)

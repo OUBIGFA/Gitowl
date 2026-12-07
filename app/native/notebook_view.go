@@ -547,7 +547,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 				}
 				ui.Column(c).Grow(1).MinHeight(0).FillWidth().Center().Padding(24).Gap(12).Children(func() {
 					ui.Icon(c, icons["file-text"]).FontSize(28).TextColor(c.Theme().TextMuted.Alpha(0.7))
-					ui.Text(c, label).Busy(p.opening).TextColor(c.Theme().TextMuted)
+					ui.Text(c, label).Busy(p.opening).TextAlign(ui.Center).TextColor(c.Theme().TextMuted)
 				})
 				return
 			}
@@ -625,8 +625,14 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 		})
 	}).Fill().MinHeight(0)
 	c.SetTheme(baseTheme)
-	if !n.editorHidden && split.Changed() {
-		n.width = splitWidth
+	if !n.editorHidden {
+		// The divider stops at the same bounds the width is fitted to. Without
+		// them a drag past a bound stores a size the next frame fits back, so
+		// the divider drifts from the pointer and saves a wrong right pane.
+		split.SplitLimits(ui.SplitLimits{FirstMin: width * .38, SecondMin: minimumPane})
+		if split.Changed() {
+			n.width = max(width*.38, min(splitWidth, width-minimumPane))
+		}
 	}
 	if c.Shortcut(ui.Cmd, ui.KeyS) && p.current != nil {
 		a.saveNote(p.current)

@@ -11,7 +11,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func (a *app) workspaceTitleControls(c *ui.Context) {
+// workspaceTitleControls shows the branch menu, plus worktrees and pull
+// requests when advanced is set. Their panels still show while a menu command
+// has them open, so a command never targets a hidden anchor. narrow keeps the
+// worktree button to its icon so a full toolbar fits the minimum window.
+func (a *app) workspaceTitleControls(c *ui.Context, advanced, narrow bool) {
 	workspace := a.nativeWorkspace()
 	if workspace == nil || workspace.Repository == nil {
 		return
@@ -25,7 +29,8 @@ func (a *app) workspaceTitleControls(c *ui.Context) {
 	} else if selected != nil && selected.HeadSHA != nil {
 		branch = workspaceLabel(c.Locale(), "workspace.detached")
 	}
-	renderWorkspaceTitleControls(c, &a.nativeWorkspaceState, workspace, branch, !a.ready || a.workspacePending > 0, a.workspaceAction)
+	advanced = advanced || a.nativeWorkspaceState.workspaceWorktreeOpen || a.nativeWorkspaceState.workspacePROpen
+	renderWorkspaceTitleControls(c, &a.nativeWorkspaceState, workspace, branch, !a.ready || a.workspacePending > 0, advanced, narrow, a.workspaceAction)
 }
 
 // Open/close go through the original foldout state too, so App menu actions and
@@ -59,7 +64,7 @@ func toggleWorkspaceNavigation(state *nativeWorkspaceState, target string, send 
 	send(backend.KernelWorkspaceAction{Type: kind, Option: target})
 }
 
-func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, workspace *backend.KernelWorkspace, branch string, busy bool, send func(backend.KernelWorkspaceAction)) {
+func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, workspace *backend.KernelWorkspace, branch string, busy, advanced, narrow bool, send func(backend.KernelWorkspaceAction)) {
 	label := func(key string) string { return workspaceLabel(c.Locale(), "workspace."+key) }
 	disabled := busy || workspace.Locked || workspace.CheckoutInProgress
 	tooltip := branch
@@ -139,7 +144,16 @@ func renderWorkspaceTitleControls(c *ui.Context, state *nativeWorkspaceState, wo
 	}).Width(380).Padding(12).Gap(8).Dismissed() {
 		send(backend.KernelWorkspaceAction{Type: "navigation.close", Option: "branches"})
 	}
-	treeAnchor := quietButton(c.Key("workspace-worktrees"), label("worktrees"), "folder").Height(compactHeight).Disabled(disabled).OnClick(func() { toggleWorkspaceNavigation(state, "worktrees", send) })
+	if !advanced {
+		return
+	}
+	var treeAnchor ui.Element
+	if narrow {
+		treeAnchor = iconButton(c.Key("workspace-worktrees"), label("worktrees"), "folder").Size(compactHeight, compactHeight).Padding(8)
+	} else {
+		treeAnchor = quietButton(c.Key("workspace-worktrees"), label("worktrees"), "folder").Height(compactHeight)
+	}
+	treeAnchor.Disabled(disabled).OnClick(func() { toggleWorkspaceNavigation(state, "worktrees", send) })
 	treeAnchor.PopoverMenu(func(m *ui.Menu) {
 		if m.Item(label("newWorktree")).Chosen() {
 			send(backend.KernelWorkspaceAction{Type: "worktree.create"})
