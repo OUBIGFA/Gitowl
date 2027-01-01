@@ -206,19 +206,23 @@ export class GenerationService {
         sourceName: m.providerName,
         modelName: m.modelName,
       })),
-      ...this.state.copilotCatalogs.flatMap(c =>
-        c.models
+      ...this.state.copilotCatalogs.flatMap(c => {
+        const accountId = c.account.selectionId
+        if (!accountId) {
+          return []
+        }
+        return c.models
           .filter(m => m.enabled && m.available)
           .map(m => ({
             selection: {
               kind: 'copilot' as const,
-              accountId: c.account.selectionId,
+              accountId,
               modelId: m.id,
             },
             sourceName: `GitHub Copilot · ${c.account.login}`,
             modelName: m.name,
           }))
-      ),
+      }),
     ]
     const custom = this.providers.currentSelection
     const candidate: GenerationSelection | null =

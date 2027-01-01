@@ -7,6 +7,7 @@ import {
   getOAuthAuthorizationURL,
 } from '../../src/lib/api'
 import { CopilotError } from '../../src/lib/copilot-error'
+import { APIError } from '../../src/lib/http'
 import * as URL from 'url'
 
 interface IPageInfo {
@@ -335,6 +336,155 @@ describe('API', () => {
       )
 
       assert.equal(await api.fetchProtectedBranches('desktop', 'desktop'), null)
+    })
+  })
+
+  describe('agent merge enrollment', () => {
+    const createAPI = (response: Response) => {
+      const api = new API('https://api.github.com', 'token')
+      const requests = new Array<{
+        method: string
+        path: string
+        body?: object
+      }>()
+      Reflect.set(
+        api,
+        'request',
+        async (
+          _endpoint: string,
+          method: string,
+          path: string,
+          options: { body?: object }
+        ) => {
+          requests.push({ method, path, ...options })
+          return response
+        }
+      )
+      return { api, requests }
+    }
+
+    it('returns the enabled enrollment', async () => {
+      const enrollment = {
+        allowed_actions: ['fix_ci'],
+        created_at: '2026-12-15T18:09:51.741974534Z',
+        updated_at: '2026-12-15T18:09:51.741974534Z',
+        user: { id: 75402236 },
+      }
+      const { api, requests } = createAPI(
+        new Response(JSON.stringify(enrollment), { status: 200 })
+      )
+
+      assert.deepStrictEqual(
+        await api.fetchAgentMergeEnrollment('octo', 'repo', 1),
+        enrollment
+      )
+      assert.deepStrictEqual(requests, [
+        { method: 'GET', path: '/agents/repos/octo/repo/pulls/1/agent-merge' },
+      ])
+    })
+
+    it('returns null when the enrollment is not found', async () => {
+      const { api } = createAPI(
+        new Response(
+          JSON.stringify({
+            documentation_url: 'https://docs.github.com/rest',
+            message: 'Not found.',
+          }),
+          { status: 404 }
+        )
+      )
+
+      assert.equal(await api.fetchAgentMergeEnrollment('octo', 'repo', 1), null)
+    })
+
+    it('throws an APIError for other failures', async () => {
+      const { api } = createAPI(
+        new Response(JSON.stringify({ message: 'Forbidden' }), { status: 403 })
+      )
+
+      await assert.rejects(
+        () => api.fetchAgentMergeEnrollment('octo', 'repo', 1),
+        (e: unknown) => e instanceof APIError && e.responseStatus === 403
+      )
+    })
+
+    for (const [status, description, actions] of [
+      [201, 'enabling enrollment', ['fix_ci', 'resolve_merge_conflicts']],
+      [200, 'replacing enrollment', ['fix_ci', 'future_action']],
+    ] as const) {
+      it(`sends the complete action list when ${description}`, async () => {
+        const enrollment = {
+          allowed_actions: actions,
+          created_at: '2026-12-15T18:09:51Z',
+          updated_at: '2026-12-15T18:10:51Z',
+          user: { id: 123 },
+        }
+        const { api, requests } = createAPI(
+          new Response(JSON.stringify(enrollment), { status })
+        )
+
+        assert.deepStrictEqual(
+          await api.updateAgentMergeEnrollment('octo', 'repo', 1, actions),
+          enrollment
+        )
+        assert.deepStrictEqual(requests, [
+          {
+            method: 'PUT',
+            path: '/agents/repos/octo/repo/pulls/1/agent-merge',
+            body: { allowed_actions: actions },
+          },
+        ])
+      })
+    }
+
+    it('throws an APIError when the save returns 404', async () => {
+      const { api } = createAPI(
+        new Response(JSON.stringify({ message: 'Not found.' }), { status: 404 })
+      )
+
+      await assert.rejects(
+        () => api.updateAgentMergeEnrollment('octo', 'repo', 1, ['fix_ci']),
+        (e: unknown) => e instanceof APIError && e.responseStatus === 404
+      )
+    })
+
+    it('disables enrollment without parsing a 204 response', async () => {
+      const { api, requests } = createAPI(new Response(null, { status: 204 }))
+
+      await api.disableAgentMergeEnrollment('octo', 'repo', 1)
+
+      assert.deepStrictEqual(requests, [
+        {
+          method: 'DELETE',
+          path: '/agents/repos/octo/repo/pulls/1/agent-merge',
+        },
+      ])
+    })
+
+    it('throws an APIError when disabling returns 404', async () => {
+      const { api } = createAPI(
+        new Response(JSON.stringify({ message: 'Not found.' }), { status: 404 })
+      )
+
+      await assert.rejects(
+        () => api.disableAgentMergeEnrollment('octo', 'repo', 1),
+        (e: unknown) =>
+          e instanceof APIError &&
+          e.responseStatus === 404 &&
+          e.apiError?.message === 'Not found.'
+      )
+    })
+
+    it('throws an APIError when disabling returns an empty 404', async () => {
+      const { api } = createAPI(new Response(null, { status: 404 }))
+
+      await assert.rejects(
+        () => api.disableAgentMergeEnrollment('octo', 'repo', 1),
+        (e: unknown) =>
+          e instanceof APIError &&
+          e.responseStatus === 404 &&
+          e.apiError === null
+      )
     })
   })
 })

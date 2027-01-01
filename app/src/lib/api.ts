@@ -19,6 +19,7 @@ import {
   isDotCom,
   isGHE,
   isGHES,
+  supportsShortLivedTokens,
   updateEndpointVersion,
 } from './endpoint-capabilities'
 import {
@@ -159,6 +160,16 @@ export interface IAPIRepository {
   readonly pushed_at: string
   readonly has_issues: boolean
   readonly archived: boolean
+}
+
+/** An enabled Copilot agent merge enrollment for a pull request. */
+export interface IAPIAgentMergeEnrollment {
+  /** The saved actions, which may include values Desktop doesn't know. */
+  readonly allowed_actions: ReadonlyArray<string>
+  readonly created_at: string
+  readonly updated_at: string
+  /** The user who enrolled the pull request. */
+  readonly user: { readonly id: number }
 }
 
 /** Information needed to clone a repository. */
@@ -798,6 +809,10 @@ function toGitHubIsoDateString(date: Date) {
   return date.toISOString().replace(/\.\d{3}Z$/, 'Z')
 }
 
+function getAgentMergePath(owner: string, name: string, prNumber: number) {
+  return `/agents/repos/${owner}/${name}/pulls/${prNumber}/agent-merge`
+}
+
 interface IAPIAliveSignedChannel {
   readonly channel_name: string
   readonly signed_channel: string
@@ -1315,6 +1330,68 @@ export class API {
     } catch (e) {
       log.warn(`failed fetching PR for ${owner}/${name}/pulls/${prNumber}`, e)
       throw e
+    }
+  }
+
+  /**
+   * Fetch a pull request's enabled Copilot agent merge enrollment.
+   *
+   * Returns null for a 404, which means the pull request isn't enrolled but
+   * can also mean the account can't access agent merge for it. Throws an
+   * APIError for other failures.
+   */
+  public async fetchAgentMergeEnrollment(
+    owner: string,
+    name: string,
+    prNumber: number
+  ): Promise<IAPIAgentMergeEnrollment | null> {
+    const response = await this.ghRequest(
+      'GET',
+      getAgentMergePath(owner, name, prNumber)
+    )
+    if (response.status === HttpStatusCode.NotFound) {
+      return null
+    }
+    return parsedResponse<IAPIAgentMergeEnrollment>(response)
+  }
+
+  /**
+   * Enable Copilot agent merge or replace its complete allowed action list.
+   *
+   * Passes through actions Desktop doesn't recognize. Throws an APIError on
+   * failure.
+   */
+  public async updateAgentMergeEnrollment(
+    owner: string,
+    name: string,
+    prNumber: number,
+    allowedActions: ReadonlyArray<string>
+  ): Promise<IAPIAgentMergeEnrollment> {
+    const response = await this.ghRequest(
+      'PUT',
+      getAgentMergePath(owner, name, prNumber),
+      { body: { allowed_actions: allowedActions } }
+    )
+    return parsedResponse<IAPIAgentMergeEnrollment>(response)
+  }
+
+  /**
+   * Disable Copilot agent merge for a pull request.
+   *
+   * Throws an APIError on failure. A 404 can mean that the enrollment is
+   * absent or that the pull request isn't accessible.
+   */
+  public async disableAgentMergeEnrollment(
+    owner: string,
+    name: string,
+    prNumber: number
+  ): Promise<void> {
+    const response = await this.ghRequest(
+      'DELETE',
+      getAgentMergePath(owner, name, prNumber)
+    )
+    if (!response.ok) {
+      await parsedResponse<unknown>(response)
     }
   }
 
@@ -2371,7 +2448,7 @@ export function getOAuthAuthorizationURL(
 ): string {
   const urlBase = getHTMLURL(endpoint)
   const scope = encodeURIComponent(
-    (shortLived && !isGHES(endpoint)
+    (shortLived && supportsShortLivedTokens(endpoint)
       ? [...oauthScopes, 'offline_access']
       : oauthScopes
     ).join(' ')
@@ -2396,6 +2473,47 @@ function tryUpdateEndpointVersionFromResponse(
   const gheVersion = response.headers.get('x-github-enterprise-version')
   if (gheVersion !== null) {
     updateEndpointVersion(endpoint, gheVersion)
+  }
+}
+
+/**
+ * Probe an Enterprise Server endpoint's `/meta` route with an unauthenticated
+ * `HEAD` request so `x-github-enterprise-version` is cached before features
+ * that depend on host capabilities.
+ *
+ * Failures are logged and ignored so callers can fall back to the cached or
+ * assumed capability set.
+ */
+export async function probeEndpointVersion(
+  endpoint: string,
+  timeoutMs = 5_000
+): Promise<void> {
+  if (!isGHES(endpoint)) {
+    return
+  }
+
+  // Add a unique identifier to the URL to make sure our certificate error
+  // suppression only catches this request.
+  const metaUrl = new window.URL(`${endpoint.replace(/\/+$/, '')}/meta`)
+  metaUrl.searchParams.set('ghd', crypto.randomUUID())
+  const url = metaUrl.toString()
+
+  suppressCertificateErrorFor(url)
+  try {
+    const response = await fetch(url, {
+      method: 'HEAD',
+      headers: { 'User-Agent': getUserAgent() },
+      signal: AbortSignal.timeout(timeoutMs),
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+    })
+
+    tryUpdateEndpointVersionFromResponse(endpoint, response)
+  } catch (error) {
+    log.debug(`probeEndpointVersion: failed with endpoint ${endpoint}`, error)
+  } finally {
+    clearCertificateErrorSuppressionFor(url)
   }
 }
 

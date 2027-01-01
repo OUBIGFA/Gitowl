@@ -145,6 +145,9 @@ func TestNativeOAuthNonceAndRenewal(t *testing.T) {
 			t.Fatal(err)
 		}
 		state = address.Query().Get("state")
+		if address.Query().Get("prompt") != "select_account" || !strings.Contains(address.Query().Get("scope"), "offline_access") {
+			t.Error("browser sign-in must offer account selection and renewable access on GitHub")
+		}
 		if address.Host != "github.com" || address.Path != "/login/oauth/authorize" || state == "" {
 			t.Fatal("browser authentication did not receive a GitHub authorization URL and nonce")
 		}

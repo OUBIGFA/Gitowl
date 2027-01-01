@@ -16,7 +16,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = "a95e13a7429f4e7f9e45d7b38a68bc1a3eb972f7"
+BASELINE = "729d4d751cf51ec4db69a34717781896ef3c3b05"
 OUTPUT = "references/upstream-features.json"
 SOURCES = {
     "menu": "app/src/main-process/menu/menu-event.ts",
@@ -197,9 +197,18 @@ def inventory(root):
                              ("RequestResponseChannels", "ipc-request-response")):
         for name, signature in ipc_members(texts["ipc"], symbol):
             add("ipc", category, symbol, name, signature=signature)
+    actions = []
     for symbol in union(texts["url"], "URLActionType"):
         if not re.fullmatch(IDENT, symbol):
             raise ParseError("URLActionType must reference named interfaces")
+        alias = re.search(rf"^export type {symbol} = (.+)$", texts["url"], re.M)
+        if alias:
+            if not re.fullmatch(rf"{IDENT}(?: +[|] +{IDENT})+", alias[1]):
+                raise ParseError(f"unsupported URL action alias: {symbol}")
+            actions.extend(part.strip() for part in alias[1].split("|"))
+        else:
+            actions.append(symbol)
+    for symbol in actions:
         body = declaration(texts["url"], "interface", symbol, block=True)
         names = re.findall(rf"^  readonly name: ({LITERAL})[ \t]*$", body, re.M)
         if len(names) != 1:

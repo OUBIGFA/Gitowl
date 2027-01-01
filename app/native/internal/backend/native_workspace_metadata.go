@@ -14,6 +14,7 @@ import (
 type nativeMetadata struct {
 	refs                              []gitcli.Reference
 	worktrees, stash, remotes, author []byte
+	github                            map[string]string
 	authorErr                         error
 }
 
@@ -35,7 +36,21 @@ func (n *NativeOwner) readMetadata(ctx context.Context, reuse bool) (nativeMetad
 	group.Go(func() { result.worktrees, errs[1] = n.current.Run(ctx, nil, "worktree", "list", "--porcelain", "-z") })
 	// Identity and remote configuration can inherit global/includeIf settings,
 	// so a repository-local fingerprint must never stand in for these reads.
-	group.Go(func() { result.remotes, errs[3] = n.current.Run(ctx, nil, "remote") })
+	group.Go(func() {
+		data, err := n.current.Run(ctx, nil, "remote", "-v")
+		errs[3] = err
+		result.github = make(map[string]string)
+		for line := range strings.SplitSeq(string(data), "\n") {
+			name, address, ok := strings.Cut(line, "\t")
+			if !ok || !strings.HasSuffix(address, " (fetch)") {
+				continue
+			}
+			result.remotes = append(result.remotes, name+"\n"...)
+			if page := n.githubPage(strings.TrimSuffix(address, " (fetch)")); page != "" {
+				result.github[name] = page
+			}
+		}
+	})
 	group.Go(func() { result.author, result.authorErr = n.current.Run(ctx, nil, "var", "GIT_AUTHOR_IDENT") })
 	group.Wait()
 	return result, errors.Join(errs...)

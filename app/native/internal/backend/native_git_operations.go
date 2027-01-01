@@ -32,7 +32,7 @@ func (n *NativeOwner) gitOperationForm(ctx context.Context, id, target string) e
 			return errors.New("fetch a remote branch before setting its upstream")
 		}
 		n.form("NativeUpstream", "menu.branch-upstream", []KernelDialogField{{ID: "ref", Kind: "select", LabelKey: "native.upstream", Value: choices[0].ID, Choices: choices}})
-	case "merge-options", "rebase-branch":
+	case "merge-options", "rebase-branch", "squash-and-merge-branch":
 		choices := []KernelDialogChoice{}
 		for _, group := range n.state.Workspace.Branches {
 			for _, branch := range group.Items {
@@ -49,8 +49,11 @@ func (n *NativeOwner) gitOperationForm(ctx context.Context, id, target string) e
 			value = target
 		}
 		strategy := "merge"
-		if id == "rebase-branch" {
+		switch id {
+		case "rebase-branch":
 			strategy = "rebase"
+		case "squash-and-merge-branch":
+			strategy = "squash"
 		}
 		n.form("NativeMerge", "menu."+id, []KernelDialogField{{ID: "ref", Kind: "select", LabelKey: "native.targetBranch", Value: value, Choices: choices}, operationChoice("strategy", "native.strategy", strategy, "merge", "no-ff", "ff-only", "squash", "rebase")})
 	case "reset-commit":

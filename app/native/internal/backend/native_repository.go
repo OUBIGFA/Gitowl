@@ -115,11 +115,8 @@ func (n *NativeOwner) selectRepository(ctx context.Context, reference KernelRepo
 		}
 	}
 	n.state.Selected.Refreshing = true
-	if n.restoreRepositoryView() {
-		// The cached view belongs to this resolved repository. Publish it before
-		// status/metadata I/O, keeping writes gated until validation completes.
-		n.publish()
-	}
+	n.restoreRepositoryView()
+	n.publish()
 	_, err = n.refresh(ctx, true)
 	if err == nil {
 		err = n.refreshRecovery()

@@ -33,6 +33,40 @@ func (n *NativeOwner) executeMenu(ctx context.Context, id string) error {
 		return errors.New("no repository selected")
 	}
 	switch id {
+	case "remove-repository", "discard-all-changes", "squash-and-merge-branch":
+		if n.current == nil || n.state.Selected.Refreshing {
+			return errors.New("wait for the repository to finish refreshing")
+		}
+		if id == "remove-repository" {
+			n.confirmRemoveRepository(n.state.Selected.Repository.KernelRepositoryReference)
+			return nil
+		}
+		if n.status.Operation != "" {
+			return errors.New("finish or abort the current Git operation first")
+		}
+		if id == "discard-all-changes" {
+			return n.confirmDiscardAll(ctx)
+		}
+		return n.gitOperationForm(ctx, id, "")
+	case "view-repository-on-github", "create-issue-in-repository-on-github", "branch-on-github", "compare-on-github":
+		remote, page := n.githubDestination(id)
+		if page == "" {
+			return errors.New("no matching GitHub remote")
+		}
+		address, err := n.current.Run(ctx, nil, "remote", "get-url", "--", remote)
+		if err != nil || n.githubPage(strings.TrimSpace(string(address))) != n.metadata.github[remote] {
+			return errors.New("remote changed; refresh the repository")
+		}
+		return n.openExternal(ctx, page)
+	case "rename-branch":
+		if n.status.Branch == "" || n.status.Head == "" || n.state.Selected.Refreshing {
+			return errors.New("no current branch to rename")
+		}
+		n.renameBranchForm("refs/heads/" + n.status.Branch)
+	case "hide-stashed-changes":
+		if workspace := n.state.Workspace; workspace != nil && workspace.Stash != nil {
+			workspace.Stash.Selected = false
+		}
 	case "save-shelf":
 		n.form("NativeSaveShelf", "menu.save-shelf", []KernelDialogField{nativeField("name", "repositoryDialog.name", ""), {ID: "keep", LabelKey: "native.shelfKeep", Kind: "checkbox", Value: true}})
 		return nil
@@ -95,7 +129,7 @@ func (n *NativeOwner) executeMenu(ctx context.Context, id string) error {
 			}
 		}
 	case "new-repository":
-		n.form("CreateRepository", "repositoryDialog.CreateRepository", []KernelDialogField{nativeField("path", "repositoryDialog.path", ""), nativeField("name", "repositoryDialog.name", "")})
+		n.repositoryForm("CreateRepository", []KernelDialogField{nativeField("path", "repositoryDialog.path", ""), nativeField("name", "repositoryDialog.name", "")})
 	case "clone-repository":
 		n.cloneForm("", "")
 	case "create-branch":
@@ -242,32 +276,36 @@ func (n *NativeOwner) replyForm(ctx context.Context, reply KernelPopupReply) err
 		if _, err = n.current.Run(ctx, nil, "diff", "--check", "--", path); err == nil {
 			_, err = n.current.Run(ctx, nil, "add", "--", path)
 		}
-	case "CreateRepository":
-		path := filepath.Join(text("path"), text("name"))
+	case "CreateRepository", "CloneRepository":
+		identity, accountErr := n.repositoryAccount(text("account"))
+		if accountErr != nil {
+			return accountErr
+		}
+		path := text("path")
 		if !filepath.IsAbs(path) {
 			return errors.New("an absolute repository directory is required")
 		}
-		if entries, e := os.ReadDir(path); e == nil && len(entries) > 0 {
-			return errors.New("the selected repository directory is not empty")
-		}
-		if err = os.MkdirAll(path, 0700); err == nil {
-			_, err = n.git.Init(ctx, path)
-		}
-		if err == nil {
-			var repository KernelRepository
-			repository, err = n.add(ctx, path)
-			if err == nil {
-				err = n.selectRepository(ctx, repository.KernelRepositoryReference)
+		if popup.Type == "CreateRepository" {
+			name := text("name")
+			if !filepath.IsLocal(name) || name == "." || filepath.Base(name) != name || strings.ContainsAny(name, "/\\") {
+				return errors.New("enter a repository name without a directory path")
 			}
+			path = filepath.Join(path, name)
+			if entries, readErr := os.ReadDir(path); readErr == nil && len(entries) > 0 {
+				return errors.New("the selected repository directory is not empty")
+			} else if readErr != nil && !os.IsNotExist(readErr) {
+				return readErr
+			}
+			if err = os.MkdirAll(path, 0700); err == nil {
+				_, err = n.git.Init(ctx, path)
+			}
+		} else {
+			remote := text("url")
+			if remote == "" || strings.HasPrefix(remote, "-") {
+				return errors.New("a remote URL is required")
+			}
+			err = n.clone(ctx, remote, path, text("branch"), identity)
 		}
-	case "CloneRepository":
-		path := text("path")
-		remote := text("url")
-		if !filepath.IsAbs(path) || remote == "" || strings.HasPrefix(remote, "-") {
-			return errors.New("a remote URL and absolute destination are required")
-		}
-		var identity *KernelAccountIdentity
-		identity, err = n.clone(ctx, remote, path, text("branch"), text("account"))
 		if err == nil {
 			var repository KernelRepository
 			repository, err = n.add(ctx, path)
@@ -302,6 +340,9 @@ func (n *NativeOwner) replyForm(ctx context.Context, reply KernelPopupReply) err
 	n.state.CurrentPopup = nil
 	n.formTarget = nil
 	n.state.Popups = []KernelPopup{}
+	if popup.Type == "CreateRepository" || popup.Type == "CloneRepository" {
+		return nil
+	}
 	_, err = n.refresh(ctx, true)
 	return err
 }

@@ -11,7 +11,21 @@ import (
 // Menu, palette and toolbar share one dispatch boundary. Editing actions stay
 // with the visible native editor, while Git actions retain the owner's queue.
 func (a *app) executeWorkbenchAction(id string) {
-	if id == "all-actions" {
+	switch id {
+	case "show-repository-list":
+		a.wb.repoSwitcherOpen = true
+		a.wb.repoSwitcherQuery = ""
+		return
+	case "compare-to-branch":
+		if a.repo != nil && a.wb.pendingRepoPath == "" {
+			a.openWorkbenchPage(wbPageCompare)
+		}
+		return
+	case "remove-repository", "discard-all-changes", "squash-and-merge-branch":
+		if a.wb.pendingRepoPath != "" {
+			return
+		}
+	case "all-actions":
 		a.notebook.actionsOpen = true
 		return
 	}

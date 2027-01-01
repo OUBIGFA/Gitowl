@@ -1,6 +1,6 @@
 # 第三方来源与许可证登记
 
-Gitowl 基于 [GitHub Desktop](https://github.com/desktop/desktop) 的公开源码建立。当前基线保留上游代码、测试、构建入口和 `.gitmodules` 中声明的来源；上游提交基线为 `a95e13a7429f4e7f9e45d7b38a68bc1a3eb972f7`。项目许可文本见根目录 [LICENSE](../LICENSE)。
+Gitowl 基于 [GitHub Desktop](https://github.com/desktop/desktop) 的公开源码建立。上游对照修订为 `729d4d751cf51ec4db69a34717781896ef3c3b05`。Gitowl 按功能同步适用的源码和测试，不直接采用上游 Electron 构建。项目许可文本见根目录 [LICENSE](../LICENSE)。
 
 | 来源 | 用途 | 许可证状态 | 登记要求 |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Gitowl 基于 [GitHub Desktop](https://github.com/desktop/desktop) 的公开源�
 | `gemoji`、`gitignore`、`choosealicense.com` | 上游通过 `.gitmodules` 引用的资源 | 以各自仓库和快照中的许可证为准 | 更新 submodule 修订前核对来源、许可证和变更 |
 | `vendor/*` | 上游随源码发布的本地依赖 | 以各组件自身许可证文件和 `package.json` 为准 | 不把上游应用许可证推定为传递依赖许可证 |
 | ArcMD | Markdown 编辑器、公式、图表和双链解析 | MIT，随编辑器分发的 KaTeX 字体为 SIL OFL 1.1 | [来源、修订与校验值](arcmd.json)，[许可证](licenses/arcmd/LICENSE) |
-| MyGo | Gitowl 原生 UI | MIT，锁定 v0.10.0 | 精确版本、安装器语言与原生组件有限补丁见 [mygo.json](mygo.json)；运行时及传递依赖、许可证校验见 [native-runtimes.json](native-runtimes.json) |
+| MyGo | Gitowl 原生 UI | MIT，锁定 v0.11.1 | 精确版本、安装器语言与原生组件有限补丁见 [mygo.json](mygo.json)；运行时及传递依赖、许可证校验见 [native-runtimes.json](native-runtimes.json) |
 
 同源二开的实现调查与取舍见 [fork-evaluation.md](fork-evaluation.md)，具体源码修订、用途和 SHA-256 见 [research-sources.json](research-sources.json)。这些登记描述研究输入，不把参考项目声明的功能推定为 Gitowl 已完成的功能。
 

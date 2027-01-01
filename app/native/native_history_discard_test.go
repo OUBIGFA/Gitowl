@@ -157,7 +157,7 @@ func TestNativeHistoryAndDiscardThroughView(t *testing.T) {
 			if err := tt.RightClick("Skill 技能合集.md"); err != nil {
 				t.Fatal(err)
 			}
-			if err := tt.ChooseMenuItem(workspaceLabel("zh-Hans", "workspace.discard")); err != nil {
+			if err := tt.ChooseMenuItem(workspaceLabel("zh-Hans", "operation.discard")); err != nil {
 				t.Fatal(err)
 			}
 			await(func() bool {
@@ -171,7 +171,7 @@ func TestNativeHistoryAndDiscardThroughView(t *testing.T) {
 			// Complete the dialog's opening transition before targeting its button.
 			tt.Advance(time.Second)
 			saveDesignEvidence(t, tt, scenario+"-confirmation.png")
-			if err := tt.Click(nativeDialogLabel("zh-Hans", "settings.save")); err != nil {
+			if err := tt.Click(nativeDialogLabel("zh-Hans", "operation.discard")); err != nil {
 				t.Fatal(err, tt.Texts())
 			}
 			await(func() bool { return a.coreSnapshot.CurrentPopup == nil })

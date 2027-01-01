@@ -127,6 +127,30 @@ func populateRichWorkbenchState(a *app, now time.Time) {
 	}
 }
 
+func TestInspectorAmendFitsPane(t *testing.T) {
+	workbench := designEvidenceApp(t, time.Now(), "changes")
+	workbench.ensureWorkbenchInitialized()
+	for _, locale := range []string{"en", "zh-Hans", "zh-Hant"} {
+		for _, width := range []int{int(wbInspectorMin), 340, int(wbInspectorDefault), 400, int(wbInspectorMax)} {
+			for _, scale := range []float32{1, 1.25} {
+				tester := ui.NewTester(func(c *ui.Context) {
+					colors := setWorkspaceTheme(c)
+					workbench.githuttbrInspectorView(c, locales.In(c.Locale()), colors, float32(width))
+				}, width, 620)
+				tester.SetLocale(locale)
+				tester.SetDark(scale > 1)
+				tester.SetPreferences(ui.Preferences{TextScale: scale})
+				tester.Frame()
+				amend, found := tester.AccessByRole(ui.RoleCheckBox, nativeDialogLabel(locale, "workbench.amendCommit"))
+				if !found || amend.Bounds.W <= 0 || amend.Bounds.X+amend.Bounds.W > float32(width-12)+0.01 {
+					t.Errorf("%s width %d scale %.2f: amend outside composer padding: %+v", locale, width, scale, amend.Bounds)
+				}
+				saveDesignEvidence(t, tester, fmt.Sprintf("inspector-%s-%d-%.2f.png", locale, width, scale))
+			}
+		}
+	}
+}
+
 func TestGitHuttBrWorkbenchVisualAndLayoutMatrix(t *testing.T) {
 	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
 	for _, size := range [][2]int{{900, 620}, {1180, 760}, {1920, 1080}} {

@@ -179,14 +179,13 @@ func (n *NativeOwner) replyPreferences(ctx context.Context, reply KernelPopupRep
 		n.state.CommitGeneration.Language = language
 	}
 	if value, present := reply.Values["repositoryLogin"]; present && n.state.Selected != nil {
-		assignment, _ := value.(string)
-		var account *KernelAccountIdentity
-		if assignment != "" {
-			endpoint, login, ok := strings.Cut(assignment, "\n")
-			if !ok || !slices.ContainsFunc(n.accounts, func(a nativeAccount) bool { return a.Endpoint == endpoint && a.Login == login }) {
-				return errors.New("selected account is unavailable")
-			}
-			account = &KernelAccountIdentity{Endpoint: endpoint, Login: login}
+		assignment, ok := value.(string)
+		if !ok {
+			return errors.New("selected account is unavailable")
+		}
+		account, err := n.repositoryAccount(assignment)
+		if err != nil {
+			return err
 		}
 		r := n.state.Selected.Repository
 		r.Account = account

@@ -77,10 +77,24 @@ func TestNativeLateSelectionReplyDoesNotCloseANewerOpener(t *testing.T) {
 	a.openCoreRepository("C:/fixture/A")
 	add := <-a.coreQueue
 	ref := backend.KernelRepositoryReference{ID: 1, Path: "C:/fixture/A"}
-	add.complete(backend.KernelResult{AddedRepositories: []backend.KernelRepositoryReference{ref}}, nil)
+	old := backend.KernelRepository{KernelRepositoryReference: backend.KernelRepositoryReference{ID: 2, Path: "C:/fixture/old"}, Name: "old"}
+	a.repo = &backend.Repository{ID: old.ID, Path: old.Path, Name: old.Name}
+	added := backend.KernelRepository{KernelRepositoryReference: ref, Name: "A"}
+	add.complete(backend.KernelResult{AddedRepositories: []backend.KernelRepositoryReference{ref}, Snapshot: backend.KernelSnapshot{
+		Revision: 1, Repositories: []backend.KernelRepository{old, added}, Selected: &backend.KernelSelected{Repository: old},
+	}}, nil)
 	selectRequest := transport.next(t, ref.Path)
+	if len(a.coreSnapshot.Repositories) != 2 || !samePath(a.wb.pendingRepoPath, ref.Path) {
+		t.Fatal("new repository is missing from the tab list while selection is in flight")
+	}
+	if _, ok := a.coreReference(); ok {
+		t.Fatal("old repository still accepts commands during the switch")
+	}
 	a.cancelOpen()
 	a.showOpen()
+	if a.wb.pendingRepoPath != "" {
+		t.Fatalf("dismissed selection still filters future snapshots: %s", a.wb.pendingRepoPath)
+	}
 	a.pathDraft = "C:/fixture/B"
 	a.openCoreRepository(a.pathDraft)
 	result := backend.KernelResult{Snapshot: backend.KernelSnapshot{Revision: 2, Selected: &backend.KernelSelected{Repository: backend.KernelRepository{KernelRepositoryReference: ref, Name: "A", Kind: "repository"}, Section: "changes"}}}

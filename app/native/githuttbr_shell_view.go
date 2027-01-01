@@ -14,7 +14,7 @@ import (
 func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors workspaceColors, canvasWidth float32) {
 	t := c.Theme()
 	bar := c.TitleBar()
-	availBar := canvasWidth - bar.Right - 24
+	availBar := (canvasWidth - bar.Right - 24) / max(1, c.Preferences().TextScale)
 	narrowBar := availBar < 560
 	maxTabs := 6
 	tabMaxW := float32(180)
@@ -57,16 +57,25 @@ func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors wor
 			repos = a.coreSnapshot.Repositories
 		}
 		shown := min(len(repos), maxTabs)
-		for idx := 0; idx < shown; idx++ {
-			repo := repos[idx]
-			// The chosen tab is selected at once; the backend switch follows.
-			active := !mcActive && (samePath(repo.Path, a.wb.pendingRepoPath) ||
-				a.wb.pendingRepoPath == "" && a.repo != nil && samePath(repo.Path, a.repo.Path))
-			tab := ui.ButtonBase(c.Key("repotab:"+repo.Path)).Height(compactHeight).MaxWidth(tabMaxW).
+		selectedPath := a.wb.pendingRepoPath
+		if selectedPath == "" && a.repo != nil {
+			selectedPath = a.repo.Path
+		}
+		first := min(a.wb.firstRepoTab, len(repos)-shown)
+		for index, repo := range repos {
+			if samePath(repo.Path, selectedPath) {
+				first = max(index-shown+1, min(index, first))
+				break
+			}
+		}
+		a.wb.firstRepoTab = first
+		for _, repo := range repos[first : first+shown] {
+			active := !mcActive && samePath(repo.Path, selectedPath)
+			tab := ui.ButtonBase(c.Key("repotab:"+repo.Path)).Height(compactHeight).MaxWidth(tabMaxW).MinWidth(0).Shrink(1).
 				Padding(0, mcPad).Gap(8).AlignItems(ui.Center).Radius(radiusControl).Label(repo.Name).Tooltip(repo.Path)
 			quietSurface(c, tab)
 			if active {
-				tab.Background(colors.selected).TextColor(t.Text).FontWeight(600)
+				tab.Background(colors.selected).TextColor(t.Text).FontWeight(600).Value(tx.CurrentPage())
 			} else {
 				tab.TextColor(t.TextMuted)
 			}
@@ -76,9 +85,6 @@ func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors wor
 					countText(c, repo.Local.ChangedFiles, t.Accent)
 				}
 			}).OnClick(func() {
-				if a.wb.activePage == wbPageMission {
-					a.wb.activePage = wbPageGraph
-				}
 				a.selectCoreRepository(repo.KernelRepositoryReference)
 			})
 		}
@@ -92,7 +98,7 @@ func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors wor
 
 		// Quick Repository Switcher (Ctrl+J) + Command Palette (Ctrl+K).
 		if len(repos) > 1 {
-			if narrowBar {
+			if availBar < 640 {
 				iconButton(c.Key("wb-repo-switch-btn"), wbLabel(c, "workbench.repoSwitcher"), "folder-open").
 					Size(compactHeight, compactHeight).Padding(8).OnClick(func() {
 					a.wb.repoSwitcherOpen = true
@@ -100,7 +106,7 @@ func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors wor
 				})
 			} else {
 				quietButton(c.Key("wb-repo-switch-btn"), wbLabel(c, "workbench.repoSwitcher"), "folder-open").
-					Height(compactHeight).Padding(0, 8).OnClick(func() {
+					MinHeight(compactHeight).Height(compactHeight).Padding(0, 8).OnClick(func() {
 					a.wb.repoSwitcherOpen = true
 					a.wb.repoSwitcherQuery = ""
 				})

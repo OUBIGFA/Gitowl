@@ -92,7 +92,7 @@ class FeatureInventoryTests(unittest.TestCase):
         fixture = (ROOT / inventory.OUTPUT).read_bytes()
         self.assertEqual(inventory.render(ROOT), fixture)
         parsed = json.loads(fixture)
-        self.assertEqual(parsed["upstream_revision"], "a95e13a7429f4e7f9e45d7b38a68bc1a3eb972f7")
+        self.assertEqual(parsed["upstream_revision"], "729d4d751cf51ec4db69a34717781896ef3c3b05")
         self.assertEqual(parsed["migration_status"], "not-assessed")
         self.assertEqual(parsed["source_baseline"]["kind"], "local-git-baseline")
         self.assertFalse(parsed["source_baseline"]["remote_content_verified"])
@@ -106,6 +106,11 @@ class FeatureInventoryTests(unittest.TestCase):
                          "( items: ReadonlyArray<ISerializableMenuItem>, addSpellCheckMenu: boolean ) => Promise<ReadonlyArray<number> | null>")
         self.assertEqual(features["RetryActionType:DiscardChanges"]["value"], 12)
         self.assertEqual(features["IUnknownAction:unknown"]["union"], "URLActionType")
+        self.assertEqual([field["name"] for field in features["IOAuthSuccessAction:oauth"]["fields"]],
+                         ["name", "code", "state"])
+        self.assertEqual([field["name"] for field in features["IOAuthErrorAction:oauth"]["fields"]],
+                         ["name", "error", "errorDescription", "state"])
+        self.assertIn("PopupType:ManageAccountRepositories", features)
         self.assertTrue(features["MenuEvent:test-cli-action"]["test_only"])
         result = self.run_generator("--check")
         self.assertEqual(result.returncode, 0, result.stderr)

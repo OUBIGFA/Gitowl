@@ -74,6 +74,7 @@ import type {
   CopilotModelRequest,
   CopilotProviderConfig,
 } from './copilot-store'
+import { getAccountRepositoryChanges } from '../account-repositories'
 import {
   Account,
   CopilotLicenseTypeNoAccess,
@@ -9958,6 +9959,30 @@ export class AppStore extends TypedBaseStore<IAppState> {
   }
 
   /** Show account choices in order, since only one account dialog can be open. */
+  public async _updateAccountRepositories(
+    account: Account,
+    shown: ReadonlySet<number>,
+    selected: ReadonlySet<number>
+  ): Promise<void> {
+    const accounts = await this.accountsStore.getAll()
+    if (!accounts.some(a => isSameAccount(a, account))) {
+      throw new Error(
+        `@${account.login} is no longer signed in. Sign in again to assign repositories to it.`
+      )
+    }
+    const current = (await this.repositoriesStore.getAll()).filter(r =>
+      shown.has(r.id)
+    )
+    const changes = getAccountRepositoryChanges(current, account, selected)
+    if (changes.length === 0) {
+      return
+    }
+    await this.repositoriesStore.updateRepositoryAccounts(changes)
+    this.setRepositories(await this.repositoriesStore.getAll())
+    this.updateRepositorySelectionAfterRepositoriesChanged()
+    this.emitUpdate()
+  }
+
   public async _chooseRepositoryAccount(
     repository: RepositoryWithGitHubRepository,
     accounts?: ReadonlyArray<Account>

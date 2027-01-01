@@ -134,8 +134,7 @@ func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors 
 		a.wb.paletteIndex = 0
 	}
 	if c.Shortcut(ui.Cmd, ui.KeyJ) {
-		a.wb.repoSwitcherOpen = true
-		a.wb.repoSwitcherQuery = ""
+		a.executeWorkbenchAction("show-repository-list")
 	}
 	width, _ := c.Size()
 	railW := a.nativeRailWidth(c)
@@ -844,7 +843,30 @@ func (a *app) previewView(c *ui.Context, tx locales.Messages, width float32) {
 	case "submodule":
 		a.nativeSubmoduleView(c, tx, p.submodule, true)
 	case "binary":
-		emptyState(c, tx.DiffBinary())
+		ui.Column(c).Grow(1).MinHeight(0).FillWidth().Center().Padding(24).Gap(12).Children(func() {
+			ui.Text(c, tx.DiffBinary()).TextColor(c.Theme().TextMuted)
+			file, _, selected := a.currentFile()
+			workspace := a.nativeWorkspace()
+			if !selected || workspace == nil || workspace.Stash != nil && workspace.Stash.Selected {
+				return
+			}
+			kind := "file"
+			if a.tab == historyTab {
+				kind = "historyFile"
+			}
+			menu := workspaceMenu(workspace, kind, file.Path)
+			if menu == nil {
+				return
+			}
+			for index, item := range menu.Items {
+				if item.LabelKey == "native.revealFile" && item.Enabled {
+					quietButton(c.Key("binary-reveal"), workspaceLabel(c.Locale(), item.LabelKey), "folder-open").OnClick(func() {
+						a.workspaceAction(backend.KernelWorkspaceAction{Type: "menu", Target: menu.Target, Lease: menu.Lease, MenuPath: []int{index}})
+					})
+					break
+				}
+			}
+		})
 	case "unrenderable":
 		emptyState(c, tx.DiffUnrenderable())
 	}

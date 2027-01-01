@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"errors"
+	"net/url"
 	"reflect"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/backend"
 	"github.com/OUBIGFA/Gitowl/app/native/locales"
@@ -203,6 +205,10 @@ func (a *app) applyCoreSnapshot(snapshot backend.KernelSnapshot) {
 	changedRepository := a.repo == nil || a.repo.ID != selected.Repository.ID || a.repo.Path != selected.Repository.Path
 	a.applyWorkspaceSnapshot(snapshot, changedRepository)
 	if changedRepository {
+		a.wb.composerAmend = false
+		if a.wb.activePage == wbPageMission {
+			a.wb.activePage = wbPageGraph
+		}
 		a.repoSeq++
 		a.reviewingFile, a.viewingCommit = false, false
 		a.changesList, a.commitsList, a.commitFilesList = nativeListState{}, nativeListState{}, nativeListState{}
@@ -317,6 +323,12 @@ func (a *app) coreReference() (backend.KernelRepositoryReference, bool) {
 	return a.coreSnapshot.Selected.Repository.KernelRepositoryReference, true
 }
 
+func browserAddress(raw string) bool {
+	address, err := url.Parse(raw)
+	return err == nil && (address.Scheme == "https" || address.Scheme == "http") && address.Hostname() != "" && address.User == nil &&
+		strings.IndexFunc(raw, unicode.IsSpace) < 0 && strings.IndexFunc(raw, unicode.IsControl) < 0
+}
+
 func (a *app) receiveCoreEvent(event backend.KernelEvent) {
 	if a.closed {
 		return
@@ -364,7 +376,7 @@ func (a *app) receiveCoreEvent(event backend.KernelEvent) {
 		// MyGo dispatches Shell.OpenExternal on its native main thread. The
 		// visible process owns foreground permission; hidden Electron does not.
 		go func() {
-			opened := open != nil && open(request.URL) == nil
+			opened := open != nil && browserAddress(request.URL) && open(request.URL) == nil
 			if err := core.ReplyExternal(ctx, request.ID, opened); err != nil {
 				a.update(func() {
 					if !a.closed {
@@ -413,6 +425,7 @@ func (a *app) openCoreRepository(path string) {
 				a.opening, a.openErr = false, err
 				return // Original error/recovery popup remains the authority.
 			}
+			a.applyCoreSnapshot(result.Snapshot)
 			a.selectCoreRepository(result.AddedRepositories[0])
 		},
 	})
@@ -436,6 +449,9 @@ func (a *app) selectCoreRepository(reference backend.KernelRepositoryReference) 
 	core := a.core
 	a.opening, a.openErr = true, nil
 	if !a.closed && a.core != nil && !a.quitDeferred {
+		if a.wb.activePage == wbPageMission {
+			a.wb.activePage = wbPageGraph
+		}
 		a.wb.pendingRepoPath = reference.Path
 	}
 	a.runCoreTask(

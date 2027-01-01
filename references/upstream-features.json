@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "upstream_revision": "a95e13a7429f4e7f9e45d7b38a68bc1a3eb972f7",
+  "upstream_revision": "729d4d751cf51ec4db69a34717781896ef3c3b05",
   "source_baseline": {
     "kind": "local-git-baseline",
-    "revision": "a95e13a7429f4e7f9e45d7b38a68bc1a3eb972f7",
+    "revision": "729d4d751cf51ec4db69a34717781896ef3c3b05",
     "remote_content_verified": false,
     "description": "Declared local Git comparison baseline; entries are extracted from working-tree sources. No online upstream identity verification is claimed."
   },
@@ -27,10 +27,10 @@
     "ipc-request": 57,
     "ipc-request-response": 28,
     "menu-event": 87,
-    "popup": 97,
+    "popup": 98,
     "preferences-tab": 9,
     "repository-tab": 2,
-    "url-action": 3
+    "url-action": 4
   },
   "features": [
     {
@@ -2130,6 +2130,14 @@
       "value": "LocalChangesOverwritten"
     },
     {
+      "id": "PopupType:ManageAccountRepositories",
+      "source_file": "app/src/models/popup.ts",
+      "symbol": "PopupType",
+      "member": "ManageAccountRepositories",
+      "category": "popup",
+      "value": "ManageAccountRepositories"
+    },
+    {
       "id": "PopupType:MoveToApplicationsFolder",
       "source_file": "app/src/models/popup.ts",
       "symbol": "PopupType",
@@ -2546,9 +2554,39 @@
       "value": 1
     },
     {
-      "id": "IOAuthAction:oauth",
+      "id": "IOAuthErrorAction:oauth",
       "source_file": "app/src/lib/parse-app-url.ts",
-      "symbol": "IOAuthAction",
+      "symbol": "IOAuthErrorAction",
+      "member": "oauth",
+      "category": "url-action",
+      "union": "URLActionType",
+      "fields": [
+        {
+          "name": "name",
+          "optional": false,
+          "type": "'oauth'"
+        },
+        {
+          "name": "error",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "errorDescription",
+          "optional": false,
+          "type": "string | null"
+        },
+        {
+          "name": "state",
+          "optional": false,
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "IOAuthSuccessAction:oauth",
+      "source_file": "app/src/lib/parse-app-url.ts",
+      "symbol": "IOAuthSuccessAction",
       "member": "oauth",
       "category": "url-action",
       "union": "URLActionType",

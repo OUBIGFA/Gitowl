@@ -4,26 +4,26 @@
   "bundledInputs": [
     {
       "package": "dugite",
-      "version": "3.3.2",
+      "version": "3.3.4",
       "lockfile": "app/package-lock.json",
       "lockKey": "node_modules/dugite",
-      "source": "https://registry.npmjs.org/dugite/-/dugite-3.3.2.tgz",
-      "integrity": "sha512-deO3178Y8uQ0y4Es5eD31PST78nyWskfqLDi+Za5UBHYvdlMMwuFirwShgCuX+8aT3B1BZ6xlr4Bb8j0eq4Bag==",
+      "source": "https://registry.npmjs.org/dugite/-/dugite-3.3.4.tgz",
+      "integrity": "sha512-4G0ghV6udtKabkTEu1qd0LYkpapcncLpLlKpkZYQadV44opsX5VPLgsU6rMg9PbhLNU9QIMxJqyZUf1tjCzSLA==",
       "path": "app/node_modules/dugite/git",
-      "treeSha256": "1dd63e8bd4da78575226d9b6451947a0f0db35163a6654baf11523d4550b904c",
+      "treeSha256": "514c8edb7b8d694947ad98cad342bd852bc16240ba23df219f1ab9f2b4125493",
       "fileCount": 375,
       "delivery": "bundled"
     },
     {
       "package": "@github/copilot-sdk-win32-x64",
-      "version": "1.0.27-preview.1",
+      "version": "1.0.34",
       "lockfile": "app/package-lock.json",
       "lockKey": "node_modules/@github/copilot-sdk-win32-x64",
-      "source": "https://registry.npmjs.org/@github/copilot-sdk-win32-x64/-/copilot-sdk-win32-x64-1.0.27-preview.1.tgz",
-      "integrity": "sha512-YaItpumZwGmq1kgVscVNmO0W401tSJ7JRC5hW8QIynDwgQzADuc9GnrOn8kNQdvPVM8jOfd+H30UUQ9ZE8/7xQ==",
+      "source": "https://registry.npmjs.org/@github/copilot-sdk-win32-x64/-/copilot-sdk-win32-x64-1.0.34.tgz",
+      "integrity": "sha512-d8H8C/UBgx06JILbn+AaxpjNlygi2M48T4rHBufiDYHZIeqdGkNk4Idh9dDAYM/Vze1QXS75I7kgzoBa+p49qw==",
       "path": "app/node_modules/@github/copilot-sdk-win32-x64",
-      "treeSha256": "6095af2b8a4233aab175e90e5430ae703311ee0a4905a45ed2bfe06c11aca9cc",
-      "fileCount": 87,
+      "treeSha256": "88168103534a07af4a03bc1fa6c939b74f9c287c6c1b2a8264962937f610fdfe",
+      "fileCount": 102,
       "delivery": "on-demand"
     }
   ],
@@ -69,13 +69,13 @@
     "licenseSha256": "ed34dd8e3f0a78dbaf00d0444ce8e285b015b765379c2e17880455f70370f8e9"
   },
   "git": {
-    "dugiteVersion": "3.3.2",
+    "dugiteVersion": "3.3.4",
     "archive": {
-      "name": "dugite-native-v2.56.0-a44aeca-windows-x64.tar.gz",
-      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.0-2/dugite-native-v2.56.0-a44aeca-windows-x64.tar.gz",
-      "checksum": "f1e17876337d7be143e5d51976da36643d65528125cfbc14d57f171de0fd5f14"
+      "name": "dugite-native-v2.56.1-43cd244-windows-x64.tar.gz",
+      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-windows-x64.tar.gz",
+      "checksum": "1f5d4b9bea63233fdf76edd66b5b9555da12e5ca6769fc5bed2937a7d9bd4725"
     },
-    "executableSha256": "20d0dde30a65afb6e5810a883700a94dcd77fbf3b44b32868d45bf7c9b30137c",
+    "executableSha256": "177bc8a9af84fa3a400c694c975fda731d048279c074e1a93947ce8b067ebb48",
     "source": "https://github.com/desktop/dugite-native",
     "license": "GPL-2.0 and bundled third-party notices",
     "licenseSha256": "454649ddc02b5cc098513cea28db6592b45ac0a906386287c4d48cf8dbde651c"
@@ -93,6 +93,17 @@
         {
           "path": "third_party/licenses/native/github.com_ProtonMail_go-crypto-PATENTS",
           "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+        }
+      ]
+    },
+    {
+      "module": "github.com/cespare/xxhash/v2",
+      "version": "v2.3.0",
+      "source": "https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0",
+      "licenses": [
+        {
+          "path": "third_party/licenses/native/github.com_cespare_xxhash_v2-LICENSE.txt",
+          "sha256": "f566a9f97bacdaf00d9f21dd991e81dc11201c4e016c86b470799429a1c9a79c"
         }
       ]
     },
@@ -131,8 +142,8 @@
     },
     {
       "module": "github.com/ebitengine/purego",
-      "version": "v0.11.1",
-      "source": "https://pkg.go.dev/github.com/ebitengine/purego@v0.11.1",
+      "version": "v0.11.3",
+      "source": "https://pkg.go.dev/github.com/ebitengine/purego@v0.11.3",
       "licenses": [
         {
           "path": "third_party/licenses/native/github.com_ebitengine_purego-LICENSE",
@@ -153,8 +164,8 @@
     },
     {
       "module": "github.com/github/copilot-sdk/go",
-      "version": "v1.0.27-preview.1",
-      "source": "https://pkg.go.dev/github.com/github/copilot-sdk/go@v1.0.27-preview.1",
+      "version": "v1.0.34",
+      "source": "https://pkg.go.dev/github.com/github/copilot-sdk/go@v1.0.34",
       "licenses": [
         {
           "path": "third_party/licenses/native/github.com_github_copilot-sdk_go-LICENSE",
@@ -164,8 +175,8 @@
     },
     {
       "module": "github.com/go-logr/logr",
-      "version": "v1.4.3",
-      "source": "https://pkg.go.dev/github.com/go-logr/logr@v1.4.3",
+      "version": "v1.4.4",
+      "source": "https://pkg.go.dev/github.com/go-logr/logr@v1.4.4",
       "licenses": [
         {
           "path": "third_party/licenses/native/github.com_go-logr_logr-LICENSE",
@@ -197,8 +208,8 @@
     },
     {
       "module": "github.com/google/jsonschema-go",
-      "version": "v0.4.2",
-      "source": "https://pkg.go.dev/github.com/google/jsonschema-go@v0.4.2",
+      "version": "v0.4.3",
+      "source": "https://pkg.go.dev/github.com/google/jsonschema-go@v0.4.3",
       "licenses": [
         {
           "path": "third_party/licenses/native/github.com_google_jsonschema-go-LICENSE",
@@ -230,8 +241,8 @@
     },
     {
       "module": "github.com/klauspost/compress",
-      "version": "v1.18.6",
-      "source": "https://pkg.go.dev/github.com/klauspost/compress@v1.18.6",
+      "version": "v1.20.3",
+      "source": "https://pkg.go.dev/github.com/klauspost/compress@v1.20.3",
       "licenses": [
         {
           "path": "third_party/licenses/native/github.com_klauspost_compress-LICENSE",
@@ -263,8 +274,8 @@
     },
     {
       "module": "go.opentelemetry.io/auto/sdk",
-      "version": "v1.1.0",
-      "source": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.1.0",
+      "version": "v1.2.1",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.2.1",
       "licenses": [
         {
           "path": "third_party/licenses/native/go.opentelemetry.io_auto_sdk-LICENSE",
@@ -274,34 +285,45 @@
     },
     {
       "module": "go.opentelemetry.io/otel",
-      "version": "v1.35.0",
-      "source": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.35.0",
+      "version": "v1.47.0",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.47.0",
       "licenses": [
         {
           "path": "third_party/licenses/native/go.opentelemetry.io_otel-LICENSE",
-          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
+        }
+      ]
+    },
+    {
+      "module": "go.opentelemetry.io/otel/log",
+      "version": "v1.47.0",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.47.0",
+      "licenses": [
+        {
+          "path": "third_party/licenses/native/go.opentelemetry.io_otel_log-LICENSE",
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
         }
       ]
     },
     {
       "module": "go.opentelemetry.io/otel/metric",
-      "version": "v1.35.0",
-      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.35.0",
+      "version": "v1.47.0",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.47.0",
       "licenses": [
         {
           "path": "third_party/licenses/native/go.opentelemetry.io_otel_metric-LICENSE",
-          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
         }
       ]
     },
     {
       "module": "go.opentelemetry.io/otel/trace",
-      "version": "v1.35.0",
-      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.35.0",
+      "version": "v1.47.0",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.47.0",
       "licenses": [
         {
           "path": "third_party/licenses/native/go.opentelemetry.io_otel_trace-LICENSE",
-          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
         }
       ]
     },
@@ -400,19 +422,19 @@
   "lockfiles": [
     {
       "path": "package-lock.json",
-      "sha256": "8d82979cbd9ade4ca7af39cfd5fb40060dc0e1dcbaed49254441a149c9019e6f"
+      "sha256": "8bbafd50b6cdfe764f414a576569f817daff296848d9e3da368469c0b8da2397"
     },
     {
       "path": "app/package-lock.json",
-      "sha256": "01b83ad92949f1b86eb88016205ed51e2ae0189e49ce46ad2b0d05ee3de0554b"
+      "sha256": "217c06f8aec35054cf547e79ab1423cc7f55bf12a362bf6710fd37bb4c90dd28"
     },
     {
       "path": "app/native/go.mod",
-      "sha256": "a09f7df933ea4ae443c4a3bbc642f1e02f39fc55594ece560b3cef477c10aaff"
+      "sha256": "409844ad7cc877ca3b782e2b4758789f7b8767df532ea3fef72d02fb64b7b12a"
     },
     {
       "path": "app/native/go.sum",
-      "sha256": "7751b92b98c4cf72dd55ad2bab432e56915315e95846e37ee4a184fc188366e5"
+      "sha256": "965ed1c9efc42c112b00a004a7404d8addd440edc3776f7adbb1ac5e986486b9"
     }
   ]
 }

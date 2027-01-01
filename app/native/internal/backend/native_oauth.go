@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -49,6 +50,31 @@ func (n *NativeOwner) readOAuthConfig() error {
 	}
 	return nil
 }
+func supportsRenewableSignIn(ctx context.Context, client *http.Client, endpoint string) bool {
+	if endpoint == "https://api.github.com" {
+		return true
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, http.MethodHead, strings.TrimRight(endpoint, "/")+"/meta", nil)
+	if err != nil {
+		return false
+	}
+	response, err := client.Do(request)
+	if err != nil {
+		return false
+	}
+	defer response.Body.Close()
+	version := strings.Split(response.Header.Get("X-GitHub-Enterprise-Version"), ".")
+	if response.StatusCode != http.StatusOK || len(version) != 3 {
+		return false
+	}
+	major, majorErr := strconv.ParseUint(version[0], 10, 32)
+	minor, minorErr := strconv.ParseUint(version[1], 10, 32)
+	_, patchErr := strconv.ParseUint(version[2], 10, 32)
+	return majorErr == nil && minorErr == nil && patchErr == nil && (major > 3 || major == 3 && minor >= 23)
+}
+
 func (n *NativeOwner) beginSignIn(ctx context.Context, endpoint string) error {
 	if endpoint == "" {
 		endpoint = "https://api.github.com"
@@ -65,14 +91,21 @@ func (n *NativeOwner) beginSignIn(ctx context.Context, endpoint string) error {
 		return err
 	}
 	n.oauthPending = &nativeOAuthPending{hex.EncodeToString(nonce[:]), endpoint, time.Now().Add(10 * time.Minute)}
-	query := url.Values{"client_id": {n.oauthConfig.ClientID}, "scope": {"repo user workflow"}, "state": {n.oauthPending.state}}
+	query := url.Values{"client_id": {n.oauthConfig.ClientID}, "scope": {"repo user workflow"}, "state": {n.oauthPending.state}, "prompt": {"select_account"}}
 	n.state.SignIn = &KernelSignIn{Kind: "Authentication", Loading: true, Endpoint: &endpoint}
 	n.interactionID++
 	id := n.interactionID
 	n.state.CurrentPopup = &KernelPopupPresentation{ID: &id, Type: "SignIn", Supported: true}
 	n.state.Popups = []KernelPopup{{ID: &id, Type: "SignIn"}}
 	n.publish()
-	if err := n.openExternal(ctx, html+"/login/oauth/authorize?"+query.Encode()); err != nil {
+	if supportsRenewableSignIn(ctx, n.httpClient, endpoint) {
+		query.Set("scope", query.Get("scope")+" offline_access")
+	}
+	if err = ctx.Err(); err == nil {
+		err = n.openExternal(ctx, html+"/login/oauth/authorize?"+query.Encode())
+	}
+	if err != nil {
+		n.oauthPending = nil
 		n.state.SignIn.Loading = false
 		message := err.Error()
 		n.state.SignIn.Error = &message
@@ -128,7 +161,7 @@ func (n *NativeOwner) saveCredential(account nativeAccount, credential nativeCre
 	}
 	return mygo.Secrets.Service(credentialService(n.credentialNamespace, account.Endpoint)).Set(account.Login, []byte(value))
 }
-func (n *NativeOwner) finishSignIn(ctx context.Context, raw string) error {
+func (n *NativeOwner) finishSignIn(ctx context.Context, raw string) (resultErr error) {
 	u, err := url.Parse(raw)
 	if err != nil {
 		return err
@@ -138,6 +171,19 @@ func (n *NativeOwner) finishSignIn(ctx context.Context, raw string) error {
 		return errors.New("OAuth callback does not match the pending sign-in")
 	}
 	n.oauthPending = nil
+	defer func() {
+		if resultErr != nil && n.state.SignIn != nil {
+			n.state.SignIn.Loading = false
+			message := resultErr.Error()
+			n.state.SignIn.Error = &message
+		}
+	}()
+	if reason := u.Query().Get("error"); reason != "" {
+		if description := strings.TrimSpace(u.Query().Get("error_description")); description != "" {
+			return errors.New(description)
+		}
+		return errors.New(reason)
+	}
 	code := u.Query().Get("code")
 	if code == "" {
 		return errors.New("OAuth callback has no authorization code")

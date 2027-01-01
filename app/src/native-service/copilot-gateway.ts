@@ -106,6 +106,14 @@ function loginStepMetadata(step: CopilotLoginStep): CopilotLoginStep {
   switch (step.kind) {
     case 'open-url':
       return { kind: step.kind, url: step.url }
+    case 'device-code':
+      return {
+        kind: step.kind,
+        userCode: step.userCode,
+        verificationUri: step.verificationUri,
+        expiresIn: step.expiresIn,
+        interval: step.interval,
+      }
     case 'input-required':
       return { kind: step.kind, prompt: step.prompt }
     case 'awaiting':

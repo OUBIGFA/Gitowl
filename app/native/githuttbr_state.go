@@ -94,6 +94,7 @@ type githuttbrWorkbenchState struct {
 	// selected at once while the backend switches, so a click never looks
 	// ignored; the arriving snapshot (or a failure) clears it.
 	pendingRepoPath string
+	firstRepoTab    int
 
 	// Commit composer helpers.
 	composerScope string

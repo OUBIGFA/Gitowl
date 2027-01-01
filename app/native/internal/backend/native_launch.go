@@ -7,33 +7,96 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/OUBIGFA/Gitowl/app/native/internal/hosting"
 )
 
-func (n *NativeOwner) cloneForm(remote, branch string) {
-	choices := []KernelDialogChoice{{ID: "", Label: "settings.option.unassigned"}}
-	for _, a := range n.accounts {
-		choices = append(choices, KernelDialogChoice{ID: a.Endpoint + "\n" + a.Login, Label: a.Login + " · " + a.Endpoint})
+func (n *NativeOwner) githubPage(remote string) string {
+	var servers []hosting.HostServer
+	for _, account := range n.accounts {
+		if origin, err := htmlEndpoint(account.Endpoint); err == nil {
+			servers = append(servers, hosting.HostServer{Kind: hosting.ProviderGitHub, BaseURL: origin})
+		}
 	}
-	n.form("CloneRepository", "repositoryDialog.CloneRepository", []KernelDialogField{nativeField("url", "repositoryDialog.url", remote), nativeField("path", "repositoryDialog.path", ""), nativeField("branch", "native.cloneBranch", branch), {ID: "account", LabelKey: "settings.account", Kind: "select", Value: "", Choices: choices}})
+	target, ok := hosting.ParseRemote(remote, servers)
+	if !ok || target.Kind != hosting.ProviderGitHub || strings.ContainsAny(target.Owner+target.Repo, "/\\?# \r\n\t") {
+		return ""
+	}
+	for _, part := range []string{target.Owner, target.Repo} {
+		if part == "" || part == "." || part == ".." {
+			return ""
+		}
+	}
+	return "https://" + target.Host + "/" + url.PathEscape(target.Owner) + "/" + url.PathEscape(target.Repo)
 }
 
-func (n *NativeOwner) clone(ctx context.Context, remote, path, branch, assignment string) (*KernelAccountIdentity, error) {
-	var identity *KernelAccountIdentity
-	if assignment != "" {
-		endpoint, login, ok := strings.Cut(assignment, "\n")
-		if !ok {
-			return nil, errors.New("invalid clone account")
-		}
-		identity = &KernelAccountIdentity{Endpoint: endpoint, Login: login}
+func (n *NativeOwner) githubDestination(action string) (string, string) {
+	if n.state.Selected == nil || n.state.Selected.Refreshing {
+		return "", ""
 	}
+	remote, branch, tracked := strings.Cut(n.status.Upstream, "/")
+	branchAction := action == "branch-on-github" || action == "compare-on-github"
+	if branchAction {
+		if !tracked || branch == "" || n.status.Branch == "" || n.status.Head == "" {
+			return "", ""
+		}
+	} else if !tracked {
+		remote = "origin"
+		if names := strings.Fields(string(n.metadata.remotes)); len(names) == 1 {
+			remote = names[0]
+		}
+	}
+	page := n.metadata.github[remote]
+	if page == "" {
+		return "", ""
+	}
+	switch action {
+	case "create-issue-in-repository-on-github":
+		page += "/issues/new/choose"
+	case "branch-on-github":
+		page += "/tree/" + url.PathEscape(branch)
+	case "compare-on-github":
+		page += "/compare/" + url.PathEscape(branch)
+	}
+	return remote, page
+}
+
+func (n *NativeOwner) repositoryForm(kind string, fields []KernelDialogField) {
+	if len(n.accounts) > 0 {
+		choices := []KernelDialogChoice{{ID: "", Label: "settings.option.unassigned"}}
+		for _, account := range n.accounts {
+			choices = append(choices, KernelDialogChoice{ID: account.Endpoint + "\n" + account.Login, Label: account.Login + " · " + account.Endpoint})
+		}
+		fields = append(fields, KernelDialogField{ID: "account", LabelKey: "settings.account", Kind: "select", Value: "", Choices: choices})
+	}
+	n.form(kind, "repositoryDialog."+kind, fields)
+}
+
+func (n *NativeOwner) cloneForm(remote, branch string) {
+	n.repositoryForm("CloneRepository", []KernelDialogField{nativeField("url", "repositoryDialog.url", remote), nativeField("path", "repositoryDialog.path", ""), nativeField("branch", "native.cloneBranch", branch)})
+}
+
+func (n *NativeOwner) repositoryAccount(assignment string) (*KernelAccountIdentity, error) {
+	if assignment == "" {
+		return nil, nil
+	}
+	for _, account := range n.accounts {
+		if assignment == account.Endpoint+"\n"+account.Login {
+			return &KernelAccountIdentity{Endpoint: account.Endpoint, Login: account.Login}, nil
+		}
+	}
+	return nil, errors.New("assigned account requires sign-in")
+}
+
+func (n *NativeOwner) clone(ctx context.Context, remote, path, branch string, identity *KernelAccountIdentity) error {
 	env, err := n.gitCredentialEnvironment(ctx, nil, identity)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	args := []string{"clone"}
 	if branch != "" {
 		if _, err := n.git.Global(ctx, "check-ref-format", "--branch", branch); err != nil {
-			return nil, err
+			return err
 		}
 		args = append(args, "--branch", branch)
 	}
@@ -42,7 +105,7 @@ func (n *NativeOwner) clone(ctx context.Context, remote, path, branch, assignmen
 		_, err := n.git.GlobalWithEnvironment(ctx, env, args...)
 		return err
 	})
-	return identity, err
+	return err
 }
 
 // Keep Desktop's documented openRepo/branch/PR URL shape. Resolve registered

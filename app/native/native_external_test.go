@@ -11,6 +11,17 @@ import (
 	"github.com/OUBIGFA/Gitowl/app/native/internal/backend"
 )
 
+func TestBrowserOnlyAcceptsWebAddresses(t *testing.T) {
+	for _, raw := range []string{"file:///example", "ms-settings:notifications", "https://user@example.org", "https:///missing", "https://example.org/a b", "https://example.org/\n"} {
+		if browserAddress(raw) {
+			t.Errorf("unexpected browser address %q", raw)
+		}
+	}
+	if !browserAddress("https://example.org/path?q=a%20b") || !browserAddress("http://localhost:8080") {
+		t.Fatal("valid web address rejected")
+	}
+}
+
 func TestKernelBrowserRequestUsesVisibleHostAndReportsOpenResult(t *testing.T) {
 	for _, openError := range []error{nil, errors.New("system browser unavailable")} {
 		t.Run(map[bool]string{true: "opened", false: "failed"}[openError == nil], func(t *testing.T) {

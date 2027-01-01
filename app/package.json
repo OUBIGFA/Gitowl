@@ -3,7 +3,7 @@
   "productName": "GitHub Desktop",
   "bundleID": "com.github.GitHubClient",
   "companyName": "GitHub, Inc.",
-  "version": "3.6.11-beta1",
+  "version": "4.0.2-beta1",
   "main": "./main.js",
   "repository": {
     "type": "git",
@@ -31,7 +31,7 @@
     "file:../vendor/windows-argv-parser": true
   },
   "overrides": {
-    "minimatch@>=7.0.0": "11.0.9",
+    "minimatch@>=7.0.0": "11.0.31",
     "@github/copilot-sdk": {
       "zod": "4.6.6"
     }
@@ -40,7 +40,7 @@
     "@anthropic-ai/sdk": "1.6.0",
     "@floating-ui/react-dom": "^2.1.2",
     "@github/alive-client": "^1.2.0",
-    "@github/copilot-sdk": "1.0.27-preview.1",
+    "@github/copilot-sdk": "1.0.34",
     "@google/genai": "3.0.0",
     "@imagemagick/magick-wasm": "0.0.46",
     "@xterm/xterm": "^5.5.0",
@@ -58,8 +58,8 @@
     "desktop-notifications": "file:../vendor/desktop-notifications",
     "desktop-trampoline": "file:../vendor/desktop-trampoline",
     "dexie": "^4.4.6",
-    "dompurify": "^3.4.17",
-    "dugite": "^3.3.2",
+    "dompurify": "^3.5.0",
+    "dugite": "3.3.4",
     "electron-window-state": "^5.0.3",
     "event-kit": "^2.0.0",
     "focus-trap-react": "^8.1.0",

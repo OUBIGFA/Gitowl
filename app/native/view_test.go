@@ -419,6 +419,39 @@ func TestPreviewKindsUseProductionNativeView(t *testing.T) {
 	}
 }
 
+func TestBinaryPreviewOffersOnlyCurrentRevealAction(t *testing.T) {
+	for _, kind := range []string{"file", "historyFile"} {
+		a := newApp(nil, nil)
+		t.Cleanup(a.close)
+		file := backend.File{Path: "asset.bin"}
+		a.status, a.changeIndex = &backend.Status{Files: []backend.File{file}}, 0
+		if kind == "historyFile" {
+			a.tab, a.commitFileIndex = historyTab, 0
+			a.commits, a.commitIndex = []backend.Commit{{SHA: "deadbeef"}}, 0
+			a.changeset = &backend.Changeset{Files: []backend.File{file}}
+		}
+		a.preview, _ = preparePreview(backend.Diff{Kind: "binary"}, file.Path)
+		menu := backend.KernelWorkspaceMenu{Target: backend.KernelWorkspaceMenuTarget{Kind: kind, ID: file.Path}, Items: []backend.KernelWorkspaceMenuItem{{LabelKey: "native.revealFile", Enabled: true}}}
+		a.coreSnapshot = &backend.KernelSnapshot{Workspace: &backend.KernelWorkspace{Menus: []backend.KernelWorkspaceMenu{menu}}}
+		tester := ui.NewTester(func(c *ui.Context) {
+			setWorkspaceTheme(c)
+			a.previewView(c, locales.In(c.Locale()), 360)
+		}, 360, 200)
+		tester.SetLocale("en")
+		tester.Frame()
+		label := workspaceLabel("en", "native.revealFile")
+		if _, found := tester.AccessByRole(ui.RoleButton, label); !found {
+			t.Fatalf("no reveal action for %s", kind)
+		}
+		saveDesignEvidence(t, tester, "binary-"+kind+".png")
+		a.coreSnapshot.Workspace.Menus = nil
+		tester.Frame()
+		if _, found := tester.AccessByRole(ui.RoleButton, label); found {
+			t.Fatal("stale menu still available")
+		}
+	}
+}
+
 func TestPatchParsingRejectsInvalidAndPreservesAllParts(t *testing.T) {
 	invalid := "not a patch"
 	if _, err := preparePreview(backend.Diff{Kind: "text", Text: &invalid}, "file.txt"); err == nil {

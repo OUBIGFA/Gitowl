@@ -1417,6 +1417,14 @@ export class Dispatcher {
     return this.appStore._updateRepositoryAccount(repository, login)
   }
 
+  public updateAccountRepositories(
+    account: Account,
+    shown: ReadonlySet<number>,
+    selected: ReadonlySet<number>
+  ) {
+    return this.appStore._updateAccountRepositories(account, shown, selected)
+  }
+
   /** Resolve an account, prompting only for a user-initiated operation. */
   public ensureRepositoryAccount(repository: Repository) {
     return this.appStore._ensureRepositoryAccount(repository)

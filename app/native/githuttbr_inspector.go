@@ -229,11 +229,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 
 		// Optional description disclosure + amend toggle. A narrow inspector
 		// wraps the toggle to its own line instead of clipping its label.
-		descRow := ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8)
-		if narrowW {
-			descRow.Wrap()
-		}
-		descRow.Children(func() {
+		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Wrap().Children(func() {
 			chev := "chevron-right"
 			if a.descriptionOpen {
 				chev = "chevron-down"

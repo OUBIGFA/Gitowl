@@ -251,6 +251,7 @@ func (a *app) showOpen() {
 		return
 	}
 	a.openSeq++
+	a.wb.pendingRepoPath = ""
 	a.openModal, a.openErr, a.browseErr = true, nil, nil
 	if a.repo != nil {
 		a.pathDraft = a.repo.Path
@@ -262,6 +263,7 @@ func (a *app) cancelOpen() {
 	a.browseSeq++
 	if a.opening {
 		a.openSeq++
+		a.wb.pendingRepoPath = ""
 		if a.openCancel != nil {
 			a.openCancel()
 		}

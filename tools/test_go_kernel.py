@@ -42,7 +42,8 @@ def main():
     env['MYGO_NATIVE_SQLITECORE'] = str(ROOT / sqlite['localPath'])
     env['GITOWL_MAGICK'] = str(ROOT / 'output/native-runtime/backend/imagemagick/magick.exe')
     env['GITOWL_TEST_GIT'] = str(ROOT / 'output/native-runtime/backend/git/cmd/git.exe')
-    env['GITOWL_COPILOT_ARCHIVE'] = str(ROOT / '.local/downloads/copilot-sdk-win32-x64-1.0.27-preview.1.tgz')
+    copilot = next(item for item in manifest['bundledInputs'] if item['package'] == '@github/copilot-sdk-win32-x64')
+    env['GITOWL_COPILOT_ARCHIVE'] = str(ROOT / '.local/downloads' / copilot['source'].rsplit('/', 1)[-1])
     env['GITOWL_COPILOT_MANIFEST'] = str(ROOT / 'output/native-runtime/backend/copilot-runtime.json')
     for key in ['GITOWL_KERNEL_ENTRY', 'GITOWL_KERNEL_NODE', 'GITOWL_NODE_RUNTIME', 'GITOWL_NATIVE_RUNTIME']:
         env.pop(key, None)

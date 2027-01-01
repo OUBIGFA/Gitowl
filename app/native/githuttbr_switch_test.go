@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -9,8 +10,150 @@ import (
 	"time"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/backend"
+	"github.com/OUBIGFA/Gitowl/app/native/locales"
 	"github.com/egoist/mygo/ui"
 )
+
+func TestWorkbenchNavigationMenu(t *testing.T) {
+	now := time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)
+	app := designEvidenceApp(t, now, "changes")
+	populateRichWorkbenchState(app, now)
+	tester := designEvidenceTester(app, 900, 620, "zh-Hans", false)
+	app.wb.repoSwitcherQuery = "previous"
+	app.executeWorkbenchAction("show-repository-list")
+	tester.Frame()
+	tester.Advance(time.Second)
+	if !app.wb.repoSwitcherOpen || app.wb.repoSwitcherQuery != "" {
+		t.Error("Ctrl+T did not open a fresh repository switcher")
+	}
+	saveDesignEvidence(t, tester, "menu-switcher.png")
+	app.wb.repoSwitcherOpen = false
+	tester.Frame()
+	app.executeWorkbenchAction("compare-to-branch")
+	tester.Frame()
+	tester.Advance(time.Second)
+	if app.wb.activePage != wbPageCompare || !app.wb.proOpen {
+		t.Error("comparison menu did not reveal the comparison page")
+	}
+	visibleControl(t, tester, nativeDialogLabel("zh-Hans", "workbench.compareRun"), 900, 620)
+	saveDesignEvidence(t, tester, "menu-compare.png")
+}
+
+func TestPendingRepositoryTabStaysVisible(t *testing.T) {
+	a := newApp(nil, nil)
+	defer a.close()
+	a.ensureWorkbenchInitialized()
+	snapshot := &backend.KernelSnapshot{}
+	for index := 0; index < 9; index++ {
+		name := fmt.Sprintf("%d-very-long-repository-name-for-the-tab-bar", index)
+		snapshot.Repositories = append(snapshot.Repositories, backend.KernelRepository{
+			Name: name, Local: &backend.KernelRepositoryLocal{ChangedFiles: 127},
+			KernelRepositoryReference: backend.KernelRepositoryReference{ID: index + 1, Path: filepath.Join("C:/fixture", name)},
+		})
+	}
+	a.coreSnapshot = snapshot
+	for _, locale := range []string{"zh-Hans", "zh-Hant", "en"} {
+		for _, width := range []int{620, 721, 722, 900, 1021, 1022, 1180, 1920} {
+			for _, dark := range []bool{false, true} {
+				tester := ui.NewTester(func(c *ui.Context) {
+					setWorkspaceTheme(c)
+					a.githuttbrRepoTabBar(c, locales.In(c.Locale()), workspaceColorsFor(c), float32(width))
+				}, width, 48)
+				tester.SetTitleBar(ui.TitleBar{Height: 48, Right: 138})
+				tester.SetLocale(locale)
+				tester.SetDark(dark)
+				if dark {
+					tester.SetPreferences(ui.Preferences{TextScale: 1.25})
+				}
+				for _, index := range []int{8, 0, 4} {
+					repo := snapshot.Repositories[index]
+					a.wb.pendingRepoPath = repo.Path
+					tester.Frame()
+					tab, found := tester.AccessByRole(ui.RoleButton, repo.Name)
+					add, _ := tester.AccessByRole(ui.RoleButton, locales.In(locale).OpenRepository())
+					switcher, _ := tester.AccessByRole(ui.RoleButton, nativeDialogLabel(locale, "workbench.repoSwitcher"))
+					palette, _ := tester.AccessByRole(ui.RoleButton, nativeDialogLabel(locale, "workbench.commandPalette"))
+					const rounding = 0.001
+					if !found || tab.Value != locales.In(locale).CurrentPage() || tab.Bounds.W < 72 || tab.Bounds.X+tab.Bounds.W+4 > add.Bounds.X+rounding ||
+						add.Bounds.W < compactHeight-rounding || add.Bounds.X+add.Bounds.W+4 > switcher.Bounds.X+rounding || switcher.Bounds.W < compactHeight-rounding ||
+						switcher.Bounds.X+switcher.Bounds.W+4 > palette.Bounds.X+rounding || palette.Bounds.W < compactHeight-rounding || palette.Bounds.X+palette.Bounds.W > float32(width-138-12)+rounding {
+						t.Fatalf("%s/%d/%d dark=%v: tab %+v add %+v switcher %+v palette %+v", locale, width, index, dark, tab.Bounds, add.Bounds, switcher.Bounds, palette.Bounds)
+					}
+					if index == 8 {
+						saveDesignEvidence(t, tester, fmt.Sprintf("pending-%s-%d-%v.png", locale, width, dark))
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestRepositoryTabsFollowImportAndCreation(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(root, "empty.gitconfig"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kernel, err := backend.NewNativeKernel(ctx, git, filepath.Join(root, "profile"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer kernel.Close()
+	var paths []string
+	for _, name := range []string{"api", "desktop", "client", "web", "tools", "mobile", "imported-project"} {
+		path := filepath.Join(root, name)
+		if out, err := exec.Command(git, "init", "-b", "main", path).CombinedOutput(); err != nil {
+			t.Fatalf("%s %v", out, err)
+		}
+		paths = append(paths, path)
+	}
+	added, err := kernel.AddRepositories(ctx, paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected, err := kernel.SelectRepository(ctx, added.AddedRepositories[6])
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := newApp(nil, nil)
+	defer app.close()
+	app.core = kernel
+	app.ensureWorkbenchInitialized()
+	check := func(result backend.KernelResult, name string) {
+		t.Helper()
+		app.wb.activePage = wbPageMission
+		app.applyCoreSnapshot(result.Snapshot)
+		if app.repo == nil || app.repo.Name != name || app.wb.activePage == wbPageMission {
+			t.Errorf("expected %s workspace, got %v on %s", name, app.repo, app.wb.activePage)
+		}
+		for _, width := range []int{680, 900, 1180} {
+			tester := ui.NewTester(func(c *ui.Context) {
+				setWorkspaceTheme(c)
+				app.githuttbrRepoTabBar(c, locales.In(c.Locale()), workspaceColorsFor(c), float32(width))
+			}, width, 48)
+			tester.SetTitleBar(ui.TitleBar{Height: 48, Right: 138})
+			tester.SetLocale("en")
+			tester.Frame()
+			if bounds, found := tester.Find(name); !found || bounds.W <= 0 || bounds.X+bounds.W > float32(width-138) {
+				t.Errorf("%s tab not visible at %d: %+v", name, width, bounds)
+			}
+			saveDesignEvidence(t, tester, fmt.Sprintf("tabs-%s-%d.png", name, width))
+		}
+	}
+	check(selected, "imported-project")
+	opened, err := kernel.ExecuteMenu(ctx, "new-repository")
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := kernel.ReplyPopup(ctx, backend.KernelPopupReply{PopupID: *opened.Snapshot.CurrentPopup.ID, Action: "save", Values: map[string]any{"path": root, "name": "new-project"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check(created, "new-project")
+}
 
 // With the real Go owner, the commit graph loads only in the expanded
 // professional workbench and once per Git state there: a draft
@@ -125,6 +268,7 @@ func TestGitHuttBrRepositorySwitchAndGraphReloadUseGitState(t *testing.T) {
 		t.Fatalf("first repository loaded its graph %d times", loads)
 	}
 
+	a.wb.composerAmend = true
 	result, err = core.SetMessage(ctx, added.AddedRepositories[0], backend.KernelMessage{Summary: "draft only"})
 	if err != nil {
 		t.Fatal(err)
@@ -134,6 +278,9 @@ func TestGitHuttBrRepositorySwitchAndGraphReloadUseGitState(t *testing.T) {
 	tt.Frame()
 	if a.wb.graphSeq != loads {
 		t.Fatal("a draft edit reloaded the commit graph")
+	}
+	if !a.wb.composerAmend {
+		t.Fatal("a draft edit cleared the amend selection")
 	}
 
 	a.selectCoreRepository(added.AddedRepositories[1])
@@ -156,6 +303,9 @@ func TestGitHuttBrRepositorySwitchAndGraphReloadUseGitState(t *testing.T) {
 		t.Fatal("a late snapshot replaced the chosen tab")
 	}
 	settle(graphFor(second))
+	if a.wb.composerAmend {
+		t.Fatal("the new repository inherited the previous amend selection")
+	}
 	if a.wb.graphSnap.Graph.Commits[0].Subject != "second start" {
 		t.Fatalf("graph after switch shows %q", a.wb.graphSnap.Graph.Commits[0].Subject)
 	}
