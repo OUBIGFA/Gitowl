@@ -2,7 +2,9 @@ package main
 
 import (
 	"fmt"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/OUBIGFA/Gitowl/app/native/internal/backend"
 	"github.com/OUBIGFA/Gitowl/app/native/locales"
@@ -24,7 +26,7 @@ func TestCoreComposerActionsFitMinimumWorkspace(t *testing.T) {
 			width := 900 - int(projectRailWidth) - 48
 			tt := ui.NewTester(func(c *ui.Context) {
 				setWorkspaceTheme(c)
-				a.commitForm(c, locales.In(c.Locale()))
+				a.commitForm(c, locales.In(c.Locale()), float32(width))
 			}, width, 620)
 			tt.SetLocale(tag)
 			tx := locales.In(tag)
@@ -41,6 +43,103 @@ func TestCoreComposerActionsFitMinimumWorkspace(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestComposerModelStaysInlineOnResize(t *testing.T) {
+	for _, locale := range []string{"en", "zh-Hans", "zh-Hant"} {
+		t.Run(locale, func(t *testing.T) {
+			a := newApp(nil, nil)
+			defer a.close()
+			a.core = &backend.Kernel{}
+			a.repo = &backend.Repository{ID: 1, Path: "C:/view-fixture"}
+			a.ready = true
+			tx := locales.In(locale)
+			commit := &backend.KernelCommitView{Mode: "manual"}
+			a.coreSnapshot = &backend.KernelSnapshot{Selected: &backend.KernelSelected{CommitView: commit}}
+			label := tx.GenerationModel() + " / " + tx.GenerationLanguage()
+			tt := ui.NewTester(func(c *ui.Context) {
+				setWorkspaceTheme(c)
+				width, _ := c.Size()
+				a.commitForm(c, tx, width)
+			}, 620, 760)
+			tt.SetLocale(locale)
+			for _, size := range []struct {
+				width int
+				scale float32
+			}{
+				{620, 1}, {440, 1}, {360, 1}, {359, 1}, {264, 1}, {264, 1.25}, {360, 1.25}, {620, 1.25},
+			} {
+				width := size.width
+				tt.SetSize(width, 760)
+				tt.SetPreferences(ui.Preferences{TextScale: size.scale})
+				for _, state := range []struct{ push, saving, generating, amend bool }{
+					{}, {amend: true}, {push: true}, {saving: true}, {push: true, saving: true}, {push: true, generating: true},
+				} {
+					commit.Amending = state.amend
+					a.windowPreferences.PushAfterCommit, a.savingVersion, a.generating = state.push, state.saving, state.generating
+					action := tx.GenerateMessage()
+					if state.generating {
+						action = tx.StopGeneration()
+					}
+					tt.Frame()
+					model := visibleControl(t, tt, label, width, 760)
+					generate := visibleControl(t, tt, action, width, 760)
+					arrow := visibleControl(t, tt, tx.SaveOptions(), width, 760)
+					compact := float32(width) < 360*size.scale
+					if model.Y != generate.Y || model.Y != arrow.Y || model.X+model.W+4 > generate.X || arrow.W < 26 ||
+						compact && model.W != controlHeight || !compact && model.W < 80 {
+						t.Fatalf("width=%d state=%+v model=%+v generate=%+v arrow=%+v", width, state, model, generate, arrow)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestComposerModelIconOpensChoices(t *testing.T) {
+	a := designEvidenceApp(t, time.Now(), "changes")
+	selection := backend.KernelProviderSelection{ProviderID: "source", ModelID: "model"}
+	name := "Review assistant with a long model name"
+	a.coreSnapshot.CommitGeneration = &backend.KernelGenerationSettings{
+		Source: "custom", Selection: &selection, Language: "auto",
+		Providers:     []backend.Provider{{ProviderSettings: backend.ProviderSettings{ID: selection.ProviderID}, Models: []backend.ProviderModel{{ID: selection.ModelID, Name: name, Enabled: true, Available: true}}}},
+		EnabledModels: []backend.KernelEnabledProviderModel{{KernelProviderSelection: selection, ProviderName: "Local", ModelName: name}},
+	}
+	tt := designEvidenceTester(a, 900, 620, "en", false)
+	tx := locales.In("en")
+	label := tx.GenerationModel() + " / " + tx.GenerationLanguage()
+	button, found := tt.AccessByRole(ui.RoleButton, label)
+	if !found || button.Bounds.W != controlHeight || !strings.Contains(button.Value, name) {
+		t.Fatalf("compact trigger lost the selected model: %+v", button)
+	}
+	if err := tt.Click(label); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(time.Second)
+	saveDesignEvidence(t, tt, "model-open.png")
+	for _, choice := range []string{tx.GenerationModel(), tx.GenerationLanguage()} {
+		visibleControl(t, tt, choice, 900, 620)
+	}
+	tt.Key(0, ui.KeyEscape)
+	tt.Advance(time.Second)
+	if a.coreGenerationChoicesOpen {
+		t.Fatal("Escape did not dismiss the model choices")
+	}
+	tt.Key(0, ui.KeyEnter)
+	if !a.coreGenerationChoicesOpen {
+		t.Fatal("Enter did not reopen the model choices")
+	}
+	tt.Key(0, ui.KeyEscape)
+	if err := tt.Click(locales.Catalog.Format("en", "editorHide", nil)); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Advance(time.Second)
+	wide, found := tt.AccessByRole(ui.RoleButton, label)
+	if !found || wide.Bounds.W <= controlHeight || wide.Value != button.Value {
+		t.Fatalf("widening the pane did not restore the model caption: %+v", wide)
+	}
+	saveDesignEvidence(t, tt, "model-wide.png")
 }
 
 func TestCoreGenerationChoicesRestoreSavedCustomLanguage(t *testing.T) {

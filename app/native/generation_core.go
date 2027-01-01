@@ -142,7 +142,7 @@ type coreGenerationChoice struct {
 
 // Focused review keeps the exact source/language visible in one native opener.
 // Its popover reuses the production controls; generation/save remain direct.
-func (a *app) coreGenerationMenu(c *ui.Context, tx locales.Messages) {
+func (a *app) coreGenerationMenu(c *ui.Context, tx locales.Messages, iconOnly bool) {
 	name, language := tx.CopilotSettings(), tx.GenerationLanguageAutomatic()
 	if settings := a.coreGenerationSettings(); settings != nil {
 		if settings.Source == "custom" {
@@ -162,8 +162,14 @@ func (a *app) coreGenerationMenu(c *ui.Context, tx locales.Messages) {
 	// generate action beside it, chosen rarely and read at a glance.
 	anchor := ui.ButtonBase(c.Key("generation-settings-summary")).Height(controlHeight).Padding(4, 8).Gap(8).AlignItems(ui.Center).Shrink(1).MinWidth(0).MaxWidth(240).
 		Label(tx.GenerationModel() + " / " + tx.GenerationLanguage()).Value(caption).Tooltip(tx.GenerationModel() + " · " + caption)
+	if iconOnly {
+		anchor.Width(controlHeight).Shrink(0).Center()
+	}
 	quietSurface(c, anchor).Children(func() {
 		ui.Icon(c, icons["bot"]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
+		if iconOnly {
+			return
+		}
 		ui.Text(c, caption).FontSize(c.Theme().Rem(textSecondary / textBody)).SingleLine().Shrink(1).MinWidth(0).TextColor(c.Theme().TextMuted)
 		ui.Icon(c, icons["chevron-down"]).FontSize(14).Shrink(0).TextColor(c.Theme().TextMuted)
 	}).OnClick(func() { a.coreGenerationChoicesOpen = !a.coreGenerationChoicesOpen })

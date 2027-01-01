@@ -609,7 +609,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			} else {
 				a.changesOverview(c, tx, colors)
 				if a.commitCapable {
-					a.commitForm(c, tx)
+					a.commitForm(c, tx, width-splitWidth-1-24)
 				}
 			}
 		})

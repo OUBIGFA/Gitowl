@@ -196,6 +196,12 @@ func TestInspectorAmendFitsPane(t *testing.T) {
 				tester.SetDark(scale > 1)
 				tester.SetPreferences(ui.Preferences{TextScale: scale})
 				tester.Frame()
+				tx := locales.In(locale)
+				model := visibleControl(t, tester, tx.GenerationModel()+" / "+tx.GenerationLanguage(), width, 620)
+				generate := visibleControl(t, tester, tx.GenerateMessage(), width, 620)
+				if model.Y != generate.Y || model.X+model.W > generate.X || (model.W == controlHeight) != (width < 340) {
+					t.Fatalf("inspector %s width %d scale %.2f: model=%+v generate=%+v", locale, width, scale, model, generate)
+				}
 				amend, found := tester.AccessByRole(ui.RoleCheckBox, nativeDialogLabel(locale, "workbench.amendCommit"))
 				if !found || amend.Bounds.W <= 0 || amend.Bounds.X+amend.Bounds.W > float32(width-12)+0.01 {
 					t.Errorf("%s width %d scale %.2f: amend outside composer padding: %+v", locale, width, scale, amend.Bounds)

@@ -7,17 +7,10 @@ import (
 
 // The composer stays in the file pane while its diff opens or closes. Its
 // stable parent and keys preserve native editing state through resizing.
-func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
-	width, height := c.Size()
-	narrow := a.isChangesWorkspace() && a.diffPanelLayout.width < 420
-	if a.core != nil && a.repo != nil && a.notebook.width > 0 {
-		rightPane := width - a.nativeRailWidth(c) - 32 - a.notebook.width - 12
-		narrow = rightPane < 460
-	}
-	// Reviewing a file at a short window: the diff is what is being read. The
-	// actions wrap to two rows there, so tighten the spacing above them (every
-	// label stays) to keep a usable code viewport. Padding is unchanged so Save
-	// keeps its exact position when review opens.
+func (a *app) commitForm(c *ui.Context, tx locales.Messages, contentWidth float32) {
+	_, height := c.Size()
+	narrow := contentWidth < c.Theme().Rem(440/textBody)
+	iconOnly := contentWidth < c.Theme().Rem(360/textBody)
 	compact := height < 700
 	tight := height < 660
 	margin, padTop, gap := float32(12), float32(12), float32(8)
@@ -142,21 +135,29 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 		if vm != nil && vm.Mode == "copilot" {
 			selectionCount()
 		}
-		ui.Row(c.Key("composer-actions")).FillWidth().Gap(gap).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(func() {
+		actionPad, actionGap := float32(16), gap
+		if narrow {
+			actionPad, actionGap = 8, 4
+		}
+		ui.Row(c.Key("composer-actions")).FillWidth().Gap(actionGap).AlignItems(ui.Center).Justify(ui.End).Children(func() {
 			if a.core != nil && (vm == nil || vm.Mode != "copilot") {
-				a.coreGenerationMenu(c, tx)
+				a.coreGenerationMenu(c, tx, iconOnly)
 			}
 			ui.Spacer(c)
-			ui.Row(c.Key("composer-primary-actions")).Shrink(0).MinWidth(0).AlignItems(ui.Center).Justify(ui.End).Gap(gap).Children(func() {
+			ui.Row(c.Key("composer-primary-actions")).Shrink(0).MinWidth(0).AlignItems(ui.Center).Justify(ui.End).Gap(actionGap).Children(func() {
 				if vm == nil || vm.Mode != "copilot" {
 					if a.generating {
-						quietButton(c.Key("stop-generation"), tx.StopGeneration(), "x").Height(controlHeight).OnClick(a.stopGeneration)
+						label, icon := tx.StopGeneration(), "x"
+						if narrow {
+							label, icon = tx.Cancel(), ""
+						}
+						quietButton(c.Key("stop-generation"), label, icon).Label(tx.StopGeneration()).Tooltip(tx.StopGeneration()).Height(controlHeight).OnClick(a.stopGeneration)
 					} else {
 						label := tx.GenerateMessage()
 						if narrow {
 							label = tx.GenerateMessageShort()
 						}
-						ui.Button(c.Key("generate-message"), label).Label(tx.GenerateMessage()).Height(actionHeight).Padding(8, 16).FontWeight(500).
+						ui.Button(c.Key("generate-message"), label).Label(tx.GenerateMessage()).Height(actionHeight).Padding(8, actionPad).FontWeight(500).
 							Tooltip(a.generationTooltip(tx)).Disabled(!a.generationActionEnabled()).OnClick(a.requestGeneration)
 					}
 				}
@@ -177,16 +178,23 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 					}
 				}
 				shownSaveLabel := saveLabel
-				if narrow && !a.savingVersion && !saveAndPush && (vm == nil || vm.Mode != "copilot" && !vm.Amending) {
-					shownSaveLabel = tx.SaveVersionShort()
+				if narrow && (vm == nil || vm.Mode != "copilot") {
+					switch {
+					case a.savingVersion:
+						shownSaveLabel = tx.SavingVersionShort()
+					case saveAndPush:
+						shownSaveLabel = tx.SaveVersionAndPushShort()
+					case vm != nil && vm.Amending:
+						shownSaveLabel = tx.AmendShort()
+					default:
+						shownSaveLabel = tx.SaveVersionShort()
+					}
 				}
 				saveTooltip, saveDisabled := tx.SaveVersionTooltip(), !a.canSaveVersion()
 				if saveAndPush {
 					saveTooltip = tx.SaveVersionAndPushTooltip()
 					saveDisabled = saveDisabled || a.coreRemotePending || a.coreSnapshot.Selected.RemoteInProgress
 				}
-				// Save and its advanced options stay together on the right, including
-				// at the minimum width when the model selector wraps above them.
 				ui.Row(c.Key("commit-save-group")).Shrink(0).AlignItems(ui.Center).Gap(8).Children(func() {
 					var save ui.Element
 					if a.core != nil && (vm == nil || vm.Mode != "copilot") {
@@ -211,7 +219,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 					} else {
 						save = ui.PrimaryButton(c.Key("save-version"), shownSaveLabel)
 					}
-					save.Height(actionHeight).Padding(8, 16).FontWeight(600).Label(saveLabel).
+					save.Height(actionHeight).Padding(8, actionPad).FontWeight(600).Label(saveLabel).
 						Tooltip(saveTooltip + " · " + tx.SaveShortcut() + " · " + tx.IncludedFiles(len(a.included))).Disabled(saveDisabled).OnClick(a.saveVersion)
 					if a.coreFocusTarget == "commit-submit" {
 						save.Focus()

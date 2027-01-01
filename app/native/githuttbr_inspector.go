@@ -266,14 +266,10 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 			commitLabel = tx.SaveVersionAndPush()
 		}
 		if a.core != nil && (vm == nil || vm.Mode != "copilot") {
-			genRow := ui.Row(c.Key("wb-commit-gen-row")).FillWidth().Gap(4).AlignItems(ui.Center)
-			if !tightH {
-				genRow.Wrap()
-			}
-			genRow.Children(func() {
-				a.coreGenerationMenu(c, tx)
+			ui.Row(c.Key("wb-commit-gen-row")).FillWidth().Gap(4).AlignItems(ui.Center).Children(func() {
+				a.coreGenerationMenu(c, tx, narrowW)
 				ui.Spacer(c)
-				quietButton(c.Key("wb-ai-gen"), tx.GenerateMessageShort(), "bot").Height(compactHeight).Padding(0, 8).
+				quietButton(c.Key("wb-ai-gen"), tx.GenerateMessageShort(), "").Height(controlHeight).Padding(0, 8).
 					Label(tx.GenerateMessage()).Tooltip(tx.GenerateMessage()).
 					Disabled(!a.generationActionEnabled()).OnClick(a.generateCoreMessage)
 			})

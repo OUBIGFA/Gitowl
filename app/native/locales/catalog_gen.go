@@ -876,6 +876,16 @@ func (msgs Messages) SaveVersionShort() string {
 	return Catalog.Format(msgs.locale, "saveVersionShort", nil)
 }
 
+// AmendShort says "Amend"
+// in the language the app shows.
+func AmendShort() string { return In(i18n.Locale()).AmendShort() }
+
+// AmendShort says "Amend"
+// in the language of msgs.
+func (msgs Messages) AmendShort() string {
+	return Catalog.Format(msgs.locale, "amendShort", nil)
+}
+
 // SaveOptions says "Save options"
 // in the language the app shows.
 func SaveOptions() string { return In(i18n.Locale()).SaveOptions() }
@@ -894,6 +904,16 @@ func SaveVersionAndPush() string { return In(i18n.Locale()).SaveVersionAndPush()
 // in the language of msgs.
 func (msgs Messages) SaveVersionAndPush() string {
 	return Catalog.Format(msgs.locale, "saveVersionAndPush", nil)
+}
+
+// SaveVersionAndPushShort says "Save & push"
+// in the language the app shows.
+func SaveVersionAndPushShort() string { return In(i18n.Locale()).SaveVersionAndPushShort() }
+
+// SaveVersionAndPushShort says "Save & push"
+// in the language of msgs.
+func (msgs Messages) SaveVersionAndPushShort() string {
+	return Catalog.Format(msgs.locale, "saveVersionAndPushShort", nil)
 }
 
 // SaveVersionAndPushTooltip says "Save the selected changes and push the new version to the remote repository"
@@ -944,6 +964,16 @@ func SavingVersion() string { return In(i18n.Locale()).SavingVersion() }
 // in the language of msgs.
 func (msgs Messages) SavingVersion() string {
 	return Catalog.Format(msgs.locale, "savingVersion", nil)
+}
+
+// SavingVersionShort says "Saving"
+// in the language the app shows.
+func SavingVersionShort() string { return In(i18n.Locale()).SavingVersionShort() }
+
+// SavingVersionShort says "Saving"
+// in the language of msgs.
+func (msgs Messages) SavingVersionShort() string {
+	return Catalog.Format(msgs.locale, "savingVersionShort", nil)
 }
 
 // VersionSaved says "Saved local version {sha}"

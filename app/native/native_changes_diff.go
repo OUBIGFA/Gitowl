@@ -95,7 +95,7 @@ func (a *app) fileWorkspace(c *ui.Context, tx locales.Messages, colors workspace
 				}
 			})
 			if a.tab == changesTab && a.commitCapable {
-				a.commitForm(c, tx)
+				a.commitForm(c, tx, layout.width-16)
 			}
 		})
 	}, func() {

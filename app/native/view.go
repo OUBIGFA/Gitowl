@@ -97,7 +97,7 @@ func (a *app) view(c *ui.Context) {
 				// File changes own their stable composer inside the split's first
 				// pane. Other changes flows, such as stash review, retain this one.
 				if a.repo != nil && a.tab == changesTab && a.commitCapable && !fileWorkspace && !editorWorkspace {
-					a.commitForm(c, tx)
+					a.commitForm(c, tx, available)
 				}
 			})
 		})
