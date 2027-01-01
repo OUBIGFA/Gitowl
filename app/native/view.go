@@ -119,12 +119,6 @@ func (a *app) view(c *ui.Context) {
 	}
 }
 
-// githuttbrWorkbenchView is Gitowl's primary native workbench rebuilt on
-// GitHuttBr's Git-first architecture: multi-repo tab bar, dedicated Git action
-// toolbar with Undo/Redo & Tools menu, [Git | Files] sidebar with unified
-// section filtering, multi-lane GPU commit DAG + specialized tool pages,
-// contextual right inspector (WIP staging/composer, commit/stash details),
-// command palette (Ctrl+K), quick repo switcher (Ctrl+J), and status bar.
 func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	a.ensureWorkbenchInitialized()
 	a.syncGitHuttBrGraph()
@@ -141,15 +135,12 @@ func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors 
 	canvasWidth := max(float32(360), width-railW)
 
 	ui.Column(c.Key("wb-root")).Fill().FontWeight(400).Children(func() {
+		a.githuttbrRepoTabBar(c, tx, colors, width)
+		a.workspaceNotices(c, tx)
 		rail := ui.Split(c.Key("workspace-rail-split"), &a.workspaceRailSplit, func() {
 			a.githuttbrSidebarView(c, tx, colors)
 		}, func() {
 			ui.Column(c.Key("workspace-canvas")).Fill().MinWidth(0).Children(func() {
-				a.githuttbrRepoTabBar(c, tx, colors, canvasWidth)
-				if a.repo != nil {
-					a.githuttbrActionToolbar(c, tx, colors, canvasWidth)
-				}
-				a.workspaceNotices(c, tx)
 				ui.Column(c.Key("wb-main-body")).Grow(1).MinHeight(0).FillWidth().Children(func() {
 					switch {
 					case a.repo == nil && a.wb.activePage != wbPageMission:
@@ -162,8 +153,8 @@ func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors 
 					case !a.wb.proOpen:
 						// Basic workbench: changes, save and history beside the
 						// diff and editor. The graph and tool pages stay folded.
-						ui.Column(c.Key("wb-editor-host")).Fill().Padding(4, 12, 8, 12).Children(func() {
-							a.notebookView(c, tx, colors, max(float32(360), canvasWidth-24))
+						ui.Column(c.Key("wb-editor-host")).Fill().Padding(0).Children(func() {
+							a.notebookView(c, tx, colors, max(float32(360), canvasWidth))
 						})
 					case a.wb.inspectorOpen && a.wb.activePage == wbPageGraph && canvasWidth >= wbInspectorMinCanvas:
 						a.githuttbrGraphWithInspector(c, tx, colors, canvasWidth)
@@ -171,11 +162,15 @@ func (a *app) githuttbrWorkbenchView(c *ui.Context, tx locales.Messages, colors 
 						a.githuttbrCenterView(c, tx, colors, canvasWidth)
 					}
 				})
-				a.githuttbrStatusBar(c, tx, colors)
+
 			})
-		}).Fill().SplitReset(workbenchRailWidth).SplitLimits(ui.SplitLimits{FirstMin: 200, FirstMax: a.workspaceRailMaximum})
+		}).Grow(1).FillWidth().MinHeight(0).SplitReset(workbenchRailWidth).SplitLimits(ui.SplitLimits{FirstMin: 200, FirstMax: a.workspaceRailMaximum})
 		if !rail.Changed() {
 			a.saveWorkspaceLayout()
+		}
+		if a.repo != nil {
+			a.githuttbrActionToolbar(c, tx, colors, width)
+			a.historyTrack(c, tx, colors)
 		}
 	})
 
@@ -286,10 +281,10 @@ func (a *app) reviewTabs(c *ui.Context, tx locales.Messages, colors workspaceCol
 		label string
 		tab   int
 	}{{tx.Changes(), changesTab}, {tx.History(), historyTab}} {
-		button := ui.ButtonBase(c.Key(nav.tab)).Height(compactHeight).Padding(4, 12).Gap(8).AlignItems(ui.Center).Label(nav.label)
+		button := ui.ButtonBase(c.Key(nav.tab)).FillHeight().Padding(0, 8).Gap(8).AlignItems(ui.Center).Label(nav.label)
 		quietSurface(c, button)
 		if a.tab == nav.tab {
-			button.Background(colors.selected).TextColor(c.Theme().Text).FontWeight(600).Value(tx.CurrentPage())
+			button.Radius(0).BorderWidth(0, 0, 2, 0).BorderColor(c.Theme().Accent).TextColor(c.Theme().Text).FontWeight(600).Value(tx.CurrentPage())
 		} else {
 			button.TextColor(c.Theme().TextMuted)
 		}
@@ -467,14 +462,14 @@ func (a *app) noProject(c *ui.Context, tx locales.Messages) {
 	if a.missingRepositoryView(c) {
 		return
 	}
-	taskTitle(c, tx.Projects(), "")
-	ui.Column(c).Grow(1).Center().Gap(16).Padding(24).Children(func() {
+	ui.Column(c).Fill().Center().Gap(12).Padding(24).Children(func() {
+		ui.Icon(c, icons["folder-open"]).FontSize(28).TextColor(c.Theme().TextMuted)
 		message := tx.NoRepository()
 		if a.opening {
 			message = tx.LoadingRepository()
 		}
 		ui.Text(c, message).TextColor(c.Theme().TextMuted)
-		quietButton(c.Key("empty-open"), tx.ChooseProject(), "folder-open").Disabled(!a.ready || a.opening).
+		ui.PrimaryButton(c.Key("empty-open"), tx.ChooseProject()).Height(actionHeight).Padding(0, 16).Disabled(!a.ready || a.opening).
 			OnClick(a.showOpen)
 	})
 }
@@ -732,9 +727,6 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 	if selected && file.OldPath != "" {
 		ui.Text(c, tx.PreviousPath(file.OldPath)).TextColor(c.Theme().TextMuted).Margin(0, 0, 12, 0)
 	}
-	if selected {
-		a.diffNavigation(c)
-	}
 	if !inline && a.preview != nil && len(a.preview.patches) > 0 {
 		ui.Row(c.Key("review-options")).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Margin(0, 0, 8, 0).Children(optionsControls)
 	}
@@ -749,6 +741,9 @@ func (a *app) diffPane(c *ui.Context, tx locales.Messages, width float32) {
 		a.previewView(c, tx, width)
 	} else {
 		emptyState(c, tx.SelectFile())
+	}
+	if selected {
+		a.diffNavigation(c)
 	}
 }
 

@@ -23,7 +23,7 @@ func TestShrinkingNotebookKeepsSaveAndChangedRowsVisible(t *testing.T) {
 			tester.Advance(time.Second)
 			tx := locales.In(locale)
 			save := visibleControl(t, tester, tx.SaveVersion(), 884, 611)
-			if save.H != 40 {
+			if save.H != actionHeight || save.Y+save.H > 611-40-12 {
 				t.Fatalf("save button clipped: %+v", save)
 			}
 			visibleControl(t, tester, tx.SaveOptions(), 884, 611)

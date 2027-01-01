@@ -8,109 +8,65 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// githuttbrRepoTabBar renders the top 48 DIP window titlebar containing the
-// Mission Control button, open repository tabs, quick switcher, and open-repo
-// trigger while keeping clear of the native system caption buttons.
 func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors workspaceColors, canvasWidth float32) {
 	t := c.Theme()
 	bar := c.TitleBar()
-	availBar := (canvasWidth - bar.Right - 24) / max(1, c.Preferences().TextScale)
-	narrowBar := availBar < 560
-	maxTabs := 6
-	tabMaxW := float32(180)
-	if narrowBar {
-		maxTabs = 2
-		tabMaxW = 128
-	} else if availBar < 860 {
-		maxTabs = 3
-		tabMaxW = 152
-	}
-	ui.Row(c.Key("wb-repo-tabbar")).Height(max(48, bar.Height)).FillWidth().Shrink(0).
-		Padding(0, bar.Right+12, 0, 12).Gap(4).AlignItems(ui.Center).
-		BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).DragWindow().Children(func() {
-		// Mission Control pill.
+	availBar := (canvasWidth - bar.Right - bar.Left - 32) / max(1, c.Preferences().TextScale)
+	maxTabs := max(1, min(6, int((availBar-432)/128)))
+	ui.Row(c.Key("wb-repo-tabbar")).Height(max(52, bar.Height)).FillWidth().Shrink(0).Padding(0, bar.Right+12, 0, bar.Left+12).Gap(4).AlignItems(ui.Center).Background(colors.rail).DragWindow().Children(func() {
 		mcActive := a.wb.activePage == wbPageMission
-		mcPad := float32(12)
-		if narrowBar {
-			mcPad = 8
+		if a.logo != nil {
+			ui.Image(c, a.logo).Size(20, 20).Fit(ui.Contain).Label(tx.AppName()).Shrink(0).Margin(0, 8, 0, 0)
 		}
-		mcBtn := ui.ButtonBase(c.Key("wb-top-mission")).Height(compactHeight).Padding(0, mcPad).Gap(8).
-			AlignItems(ui.Center).Radius(radiusControl).Label(wbLabel(c, "workbench.tabMissionControl"))
-		quietSurface(c, mcBtn)
+		mission := iconButton(c.Key("wb-top-mission"), wbLabel(c, "workbench.tabMissionControl"), "server").OnClick(func() { a.openWorkbenchPage(wbPageMission) })
 		if mcActive {
-			mcBtn.Background(t.Accent.Alpha(0.14)).TextColor(t.Accent).FontWeight(600)
-		} else {
-			mcBtn.TextColor(t.TextMuted)
+			mission.Background(colors.selected).Value(tx.CurrentPage())
 		}
-		mcBtn.Children(func() {
-			iconCol := t.TextMuted
-			if mcActive {
-				iconCol = t.Accent
-			}
-			ui.Icon(c, icons["server"]).FontSize(14).TextColor(iconCol).Shrink(0)
-			ui.Text(c, wbLabel(c, "workbench.tabMissionControl")).FontSize(t.Rem(textSecondary / textBody)).NoWrap()
-		}).OnClick(func() { a.openWorkbenchPage(wbPageMission) })
 
-		// Tracked repository tabs (up to 6 visible pills + quick switcher).
 		var repos []backend.KernelRepository
 		if a.coreSnapshot != nil {
 			repos = a.coreSnapshot.Repositories
 		}
-		shown := min(len(repos), maxTabs)
-		selectedPath := a.wb.pendingRepoPath
-		if selectedPath == "" && a.repo != nil {
-			selectedPath = a.repo.Path
-		}
-		first := min(a.wb.firstRepoTab, len(repos)-shown)
-		for index, repo := range repos {
-			if samePath(repo.Path, selectedPath) {
-				first = max(index-shown+1, min(index, first))
-				break
+
+		ui.Row(c.Key("repo-track")).Grow(1).MinWidth(0).Justify(ui.Center).AlignItems(ui.Center).Gap(4).Padding(0, 8).Children(func() {
+			shown := min(len(repos), maxTabs)
+			selectedPath := a.wb.pendingRepoPath
+			if selectedPath == "" && a.repo != nil {
+				selectedPath = a.repo.Path
 			}
-		}
-		a.wb.firstRepoTab = first
-		for _, repo := range repos[first : first+shown] {
-			active := !mcActive && samePath(repo.Path, selectedPath)
-			tab := ui.ButtonBase(c.Key("repotab:"+repo.Path)).Height(compactHeight).MaxWidth(tabMaxW).MinWidth(0).Shrink(1).
-				Padding(0, mcPad).Gap(8).AlignItems(ui.Center).Radius(radiusControl).Label(repo.Name).Tooltip(repo.Path)
-			quietSurface(c, tab)
-			if active {
-				tab.Background(colors.selected).TextColor(t.Text).FontWeight(600).Value(tx.CurrentPage())
-			} else {
-				tab.TextColor(t.TextMuted)
-			}
-			tab.Children(func() {
-				ui.Text(c, repo.Name).SingleLine().MinWidth(0).Shrink(1).FontSize(t.Rem(textSecondary / textBody))
-				if repo.Local != nil && repo.Local.ChangedFiles > 0 {
-					countText(c, repo.Local.ChangedFiles, t.Accent)
+			first := min(a.wb.firstRepoTab, len(repos)-shown)
+			for index, repo := range repos {
+				if samePath(repo.Path, selectedPath) {
+					first = max(index-shown+1, min(index, first))
+					break
 				}
-			}).OnClick(func() {
-				a.selectCoreRepository(repo.KernelRepositoryReference)
-			})
-		}
-
-		// Add / Open Repository trigger.
-		iconButton(c.Key("wb-add-repo-tab"), tx.OpenRepository(), "plus").
-			Size(compactHeight, compactHeight).Padding(8).
-			Disabled(!a.ready || a.savingVersion).OnClick(a.showOpen)
-
-		ui.Spacer(c)
-
-		// Quick Repository Switcher (Ctrl+J) + Command Palette (Ctrl+K).
-		if len(repos) > 1 {
-			if availBar < 640 {
-				iconButton(c.Key("wb-repo-switch-btn"), wbLabel(c, "workbench.repoSwitcher"), "folder-open").
-					Size(compactHeight, compactHeight).Padding(8).OnClick(func() {
-					a.wb.repoSwitcherOpen = true
-					a.wb.repoSwitcherQuery = ""
-				})
-			} else {
-				quietButton(c.Key("wb-repo-switch-btn"), wbLabel(c, "workbench.repoSwitcher"), "folder-open").
-					MinHeight(compactHeight).Height(compactHeight).Padding(0, 8).OnClick(func() {
-					a.wb.repoSwitcherOpen = true
-					a.wb.repoSwitcherQuery = ""
+			}
+			a.wb.firstRepoTab = first
+			for _, repo := range repos[first : first+shown] {
+				active := !mcActive && samePath(repo.Path, selectedPath)
+				tab := ui.ButtonBase(c.Key("repotab:"+repo.Path)).Height(36).MaxWidth(168).MinWidth(0).Shrink(1).
+					Padding(0, 10).Gap(6).AlignItems(ui.Center).Radius(radiusControl).Label(repo.Name).Tooltip(repo.Path)
+				quietSurface(c, tab)
+				if active {
+					tab.Background(colors.selected).TextColor(t.Text).FontWeight(600).Value(tx.CurrentPage())
+				} else {
+					tab.TextColor(t.TextMuted)
+				}
+				tab.Children(func() {
+					ui.Text(c, repo.Name).SingleLine().MinWidth(0).Shrink(1).FontSize(t.Rem(textSecondary / textBody))
+					if repo.Local != nil && repo.Local.ChangedFiles > 0 {
+						countText(c, repo.Local.ChangedFiles, t.Accent)
+					}
+				}).OnClick(func() {
+					a.selectCoreRepository(repo.KernelRepositoryReference)
 				})
 			}
+		})
+		if len(repos) > 0 {
+			iconButton(c.Key("wb-add-repo-tab"), tx.OpenRepository(), "plus").Disabled(!a.ready || a.savingVersion).OnClick(a.showOpen)
+		}
+		if len(repos) > 1 {
+			iconButton(c.Key("wb-repo-switch-btn"), wbLabel(c, "workbench.repoSwitcher"), "folder-open").OnClick(func() { a.wb.repoSwitcherOpen = true; a.wb.repoSwitcherQuery = "" })
 		}
 		iconButton(c.Key("wb-top-palette"), wbLabel(c, "workbench.commandPalette"), "search").
 			Size(compactHeight, compactHeight).Padding(8).OnClick(func() {
@@ -118,21 +74,21 @@ func (a *app) githuttbrRepoTabBar(c *ui.Context, tx locales.Messages, colors wor
 			a.wb.paletteQuery = ""
 			a.wb.paletteIndex = 0
 		})
+		iconButton(c.Key("settings"), tx.Settings(), "settings").OnClick(func() { a.showSettings(settingsInterface) })
+		if a.repo != nil {
+			a.coreRemoteControls(c, tx)
+		}
 	})
 }
 
-// githuttbrActionToolbar renders the 44 DIP Git action strip directly below the
-// repository tab bar. The basic workbench shows only the branch menu, sync
-// actions and the professional view toggle; expanding it adds worktrees,
-// Undo/Redo, Branch/Stash/Pop, the Tools popover and the inspector toggle.
 func (a *app) githuttbrActionToolbar(c *ui.Context, tx locales.Messages, colors workspaceColors, canvasWidth float32) {
 	snap := a.wb.graphSnap
 	pro := a.wb.proOpen
-	compact := canvasWidth < 1020
-	veryNarrow := canvasWidth < 760
+	compact := canvasWidth/max(1, c.Preferences().TextScale) < 1100
+	veryNarrow := canvasWidth/max(1, c.Preferences().TextScale) < 960
 
-	ui.Row(c.Key("wb-action-toolbar")).FillWidth().Height(44).Shrink(0).Padding(0, 12).Gap(4).
-		AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
+	ui.Row(c.Key("wb-action-toolbar")).FillWidth().Height(40).Shrink(0).Padding(0, 12).Gap(4).
+		AlignItems(ui.Center).Background(colors.rail).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
 		// Active branch & worktree controls.
 		if a.core != nil {
 			a.workspaceTitleControls(c, pro, veryNarrow)
@@ -166,11 +122,6 @@ func (a *app) githuttbrActionToolbar(c *ui.Context, tx locales.Messages, colors 
 					return err
 				})
 			})
-		}
-
-		// Remote Fetch / Pull / Push controls (reusing Gitowl's verified remote pipeline).
-		if a.core != nil {
-			a.coreRemoteControls(c, tx)
 		}
 
 		// Quick Branch / Stash / Pop buttons.
@@ -238,7 +189,7 @@ func (a *app) githuttbrActionToolbar(c *ui.Context, tx locales.Messages, colors 
 			})
 		}
 
-		ui.Spacer(c)
+		a.githuttbrStatusBar(c, tx)
 
 		// One toggle folds or expands the commit graph and tool pages.
 		proLabel := wbLabel(c, "workbench.proView")
@@ -274,15 +225,11 @@ func (a *app) githuttbrActionToolbar(c *ui.Context, tx locales.Messages, colors 
 	})
 }
 
-// githuttbrStatusBar renders the quiet 32 DIP footer strip with repository path,
-// active operation state, status notice, and AI provider quick access.
-func (a *app) githuttbrStatusBar(c *ui.Context, tx locales.Messages, colors workspaceColors) {
+func (a *app) githuttbrStatusBar(c *ui.Context, tx locales.Messages) {
 	t := c.Theme()
-	ui.Row(c.Key("wb-status-bar")).FillWidth().Height(compactHeight).Shrink(0).Padding(0, 12).Gap(12).
-		AlignItems(ui.Center).Background(colors.rail).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
-		if a.repo != nil {
-			ui.Text(c, a.repo.Path).SingleLine().Shrink(1).MinWidth(0).
-				FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).Tooltip(a.repo.Path)
+	ui.Row(c.Key("wb-status-bar")).Grow(1).MinWidth(0).Padding(0, 8).Gap(12).AlignItems(ui.Center).Children(func() {
+		if a.wb.statusNotice == "" {
+			ui.Text(c, a.repo.Path).SingleLine().MinWidth(0).Shrink(1).TruncateMiddle().FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted).Tooltip(a.repo.Path)
 		}
 		if a.wb.graphSnap != nil && a.wb.graphSnap.Operation != "" {
 			ui.Box(c).Padding(4, 8).Radius(radiusPill).Background(t.Warning.Alpha(0.14)).Children(func() {
@@ -294,11 +241,61 @@ func (a *app) githuttbrStatusBar(c *ui.Context, tx locales.Messages, colors work
 			ui.Text(c, a.wb.statusNotice).SingleLine().FontSize(t.Rem(12.0 / textBody)).TextColor(t.Accent).Shrink(1).MinWidth(0)
 		}
 		ui.Spacer(c)
-		if a.wb.graphSnap != nil && a.wb.graphSnap.Graph.CurrentBranch != "" {
-			ui.Text(c, a.wb.graphSnap.Graph.CurrentBranch).SingleLine().
-				FontSize(t.Rem(12.0 / textBody)).FontWeight(500).TextColor(t.TextMuted).Shrink(0)
-		}
 		quietButton(c.Key("wb-status-ai"), wbLabel(c, "workbench.statusAI"), "bot").
 			Height(24).Padding(0, 8).OnClick(func() { a.showSettings(settingsProviders) })
+	})
+}
+
+func (a *app) historyTrack(c *ui.Context, tx locales.Messages, colors workspaceColors) {
+	if a.tab != historyTab || a.wb.activePage == wbPageMission || a.wb.proOpen && (a.wb.activePage != wbPageEditor || a.wb.diffPath != "") {
+		return
+	}
+	w := a.nativeWorkspace()
+	if w == nil || w.Repository == nil || w.Compare.Mode != "history" || a.wb.pendingRepoPath != "" || !samePath(w.Repository.Path, a.repo.Path) || a.coreSnapshot.Selected == nil || !samePath(a.coreSnapshot.Selected.Repository.Path, a.repo.Path) {
+		return
+	}
+	selected := a.coreSnapshot.Selected
+	t := c.Theme()
+	trackHeight := max(float32(52), t.Rem(3.5))
+	ui.ScrollHorizontal(c.Key("history-track:" + a.repo.Path)).FillWidth().Height(trackHeight + 20).Shrink(0).Background(t.Surface).Label(tx.History()).Children(func() {
+		ui.Row(c).Padding(8, 12).Gap(4).Children(func() {
+			if len(a.commits) == 0 {
+				label := tx.NoHistory()
+				if a.loadingHistory {
+					label = tx.LoadingHistory()
+				}
+				ui.Text(c, label).TextColor(t.TextMuted).Padding(12)
+				return
+			}
+			for index, commit := range a.commits[:min(32, len(a.commits))] {
+				sha := commit.SHA
+				active := len(selected.HistorySelection) == 1 && selected.HistorySelection[0] == sha
+				row := ui.ButtonBase(c.Key("moment:"+sha)).Column().Width(max(float32(184), t.Rem(13))).Height(trackHeight).Padding(4, 10).Gap(2).AlignItems(ui.Start).Justify(ui.Center).Label(commit.Summary + " · " + sha).Tooltip(commit.Summary + " · " + sha + " · " + commitDate(c, commit)).Disabled(!a.ready || a.loadingCommit || len(selected.HistorySelection) > 1 || len(w.ReorderSelection) > 0)
+				quietSurface(c, row).Background(colors.rail)
+				if active {
+					row.Background(colors.selected).BorderWidth(0, 0, 2, 0).BorderColor(t.Accent).Value(tx.CurrentPage())
+				} else if row.Hovered() {
+					row.Background(t.SurfaceHover)
+				}
+				row.Children(func() {
+					ui.Text(c, commit.Summary).SingleLine().FillWidth().FontWeight(500)
+					when, _ := historyTimeLabel(c, commit)
+					ui.Text(c, sha[:min(7, len(sha))]+"  ·  "+when).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted).SingleLine().FillWidth()
+				}).OnClick(func() {
+					a.reviewingFile = false
+					a.workspaceHistoryFilesSHA = sha
+					for rowIndex, entry := range a.workspaceHistoryRows {
+						if entry.commit == index {
+							a.workspaceHistoryCursor = rowIndex
+							a.commitsList.list().ScrollIntoView(rowIndex)
+							break
+						}
+					}
+					if !active {
+						a.workspaceAction(backend.KernelWorkspaceAction{Type: "history.select", SHAs: []string{sha}})
+					}
+				})
+			}
+		})
 	})
 }

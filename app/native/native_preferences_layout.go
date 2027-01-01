@@ -436,9 +436,6 @@ func renderPreferenceContent(c *ui.Context, popup *backend.KernelPopupPresentati
 			page, _ = field.Value.(string)
 		}
 	}
-	if page != "" {
-		settingsTitle(c, nativeDialogChoiceLabel(c.Locale(), "settings.option."+page))
-	}
 	if popup.DescriptionKey != "" {
 		ui.Text(c, nativeDialogLabel(c.Locale(), popup.DescriptionKey)).Shrink(0)
 	}

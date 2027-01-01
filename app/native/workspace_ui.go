@@ -23,10 +23,10 @@ func quietSurface(c *ui.Context, button ui.Element) ui.Element {
 }
 
 func quietButton(c *ui.Context, label, icon string) ui.Element {
-	button := ui.ButtonBase(c).MinHeight(controlHeight).Padding(8, 12).Gap(8).AlignItems(ui.Center).Label(label)
+	button := ui.ButtonBase(c).MinHeight(compactHeight).Padding(4, 10).Gap(6).AlignItems(ui.Center).Label(label)
 	quietSurface(c, button).Children(func() {
 		if icon != "" {
-			ui.Icon(c, icons[icon]).FontSize(16).Shrink(0).TextColor(c.Theme().TextMuted)
+			ui.Icon(c, icons[icon]).FontSize(14).Shrink(0).TextColor(c.Theme().TextMuted)
 		}
 		ui.Text(c, label).NoWrap()
 	})
@@ -36,7 +36,7 @@ func quietButton(c *ui.Context, label, icon string) ui.Element {
 func iconButton(c *ui.Context, label, icon string) ui.Element {
 	button := ui.ButtonBase(c).Size(controlHeight, controlHeight).Padding(8).Center().Label(label).Tooltip(label)
 	quietSurface(c, button).Children(func() {
-		ui.Icon(c, icons[icon]).FontSize(16).TextColor(c.Theme().TextMuted)
+		ui.Icon(c, icons[icon]).FontSize(14).TextColor(c.Theme().TextMuted)
 	})
 	return button
 }
@@ -76,15 +76,7 @@ func workspaceSegmented(c *ui.Context, selected *int, labels ...string) ui.Eleme
 
 func workspaceDialogChrome(c *ui.Context, panel ui.Element) ui.Element {
 	t := c.Theme()
-	panel.Radius(radiusSurface).Border(1, t.Border).Background(t.Background)
-	if !c.Preferences().HighContrast {
-		shadow := ui.RGBA(0, 0, 0, 0.12)
-		if t.Dark {
-			shadow = ui.RGBA(0, 0, 0, 0.36)
-		}
-		panel.Shadow(0, 8, 24, 0, shadow)
-	}
-	return panel
+	return panel.Radius(radiusSurface).Border(1, t.Border).Background(workspaceRail(c))
 }
 
 // Keep a stable hit target and keyboard order. Hiding the element or ignoring
@@ -138,7 +130,7 @@ func fileStatusPill(c *ui.Context, tx locales.Messages, status string, submodule
 	if submodule {
 		label, color = tx.FileSubmodule(), t.TextMuted
 	}
-	return ui.Box(c.Key("status")).Shrink(0).Padding(4, 8).Radius(radiusInner).Background(t.SurfaceHover).Children(func() {
+	return ui.Box(c.Key("status")).Shrink(0).Padding(2, 4).Children(func() {
 		ui.Text(c, label).FontSize(t.Rem(textSecondary / textBody)).TextColor(color).NoWrap()
 	})
 }

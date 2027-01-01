@@ -170,8 +170,8 @@ func TestHistorySelectionUsesASubtleSurface(t *testing.T) {
 		state, list := &nativeWorkspaceState{}, &ui.ListState{}
 		workspace := &backend.KernelWorkspace{Repository: &backend.KernelRepositoryReference{Path: "fixture"}}
 		tt := ui.NewTester(func(c *ui.Context) {
-			setWorkspaceTheme(c)
-			ui.Column(c).Fill().Padding(24).Children(func() {
+			colors := setWorkspaceTheme(c)
+			ui.Column(c).Fill().Background(colors.rail).Padding(24).Children(func() {
 				renderWorkspaceHistoryList(c, state, list, workspace, nil, []backend.Commit{{SHA: "a", Summary: "Selected commit"}}, []string{"a"}, true, func(backend.KernelWorkspaceAction) {}, nil)
 			})
 		}, 900, 620)

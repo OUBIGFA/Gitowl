@@ -58,7 +58,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 		back.Background(ui.RGBA(0, 0, 0, 0.3))
 		colors := workspaceColorsFor(c)
 		workspaceDialogChrome(c, panel).Width(840).Height(552).MaxWidthPercent(94).MaxHeightPercent(90).Padding(0).Gap(0).Clip()
-		ui.Row(c).Height(64).Shrink(0).Padding(0, 24).Gap(16).Children(func() {
+		ui.Row(c).Height(52).Shrink(0).Padding(0, 20).Gap(16).Children(func() {
 			ui.Text(c, tx.Settings()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			iconButton(c.Key("close-settings"), tx.Close(), "x").OnClick(a.closeSettings)
 		})
@@ -70,7 +70,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 					page        int
 					label, icon string
 				}{{settingsInterface, tx.InterfaceSettings(), "settings"}, {settingsCopilot, tx.CopilotSettings(), "folder"}, {settingsProviders, tx.CustomProviders(), "file-code"}} {
-					button := ui.ButtonBase(c.Key(item.page)).FillWidth().Height(44).Padding(8, 12).Gap(8).
+					button := ui.ButtonBase(c.Key(item.page)).FillWidth().Height(36).Padding(4, 12).Gap(8).
 						Justify(ui.Start).Label(item.label)
 					quietSurface(c, button)
 					if a.settingsPage == item.page {
@@ -91,7 +91,7 @@ func (a *app) settingsDialog(c *ui.Context, tx locales.Messages) {
 					})
 				}
 			})
-			ui.Column(c.Key(a.settingsPage)).Grow(1).MinWidth(0).FillHeight().Padding(24).Gap(12).Children(func() {
+			ui.Column(c.Key(a.settingsPage)).Grow(1).MinWidth(0).FillHeight().Background(c.Theme().Background).Padding(20).Gap(12).Children(func() {
 				if a.settingsPage == settingsInterface {
 					a.interfaceSettingsView(c, tx)
 					return

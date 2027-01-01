@@ -13,23 +13,10 @@ import (
 
 const workbenchRailWidth float32 = 248
 
-// githuttbrSidebarView renders the left workbench rail with a native [Git | Files]
-// segmented switch, unified section filter, hierarchical local branches, remotes,
-// tags, stashes, worktrees, submodules, and the anchored Actions/Settings footer.
 func (a *app) githuttbrSidebarView(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	bar := c.TitleBar()
-	ui.Column(c.Key("wb-sidebar")).Fill().Background(colors.rail).Children(func() {
-		// Brand header aligned with the top repository tab bar.
-		ui.Row(c.Key("wb-brand-header")).Height(max(48, bar.Height)).Shrink(0).
-			Padding(0, 12, 0, 16+bar.Left).AlignItems(ui.Center).Gap(8).DragWindow().
-			BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
-			if a.logo != nil {
-				ui.Image(c, a.logo).Size(24, 24).Fit(ui.Contain).Label(tx.AppName()).Shrink(0)
-			}
-			ui.Text(c, tx.AppName()).FontSize(t.Rem(16.0 / textBody)).FontWeight(600).NoWrap().Grow(1).MinWidth(0)
-		})
 
+	ui.Column(c.Key("wb-sidebar")).Fill().Background(colors.rail).Children(func() {
 		if a.repo == nil {
 			ui.Column(c).Grow(1).MinHeight(0).Padding(12, 12, 0, 12).Gap(8).Children(func() {
 				quietButton(c.Key("open-repository"), tx.OpenRepository(), "plus").Height(controlHeight).
@@ -52,10 +39,25 @@ func (a *app) githuttbrSidebarView(c *ui.Context, tx locales.Messages, colors wo
 				}
 			}
 			a.wb.sidebarMode = modes[segment]
-			ui.Column(c.Key("wb-sidebar-top")).FillWidth().Shrink(0).Padding(12, 12, 8, 12).Gap(8).Children(func() {
-				// The radio segments apply a click while they are built.
-				workspaceSegmented(c.Key("wb-sidebar-mode"), &segment, labels...).
-					FillWidth().Label(wbLabel(c, "workbench.sidebarView"))
+			ui.Column(c.Key("wb-sidebar-top")).FillWidth().Shrink(0).Padding(0, 12, 8, 12).Gap(8).Children(func() {
+				parts := ui.SegmentedBase(c.Key("wb-sidebar-mode"), &segment, len(labels))
+				parts.Track.FillWidth().Height(52).AlignItems(ui.Stretch).Label(wbLabel(c, "workbench.sidebarView")).Children(func() {
+					for index, label := range labels {
+						icon := map[int]string{wbSidebarProjects: "folder-open", wbSidebarGit: "git-branch", wbSidebarFiles: "file-text"}[modes[index]]
+						item := parts.Segment(index).Column().Gap(4).Center().Label(label)
+						ink := t.TextMuted
+						if segment == index {
+							ink = t.Text
+							item.BorderWidth(0, 0, 2, 0).BorderColor(t.Accent)
+						} else if item.Hovered() {
+							item.Background(t.SurfaceHover)
+						}
+						item.Children(func() {
+							ui.Icon(c, icons[icon]).FontSize(15).TextColor(ink)
+							ui.Text(c, label).FontSize(t.Rem(textSecondary / textBody)).TextColor(ink).NoWrap()
+						})
+					}
+				}).FillEqually()
 				a.wb.sidebarMode = modes[segment]
 				if a.wb.sidebarMode == wbSidebarGit {
 					ui.TextInput(c.Key("wb-sidebar-filter"), &a.wb.sidebarFilter).
@@ -78,21 +80,6 @@ func (a *app) githuttbrSidebarView(c *ui.Context, tx locales.Messages, colors wo
 				})
 			}
 		}
-
-		// Footer anchored to the bottom of the rail.
-		ui.Row(c.Key("wb-sidebar-footer")).FillWidth().Shrink(0).Padding(8, 12).Gap(4).
-			AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
-			quietButton(c.Key("wb-rail-palette"), wbLabel(c, "workbench.commandPalette"), "search").
-				Height(controlHeight).Padding(4, 8).Grow(1).MinWidth(0).Justify(ui.Start).
-				OnClick(func() {
-					a.wb.paletteOpen = true
-					a.wb.paletteQuery = ""
-					a.wb.paletteIndex = 0
-				})
-			iconButton(c.Key("settings"), tx.Settings(), "settings").
-				Size(controlHeight, controlHeight).Padding(8).
-				OnClick(func() { a.showSettings(settingsInterface) })
-		})
 	})
 }
 

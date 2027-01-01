@@ -188,10 +188,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 	baseTheme := c.Theme()
 	listTheme := *baseTheme
 	if !c.Preferences().HighContrast {
-		selected := baseTheme.Background.Mix(baseTheme.Text, 0.045)
-		if baseTheme.Dark {
-			selected = baseTheme.Surface
-		}
+		selected := workspaceRail(c).Mix(baseTheme.Text, 0.06)
 		listTheme.Accent, listTheme.InactiveAccent, listTheme.AccentText = selected, selected, baseTheme.Text
 		listTheme.SurfaceHover = baseTheme.SurfaceHover
 	}
@@ -199,21 +196,21 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 	defer c.SetTheme(baseTheme)
 	small := c.Theme().Rem(textSecondary / textBody)
 	_, winH := c.Size()
-	dayTopPad, rowPad, rowGap, listGap := float32(16), float32(16), float32(12), float32(12)
+	dayTopPad, rowPad, rowGap, listGap := float32(12), float32(8), float32(6), float32(4)
 	if winH < 660 {
-		dayTopPad, rowPad, rowGap, listGap = 4, 8, 4, 8
+		dayTopPad, rowPad, rowGap, listGap = 4, 8, 4, 4
 	}
 	list := ui.List(c.Key("workspace-history-list"), listState, len(rows), func(i int) {
 		if rows[i].commit < 0 {
 			// The pinned heading needs the canvas color, or records show through.
-			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(dayTopPad, 4, 4, 4).Gap(12).AlignItems(ui.Center).Background(baseTheme.Background).Children(func() {
+			ui.Row(c.Key("day:"+rows[i].day)).FillWidth().Padding(dayTopPad, 4, 4, 4).Gap(12).AlignItems(ui.Center).Background(workspaceRail(c)).Children(func() {
 				ui.Text(c, historyDayLabel(c, rows[i].date)).FontSize(c.Theme().Rem(textSecondary / textBody)).FontWeight(600).TextColor(baseTheme.TextMuted).NoWrap().Role(ui.RoleHeading).Level(2)
 			})
 			return
 		}
 		commit := commits[rows[i].commit]
 		chosen := state.workspaceHistorySelection.Has(commit.SHA)
-		surface := baseTheme.Background
+		surface := workspaceRail(c)
 		if chosen {
 			surface = listTheme.Accent
 		}
@@ -227,7 +224,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 			}
 		}
 		row.Children(func() {
-			ui.Text(c.Key("title"), commit.Summary).FillWidth().MinWidth(0).MaxLines(2).FontSize(c.Theme().Rem(16.0 / 15)).FontWeight(600).TextColor(baseTheme.Text).Tooltip(commit.Summary)
+			ui.Text(c.Key("title"), commit.Summary).FillWidth().MinWidth(0).MaxLines(2).FontSize(c.Theme().Rem(14.0 / textBody)).FontWeight(600).TextColor(baseTheme.Text).Tooltip(commit.Summary)
 			ui.Row(c.Key("author")).FillWidth().MinWidth(0).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
 				authorAvatar(c, commit.AuthorName)
 				ui.Text(c, commit.AuthorName).SingleLine().Grow(1).MinWidth(56).FontSize(small).TextColor(baseTheme.Text).Tooltip(commit.AuthorName + " <" + commit.AuthorEmail + ">")
@@ -239,7 +236,7 @@ func renderWorkspaceHistoryList(c *ui.Context, state *nativeWorkspaceState, list
 						color = baseTheme.Accent
 					}
 					label := workspaceLabel(locale, key)
-					ui.Row(c.Key("sync")).Shrink(0).Padding(4, 8).Gap(4).Radius(radiusInner).Background(color.Alpha(0.08)).AlignItems(ui.Center).Label(label).Children(func() {
+					ui.Row(c.Key("sync")).Shrink(0).Padding(2, 4).Gap(4).AlignItems(ui.Center).Label(label).Children(func() {
 						ui.Icon(c, icons[icon]).FontSize(13).TextColor(color)
 						ui.Text(c, label).FontSize(c.Theme().Rem(textSecondary / textBody)).TextColor(color).NoWrap()
 					})

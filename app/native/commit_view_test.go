@@ -97,7 +97,7 @@ func TestWholeCollectionCheckboxSelectionAndMinimumWindow(t *testing.T) {
 		t.Fatal("unselect-all left files included")
 	}
 	button, found := h.tt.Find("Save version")
-	if !found || button.X < projectRailWidth || button.X+button.W > 900 || button.Y+button.H > 620 || button.H != 40 {
+	if !found || button.X < projectRailWidth || button.X+button.W > 900 || button.Y+button.H > 620 || button.H != actionHeight {
 		t.Fatalf("native commit form outside minimum window: %+v / %v", button, found)
 	}
 	_, last := h.a.changesList.list().Visible()

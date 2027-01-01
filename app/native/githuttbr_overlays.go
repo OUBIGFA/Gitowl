@@ -102,9 +102,9 @@ func (a *app) renderCommandPaletteDialog(c *ui.Context, tx locales.Messages) {
 	ui.DialogBase(c.Key("wb-palette-dialog"), &a.wb.paletteOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.3))
 		workspaceDialogChrome(c, panel).Width(560).MaxWidthPercent(92).MaxHeightPercent(80).
-			Padding(16).Gap(12).Label(wbLabel(c, "workbench.commandPalette"))
-		if ui.TextInput(c.Key("wb-palette-input"), &a.wb.paletteQuery).FillWidth().Height(actionHeight).
-			Padding(8, 12).Placeholder(wbLabel(c, "workbench.commandPlaceholder")).
+			Padding(12).Gap(8).Label(wbLabel(c, "workbench.commandPalette"))
+		if ui.TextInput(c.Key("wb-palette-input"), &a.wb.paletteQuery).FillWidth().Height(36).
+			Padding(4, 12).Placeholder(wbLabel(c, "workbench.commandPlaceholder")).
 			Label(wbLabel(c, "workbench.commandPalette")).AutoFocus().Submitted() {
 			if len(candidates) > 0 {
 				a.wb.paletteOpen = false
@@ -117,13 +117,17 @@ func (a *app) renderCommandPaletteDialog(c *ui.Context, tx locales.Messages) {
 					ui.Text(c, wbLabel(c, "workbench.emptyResults")).TextColor(t.TextMuted).Padding(12, 8)
 					return
 				}
-				for _, item := range candidates {
+				for index, item := range candidates {
 					it := item
 					row := ui.ButtonBase(c.Key("pal:"+it.id)).FillWidth().Height(controlHeight).
 						Padding(0, 12).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(it.title)
-					quietSurface(c, row).Children(func() {
+					quietSurface(c, row)
+					if index == 0 {
+						row.Background(workspaceColorsFor(c).selected)
+					}
+					row.Children(func() {
 						ui.Icon(c, icons[it.icon]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
-						ui.Text(c, it.title).SingleLine().FontWeight(500).Shrink(0)
+						ui.Text(c, it.title).SingleLine().FontWeight(500).MinWidth(0).MaxWidth(360).Shrink(1).Tooltip(it.title)
 						if it.subtitle != "" {
 							ui.Text(c, it.subtitle).SingleLine().Grow(1).MinWidth(0).
 								FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
@@ -153,10 +157,10 @@ func (a *app) renderRepoSwitcherDialog(c *ui.Context, tx locales.Messages) {
 	}
 	ui.DialogBase(c.Key("wb-repo-switcher"), &a.wb.repoSwitcherOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.3))
-		workspaceDialogChrome(c, panel).Width(520).MaxWidthPercent(90).Padding(16).Gap(12).
+		workspaceDialogChrome(c, panel).Width(520).MaxWidthPercent(90).Padding(12).Gap(8).
 			Label(wbLabel(c, "workbench.repoSwitcher"))
-		if ui.TextInput(c.Key("wb-rs-input"), &a.wb.repoSwitcherQuery).FillWidth().Height(actionHeight).
-			Padding(8, 12).Placeholder(wbLabel(c, "workbench.repoSwitcher")).
+		if ui.TextInput(c.Key("wb-rs-input"), &a.wb.repoSwitcherQuery).FillWidth().Height(36).
+			Padding(4, 12).Placeholder(wbLabel(c, "workbench.repoSwitcher")).
 			Label(wbLabel(c, "workbench.repoSwitcher")).AutoFocus().Submitted() {
 			if len(matches) > 0 {
 				a.wb.repoSwitcherOpen = false
@@ -166,11 +170,18 @@ func (a *app) renderRepoSwitcherDialog(c *ui.Context, tx locales.Messages) {
 		}
 		ui.Scroll(c.Key("wb-rs-scroll")).FillWidth().MaxHeight(320).Children(func() {
 			ui.Column(c).FillWidth().Gap(4).Children(func() {
-				for _, repo := range matches {
+				if len(matches) == 0 {
+					ui.Text(c, wbLabel(c, "workbench.emptyResults")).TextColor(t.TextMuted).Padding(12, 8)
+				}
+				for index, repo := range matches {
 					r := repo
 					row := ui.ButtonBase(c.Key("rs:"+r.Path)).FillWidth().Height(44).Padding(0, 12).Gap(8).
 						AlignItems(ui.Center).Justify(ui.Start).Label(r.Name)
-					quietSurface(c, row).Children(func() {
+					quietSurface(c, row)
+					if index == 0 {
+						row.Background(workspaceColorsFor(c).selected)
+					}
+					row.Children(func() {
 						ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 							ui.Text(c, r.Name).FontWeight(600).SingleLine()
 							ui.Text(c, r.Path).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).SingleLine()
@@ -190,7 +201,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 	if a.wb.quickBranchOpen {
 		ui.DialogBase(c.Key("wb-quick-branch"), &a.wb.quickBranchOpen, func(back, panel ui.Element) {
 			back.Background(ui.RGBA(0, 0, 0, 0.3))
-			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(24).Gap(16).
+			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(20).Gap(12).
 				Label(wbLabel(c, "workbench.toolbarBranch"))
 			ui.Text(c, wbLabel(c, "workbench.toolbarBranch")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 			submit := func() {
@@ -204,7 +215,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 					return k.CreateBranchAt(ctx, rp, name, start, true)
 				})
 			}
-			if ui.TextInput(c.Key("qb-name"), &a.wb.quickBranchName).FillWidth().Height(actionHeight).Padding(8, 12).
+			if ui.TextInput(c.Key("qb-name"), &a.wb.quickBranchName).FillWidth().Height(actionHeight).Padding(4, 12).
 				Placeholder(wbLabel(c, "workbench.newBranchName")).Label(wbLabel(c, "workbench.newBranchName")).AutoFocus().Submitted() {
 				submit()
 			}
@@ -219,7 +230,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 	if a.wb.quickTagOpen {
 		ui.DialogBase(c.Key("wb-quick-tag"), &a.wb.quickTagOpen, func(back, panel ui.Element) {
 			back.Background(ui.RGBA(0, 0, 0, 0.3))
-			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(24).Gap(16).
+			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(20).Gap(12).
 				Label(wbLabel(c, "workbench.createTag"))
 			ui.Text(c, wbLabel(c, "workbench.createTag")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 			submit := func() {
@@ -234,11 +245,11 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 					return k.CreateTag(ctx, rp, name, target, msg, msg != "")
 				})
 			}
-			if ui.TextInput(c.Key("qt-name"), &a.wb.quickTagName).FillWidth().Height(actionHeight).Padding(8, 12).
+			if ui.TextInput(c.Key("qt-name"), &a.wb.quickTagName).FillWidth().Height(actionHeight).Padding(4, 12).
 				Placeholder(wbLabel(c, "workbench.newTagName")).Label(wbLabel(c, "workbench.newTagName")).AutoFocus().Submitted() {
 				submit()
 			}
-			ui.TextInput(c.Key("qt-msg"), &a.wb.quickTagMsg).FillWidth().Height(actionHeight).Padding(8, 12).
+			ui.TextInput(c.Key("qt-msg"), &a.wb.quickTagMsg).FillWidth().Height(actionHeight).Padding(4, 12).
 				Placeholder(tx.DescriptionPlaceholder()).Label(tx.CommitDescription())
 			ui.Row(c).FillWidth().Justify(ui.End).Gap(8).Children(func() {
 				quietButton(c.Key("qt-cancel"), tx.Cancel(), "").OnClick(func() { a.wb.quickTagOpen = false })
@@ -251,7 +262,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 	if a.wb.quickStashOpen {
 		ui.DialogBase(c.Key("wb-quick-stash"), &a.wb.quickStashOpen, func(back, panel ui.Element) {
 			back.Background(ui.RGBA(0, 0, 0, 0.3))
-			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(24).Gap(16).
+			workspaceDialogChrome(c, panel).Width(440).MaxWidthPercent(90).Padding(20).Gap(12).
 				Label(wbLabel(c, "workbench.toolbarStash"))
 			ui.Text(c, wbLabel(c, "workbench.toolbarStash")).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(600)
 			submit := func() {
@@ -261,7 +272,7 @@ func (a *app) renderQuickGitDialogs(c *ui.Context, tx locales.Messages) {
 					return k.StashAction(ctx, rp, "push", "", msg)
 				})
 			}
-			if ui.TextInput(c.Key("qs-msg"), &a.wb.quickStashMsg).FillWidth().Height(actionHeight).Padding(8, 12).
+			if ui.TextInput(c.Key("qs-msg"), &a.wb.quickStashMsg).FillWidth().Height(actionHeight).Padding(4, 12).
 				Placeholder(wbLabel(c, "workbench.stashMessage")).Label(wbLabel(c, "workbench.stashMessage")).AutoFocus().Submitted() {
 				submit()
 			}

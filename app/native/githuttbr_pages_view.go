@@ -48,7 +48,7 @@ func (a *app) githuttbrCenterView(c *ui.Context, tx locales.Messages, colors wor
 	t := c.Theme()
 	ui.Column(c.Key("wb-center")).Fill().MinWidth(0).MinHeight(0).Background(t.Background).Children(func() {
 		// 36 DIP sub-page tab bar aligned with right inspector header.
-		ui.Row(c.Key("wb-page-tabs")).FillWidth().Height(controlHeight).Shrink(0).Padding(0, 12).Gap(4).
+		ui.Row(c.Key("wb-page-tabs")).FillWidth().Height(44).Shrink(0).Padding(0, 12).Gap(4).
 			AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 			pages := append([]string{wbPageGraph}, a.wb.openPages...)
 			if a.wb.activePage != "" && a.wb.activePage != wbPageGraph {
@@ -63,56 +63,59 @@ func (a *app) githuttbrCenterView(c *ui.Context, tx locales.Messages, colors wor
 					pages = append(pages, a.wb.activePage)
 				}
 			}
-			for _, p := range pages {
-				page := p
-				icon, label := workbenchPageMeta(c, page)
-				active := a.wb.activePage == page
-				tab := ui.Row(c.Key("ptab:" + page)).Height(compactHeight).Padding(0, 8).Gap(4).
-					AlignItems(ui.Center).Radius(radiusControl).Cursor(ui.CursorPointer)
-				if active {
-					tab.Background(colors.selected)
-				} else if tab.Hovered() {
-					tab.Background(t.SurfaceHover)
-				}
-				tab.Children(func() {
-					btn := ui.ButtonBase(c.Key("ptab-btn:" + page)).Height(compactHeight).Padding(0, 4).Gap(8).
-						AlignItems(ui.Center).Label(label)
-					if active {
-						btn.TextColor(t.Text).FontWeight(600)
-					} else {
-						btn.TextColor(t.TextMuted)
-					}
-					btn.Children(func() {
-						iconCol := t.TextMuted
+			ui.ScrollHorizontal(c.Key("tool-tabs")).Grow(1).MinWidth(0).Height(40).Children(func() {
+				ui.Row(c).Height(40).AlignItems(ui.Center).Gap(4).Children(func() {
+					for _, p := range pages {
+						page := p
+						icon, label := workbenchPageMeta(c, page)
+						active := a.wb.activePage == page
+						tab := ui.Row(c.Key("ptab:"+page)).Height(compactHeight).Padding(0, 8).Gap(4).
+							AlignItems(ui.Center).Radius(radiusControl).Cursor(ui.CursorPointer)
 						if active {
-							iconCol = t.Accent
+							tab.Radius(0).Height(40).BorderWidth(0, 0, 2, 0).BorderColor(t.Accent)
+						} else if tab.Hovered() {
+							tab.Background(t.SurfaceHover)
 						}
-						ui.Icon(c, icons[icon]).FontSize(14).TextColor(iconCol).Shrink(0)
-						ui.Text(c, label).FontSize(t.Rem(textSecondary/textBody)).NoWrap()
-					}).OnClick(func() { a.wb.activePage = page })
-					if page != wbPageGraph {
-						closeBtn := iconButton(c.Key("ptab-close:"+page), tx.Close(), "x").
-							Size(24, 24).Padding(4).OnClick(func() { a.closeWorkbenchPage(page) })
-						if !active {
-							revealContextAction(tab, closeBtn)
+						tab.Children(func() {
+							btn := ui.ButtonBase(c.Key("ptab-btn:"+page)).Height(compactHeight).Padding(0, 4).Gap(8).
+								AlignItems(ui.Center).Label(label)
+							if active {
+								btn.TextColor(t.Text).FontWeight(600)
+							} else {
+								btn.TextColor(t.TextMuted)
+							}
+							btn.Children(func() {
+								iconCol := t.TextMuted
+								if active {
+									iconCol = t.Accent
+								}
+								ui.Icon(c, icons[icon]).FontSize(14).TextColor(iconCol).Shrink(0)
+								ui.Text(c, label).FontSize(t.Rem(textSecondary / textBody)).NoWrap()
+							}).OnClick(func() { a.wb.activePage = page })
+							if page != wbPageGraph {
+								closeBtn := iconButton(c.Key("ptab-close:"+page), tx.Close(), "x").
+									Size(24, 24).Padding(4).OnClick(func() { a.closeWorkbenchPage(page) })
+								if !active {
+									revealContextAction(tab, closeBtn)
+								}
+							}
+						})
+					}
+					if a.wb.activePage != wbPageEditor && a.wb.activePage != wbPageMission && a.repo != nil {
+						hasEditor := false
+						for _, p := range pages {
+							if p == wbPageEditor {
+								hasEditor = true
+								break
+							}
+						}
+						if !hasEditor {
+							quietButton(c.Key("wb-open-editor-quick"), wbLabel(c, "workbench.tabEditor"), "file-text").
+								Height(compactHeight).Padding(0, 8).OnClick(func() { a.openWorkbenchPage(wbPageEditor) })
 						}
 					}
 				})
-			}
-			if a.wb.activePage != wbPageEditor && a.wb.activePage != wbPageMission && a.repo != nil {
-				hasEditor := false
-				for _, p := range pages {
-					if p == wbPageEditor {
-						hasEditor = true
-						break
-					}
-				}
-				if !hasEditor {
-					quietButton(c.Key("wb-open-editor-quick"), wbLabel(c, "workbench.tabEditor"), "file-text").
-						Height(compactHeight).Padding(0, 8).OnClick(func() { a.openWorkbenchPage(wbPageEditor) })
-				}
-			}
-			ui.Spacer(c)
+			})
 			if a.wb.activePage == wbPageGraph && a.repo != nil {
 				if availWidth >= 480 {
 					searchW := float32(180)
@@ -236,22 +239,22 @@ func (a *app) renderWorkbenchEditorPage(c *ui.Context, tx locales.Messages, colo
 			} else {
 				diffCopy := a.wb.diffText
 				ui.TextArea(c.Key("wb-working-diff-text"), &diffCopy).ReadOnly(true).FillWidth().Grow(1).MinHeight(0).
-					Font(workspaceCodeFont()).FontSize(t.Rem(13.0/textBody)).KeepScrollbars(true).Label(a.wb.diffPath)
+					Font(workspaceCodeFont()).FontSize(t.Rem(13.0 / textBody)).KeepScrollbars(true).Label(a.wb.diffPath)
 			}
 		})
 		return
 	}
 	// Full Gitowl native ArcMD + Code editor + Diff review workbench.
-	ui.Column(c.Key("wb-editor-host")).Fill().Padding(4, 12, 8, 12).Children(func() {
-		a.notebookView(c, tx, colors, max(float32(360), availWidth-24))
+	ui.Column(c.Key("wb-editor-host")).Fill().Children(func() {
+		a.notebookView(c, tx, colors, max(float32(360), availWidth))
 	})
 }
 
 func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-mc-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-mc-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(12).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabMissionControl")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabMissionControl")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			quietButton(c.Key("mc-refresh"), wbLabel(c, "workbench.refresh"), "refresh-cw").
 				Height(controlHeight).Padding(0, 12).Disabled(a.wb.missionLoading).OnClick(a.loadMissionControl)
 		})
@@ -285,7 +288,7 @@ func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, color
 			for _, pill := range pills {
 				pl := pill
 				active := a.wb.missionFilter == pl.key
-				btn := ui.ButtonBase(c.Key("mcf:" + pl.key)).Height(compactHeight).Padding(0, 12).Gap(8).
+				btn := ui.ButtonBase(c.Key("mcf:"+pl.key)).Height(compactHeight).Padding(0, 12).Gap(8).
 					Radius(radiusPill).AlignItems(ui.Center).Label(pl.label)
 				quietSurface(c, btn)
 				if active {
@@ -308,7 +311,7 @@ func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, color
 					}
 					shown++
 					e := entry
-					row := ui.Row(c.Key("mce:" + e.Path)).FillWidth().Height(48).Padding(0, 12).Gap(12).
+					row := ui.Row(c.Key("mce:"+e.Path)).FillWidth().Height(48).Padding(0, 12).Gap(12).
 						AlignItems(ui.Center).Radius(radiusControl).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline)
 					if row.Hovered() {
 						row.Background(t.SurfaceHover)
@@ -316,7 +319,7 @@ func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, color
 					row.Children(func() {
 						ui.Column(c).Width(200).Shrink(0).Children(func() {
 							ui.Text(c, e.Name).FontWeight(600).SingleLine()
-							ui.Text(c, e.Pulse.Branch).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).SingleLine()
+							ui.Text(c, e.Pulse.Branch).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).SingleLine()
 						})
 						ui.Row(c).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Children(func() {
 							if e.Pulse.MergeState != "" {
@@ -324,16 +327,16 @@ func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, color
 							}
 							if e.Pulse.Conflicted > 0 {
 								ui.Text(c, fmt.Sprintf("%s %d", wbLabel(c, "workbench.mcBlocked"), e.Pulse.Conflicted)).
-									FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.Danger)
+									FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.Danger)
 							}
 							if e.Pulse.Ahead > 0 || e.Pulse.Behind > 0 {
 								ui.Text(c, fmt.Sprintf("↑%d ↓%d", e.Pulse.Ahead, e.Pulse.Behind)).
-									FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(t.Accent)
+									FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(t.Accent)
 							}
 							dirty := e.Pulse.Staged + e.Pulse.Unstaged + e.Pulse.Untracked
 							if dirty > 0 {
 								ui.Text(c, fmt.Sprintf("%s %d", wbLabel(c, "workbench.mcDirty"), dirty)).
-									FontSize(t.Rem(12.0/textBody)).TextColor(t.Warning)
+									FontSize(t.Rem(12.0 / textBody)).TextColor(t.Warning)
 							}
 							if e.Pulse.LatestTag != "" {
 								renderRefPill(c, e.Pulse.LatestTag, "tag", false)
@@ -341,7 +344,7 @@ func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, color
 						})
 						if e.Pulse.LastCommitAt > 0 {
 							ui.Text(c, formatShortRelativeTime(c.Locale(), e.Pulse.LastCommitAt, now)).
-								Width(72).Shrink(0).FontSize(t.Rem(textSecondary/textBody)).TextColor(t.TextMuted)
+								Width(72).Shrink(0).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted)
 						}
 						quietButton(c.Key("mc-open:"+e.Path), wbLabel(c, "workbench.mcOpen"), "").
 							Height(compactHeight).Padding(0, 12).OnClick(func() {
@@ -364,9 +367,9 @@ func (a *app) renderMissionControlPage(c *ui.Context, tx locales.Messages, color
 
 func (a *app) renderConflictRadarPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-radar-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-radar-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabConflictRadar")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabConflictRadar")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			ui.TextInput(c.Key("radar-base"), &a.wb.radarBase).Width(160).Height(controlHeight).Padding(4, 12).
 				Placeholder("main").Label("Base")
 			ui.PrimaryButton(c.Key("radar-scan"), wbLabel(c, "workbench.radarRun")).Height(controlHeight).Padding(0, 16).
@@ -398,7 +401,7 @@ func (a *app) renderConflictRadarPage(c *ui.Context, tx locales.Messages, colors
 						riskCol = t.Warning
 					}
 					selected := a.wb.radarBranch == e.Ref
-					row := ui.Row(c.Key("rad:" + e.Ref)).FillWidth().Height(40).Padding(0, 12).Gap(12).
+					row := ui.Row(c.Key("rad:"+e.Ref)).FillWidth().Height(40).Padding(0, 12).Gap(12).
 						AlignItems(ui.Center).Radius(radiusControl).Cursor(ui.CursorPointer)
 					if selected {
 						row.Background(colors.selected)
@@ -409,7 +412,7 @@ func (a *app) renderConflictRadarPage(c *ui.Context, tx locales.Messages, colors
 					row.Children(func() {
 						ui.Icon(c, icons["git-branch"]).FontSize(14).TextColor(t.TextMuted).Shrink(0)
 						ui.Text(c, e.Ref).FontWeight(500).SingleLine().Grow(1).MinWidth(0)
-						ui.Text(c, riskLabel).FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(riskCol).Shrink(0)
+						ui.Text(c, riskLabel).FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(riskCol).Shrink(0)
 						if e.ConflictCount > 0 {
 							countText(c, e.ConflictCount, t.Danger)
 						}
@@ -426,10 +429,10 @@ func (a *app) renderConflictRadarPage(c *ui.Context, tx locales.Messages, colors
 							} else if rf.BothTouched {
 								col = t.Warning
 							}
-							ui.Row(c.Key("rpf:" + rf.Path)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).AlignItems(ui.Center).Children(func() {
-								ui.Text(c, rf.Path).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary/textBody)).TextColor(col)
+							ui.Row(c.Key("rpf:"+rf.Path)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).AlignItems(ui.Center).Children(func() {
+								ui.Text(c, rf.Path).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody)).TextColor(col)
 								ui.Text(c, fmt.Sprintf("+%d −%d", rf.SourceAdded, rf.SourceDel)).
-									FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(t.TextMuted).Shrink(0)
+									FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(t.TextMuted).Shrink(0)
 							})
 						}
 					})
@@ -441,7 +444,7 @@ func (a *app) renderConflictRadarPage(c *ui.Context, tx locales.Messages, colors
 
 func (a *app) renderBranchCleanupPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-cleanup-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-cleanup-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		selectedCount := 0
 		for _, checked := range a.wb.cleanupChecked {
 			if checked {
@@ -449,7 +452,7 @@ func (a *app) renderBranchCleanupPage(c *ui.Context, tx locales.Messages, colors
 			}
 		}
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabBranchCleanup")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabBranchCleanup")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			quietButton(c.Key("cl-scan"), wbLabel(c, "workbench.cleanupScan"), "refresh-cw").
 				Height(controlHeight).Padding(0, 12).Disabled(a.wb.cleanupLoading).OnClick(a.loadBranchCleanup)
 			ui.PrimaryButton(c.Key("cl-delete"), fmt.Sprintf("%s (%d)", wbLabel(c, "workbench.cleanupDelete"), selectedCount)).
@@ -479,19 +482,19 @@ func (a *app) renderBranchCleanupPage(c *ui.Context, tx locales.Messages, colors
 				for _, cand := range a.wb.cleanupScan.Candidates {
 					item := cand
 					checked := a.wb.cleanupChecked[item.Name]
-					ui.Row(c.Key("clb:" + item.Name)).FillWidth().Height(44).Padding(0, 12).Gap(12).
+					ui.Row(c.Key("clb:"+item.Name)).FillWidth().Height(44).Padding(0, 12).Gap(12).
 						AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 						ui.Checkbox(c.Key("clchk:"+item.Name), &checked, "").OnChange(func() {
 							a.wb.cleanupChecked[item.Name] = checked
 						})
 						ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 							ui.Text(c, item.Name).FontWeight(500).SingleLine()
-							ui.Text(c, item.Reason).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).SingleLine()
+							ui.Text(c, item.Reason).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).SingleLine()
 						})
 						if item.Safe {
-							ui.Text(c, wbLabel(c, "workbench.radarSafe")).FontSize(t.Rem(12.0/textBody)).TextColor(t.Success).Shrink(0)
+							ui.Text(c, wbLabel(c, "workbench.radarSafe")).FontSize(t.Rem(12.0 / textBody)).TextColor(t.Success).Shrink(0)
 						} else {
-							ui.Text(c, fmt.Sprintf("%d", item.UnmergedCount)).FontSize(t.Rem(12.0/textBody)).TextColor(t.Warning).Shrink(0)
+							ui.Text(c, fmt.Sprintf("%d", item.UnmergedCount)).FontSize(t.Rem(12.0 / textBody)).TextColor(t.Warning).Shrink(0)
 						}
 					})
 				}
@@ -502,9 +505,9 @@ func (a *app) renderBranchCleanupPage(c *ui.Context, tx locales.Messages, colors
 
 func (a *app) renderCompareRefsPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-compare-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-compare-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabCompare")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabCompare")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			ui.TextInput(c.Key("cmp-base"), &a.wb.compareBase).Width(148).Height(controlHeight).Padding(4, 8).Placeholder("main").Label("Base")
 			ui.Text(c, "→").TextColor(t.TextMuted)
 			ui.TextInput(c.Key("cmp-head"), &a.wb.compareHead).Width(148).Height(controlHeight).Padding(4, 8).Placeholder("HEAD").Label("Head")
@@ -531,7 +534,7 @@ func (a *app) renderCompareRefsPage(c *ui.Context, tx locales.Messages, colors w
 					for _, f := range res.Files {
 						file := f
 						active := a.wb.compareFile == file.Path
-						row := ui.Row(c.Key("cmpf:" + file.Path)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
+						row := ui.Row(c.Key("cmpf:"+file.Path)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
 							AlignItems(ui.Center).Radius(radiusControl).Cursor(ui.CursorPointer)
 						if active {
 							row.Background(colors.selected)
@@ -542,7 +545,7 @@ func (a *app) renderCompareRefsPage(c *ui.Context, tx locales.Messages, colors w
 						row.Children(func() {
 							ui.Text(c, path.Base(file.Path)).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody))
 							ui.Text(c, fmt.Sprintf("+%d −%d", file.Added, file.Deleted)).
-								FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(t.TextMuted).Shrink(0)
+								FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(t.TextMuted).Shrink(0)
 						})
 					}
 				})
@@ -553,7 +556,7 @@ func (a *app) renderCompareRefsPage(c *ui.Context, tx locales.Messages, colors w
 					emptyStateIcon(c, "file-code", wbLabel(c, "workbench.openDiff"))
 				} else {
 					ui.TextArea(c.Key("cmp-diff-view"), &diffText).ReadOnly(true).FillWidth().Grow(1).MinHeight(0).
-						Font(workspaceCodeFont()).FontSize(t.Rem(13.0/textBody)).KeepScrollbars(true).Label(a.wb.compareFile)
+						Font(workspaceCodeFont()).FontSize(t.Rem(13.0 / textBody)).KeepScrollbars(true).Label(a.wb.compareFile)
 				}
 			})
 		})
@@ -562,9 +565,9 @@ func (a *app) renderCompareRefsPage(c *ui.Context, tx locales.Messages, colors w
 
 func (a *app) renderTimeMachinePage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-tm-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-tm-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(12).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabTimeMachine")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabTimeMachine")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			workspaceSegmented(c.Key("tm-tabs"), &a.wb.tmTab,
 				wbLabel(c, "workbench.reflogTab"), wbLabel(c, "workbench.snapshotsTab")).
 				Label(wbLabel(c, "workbench.tabTimeMachine"))
@@ -604,9 +607,9 @@ func (a *app) renderTimeMachinePage(c *ui.Context, tx locales.Messages, colors w
 						e := entry
 						ui.Row(c.Key(fmt.Sprintf("rf:%d:%s", idx, e.SHA))).FillWidth().Height(40).Padding(0, 12).Gap(12).
 							AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
-							ui.Text(c, e.Selector).Width(92).Shrink(0).Font(workspaceCodeFont()).FontSize(t.Rem(12.0/textBody)).TextColor(t.Accent)
+							ui.Text(c, e.Selector).Width(92).Shrink(0).Font(workspaceCodeFont()).FontSize(t.Rem(12.0 / textBody)).TextColor(t.Accent)
 							ui.Text(c, e.Subject).SingleLine().Grow(1).MinWidth(0)
-							ui.Text(c, formatShortRelativeTime(c.Locale(), e.Timestamp, now)).Width(72).Shrink(0).FontSize(t.Rem(textSecondary/textBody)).TextColor(t.TextMuted)
+							ui.Text(c, formatShortRelativeTime(c.Locale(), e.Timestamp, now)).Width(72).Shrink(0).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted)
 							quietButton(c.Key(fmt.Sprintf("rf-rst:%d", idx)), wbLabel(c, "workbench.resetSoft"), "").
 								Height(compactHeight).Padding(0, 8).OnClick(func() {
 								a.runGitHuttBrMutation(wbLabel(c, "workbench.resetSoft"), func(ctx context.Context, k *backend.Kernel, rp string) error {
@@ -618,12 +621,12 @@ func (a *app) renderTimeMachinePage(c *ui.Context, tx locales.Messages, colors w
 				} else {
 					for _, snap := range a.wb.tmSnapshots {
 						s := snap
-						ui.Row(c.Key("sn:" + s.SHA)).FillWidth().Height(44).Padding(0, 12).Gap(12).
+						ui.Row(c.Key("sn:"+s.SHA)).FillWidth().Height(44).Padding(0, 12).Gap(12).
 							AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 							ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 								ui.Text(c, s.Label).FontWeight(500).SingleLine()
 								ui.Text(c, fmt.Sprintf("%s · %s", s.Kind, formatShortRelativeTime(c.Locale(), s.Timestamp, now))).
-									FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+									FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 							})
 							quietButton(c.Key("sn-rest:"+s.SHA), wbLabel(c, "workbench.restoreSnapshot"), "").
 								Height(compactHeight).Padding(0, 12).OnClick(func() {
@@ -641,13 +644,13 @@ func (a *app) renderTimeMachinePage(c *ui.Context, tx locales.Messages, colors w
 
 func (a *app) renderAbsorbPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-absorb-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-absorb-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		matched := 0
 		if a.wb.absorbPlan != nil {
 			matched = a.wb.absorbPlan.MatchedCount
 		}
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabAbsorb")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabAbsorb")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			quietButton(c.Key("abs-plan"), wbLabel(c, "workbench.absorbPlan"), "refresh-cw").
 				Height(controlHeight).Padding(0, 12).Disabled(a.wb.absorbLoading).OnClick(a.loadAbsorbPlan)
 			ui.PrimaryButton(c.Key("abs-apply"), wbLabel(c, "workbench.absorbApply")).
@@ -679,7 +682,7 @@ func (a *app) renderAbsorbPage(c *ui.Context, tx locales.Messages, colors worksp
 						AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 						ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 							ui.Text(c, h.Path).FontWeight(500).SingleLine()
-							ui.Text(c, h.Header).Font(workspaceCodeFont()).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).SingleLine()
+							ui.Text(c, h.Header).Font(workspaceCodeFont()).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).SingleLine()
 						})
 						if h.TargetSHA != "" {
 							short := h.TargetSHA
@@ -687,9 +690,9 @@ func (a *app) renderAbsorbPage(c *ui.Context, tx locales.Messages, colors worksp
 								short = short[:7]
 							}
 							ui.Text(c, fmt.Sprintf("→ %s %s", short, h.TargetSubj)).SingleLine().MaxWidth(260).
-								FontSize(t.Rem(textSecondary/textBody)).TextColor(t.Accent)
+								FontSize(t.Rem(textSecondary / textBody)).TextColor(t.Accent)
 						} else {
-							ui.Text(c, h.Reason).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).Shrink(0)
+							ui.Text(c, h.Reason).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).Shrink(0)
 						}
 					})
 				}
@@ -700,9 +703,9 @@ func (a *app) renderAbsorbPage(c *ui.Context, tx locales.Messages, colors worksp
 
 func (a *app) renderCodeSearchPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-search-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-search-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabCodeSearch")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabCodeSearch")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			workspaceSegmented(c.Key("srch-mode"), &a.wb.searchMode,
 				wbLabel(c, "workbench.searchGrep"), wbLabel(c, "workbench.searchPickaxe")).
 				Label(wbLabel(c, "workbench.tabCodeSearch"))
@@ -745,12 +748,12 @@ func (a *app) renderCodeSearchPage(c *ui.Context, tx locales.Messages, colors wo
 						} else if h.Commit != "" {
 							loc = fmt.Sprintf("%s · %s", h.Commit, h.Path)
 						}
-						ui.Text(c, loc).Width(240).Shrink(0).SingleLine().Font(workspaceCodeFont()).FontSize(t.Rem(12.0/textBody)).TextColor(t.Accent)
+						ui.Text(c, loc).Width(240).Shrink(0).SingleLine().Font(workspaceCodeFont()).FontSize(t.Rem(12.0 / textBody)).TextColor(t.Accent)
 						snippet := h.Text
 						if snippet == "" {
 							snippet = h.Subject
 						}
-						ui.Text(c, snippet).SingleLine().Grow(1).MinWidth(0).Font(workspaceCodeFont()).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+						ui.Text(c, snippet).SingleLine().Grow(1).MinWidth(0).Font(workspaceCodeFont()).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 					})
 				}
 			})
@@ -760,9 +763,9 @@ func (a *app) renderCodeSearchPage(c *ui.Context, tx locales.Messages, colors wo
 
 func (a *app) renderInsightsPage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-insights-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-insights-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(12).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabInsights")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabInsights")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			periodIdx := 1
 			switch a.wb.insightsDays {
 			case 30:
@@ -792,16 +795,16 @@ func (a *app) renderInsightsPage(c *ui.Context, tx locales.Messages, colors work
 		}
 		ui.Row(c).FillWidth().Gap(24).Padding(12, 0).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 			ui.Column(c).Gap(4).Children(func() {
-				ui.Text(c, wbLabel(c, "workbench.insightsCommits")).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
-				ui.Text(c, fmt.Sprintf("%d", rep.TotalCommits)).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).FontFeatures("tnum").TextColor(t.Accent)
+				ui.Text(c, wbLabel(c, "workbench.insightsCommits")).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
+				ui.Text(c, fmt.Sprintf("%d", rep.TotalCommits)).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).FontFeatures("tnum").TextColor(t.Accent)
 			})
 			ui.Column(c).Gap(4).Children(func() {
-				ui.Text(c, wbLabel(c, "workbench.insightsContributors")).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
-				ui.Text(c, fmt.Sprintf("%d", len(rep.Contributors))).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).FontFeatures("tnum")
+				ui.Text(c, wbLabel(c, "workbench.insightsContributors")).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
+				ui.Text(c, fmt.Sprintf("%d", len(rep.Contributors))).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).FontFeatures("tnum")
 			})
 			ui.Column(c).Gap(4).Children(func() {
-				ui.Text(c, wbLabel(c, "workbench.insightsHotspots")).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
-				ui.Text(c, fmt.Sprintf("%d", len(rep.Hotspots))).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).FontFeatures("tnum")
+				ui.Text(c, wbLabel(c, "workbench.insightsHotspots")).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
+				ui.Text(c, fmt.Sprintf("%d", len(rep.Hotspots))).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).FontFeatures("tnum")
 			})
 		})
 		ui.Scroll(c.Key("ins-scroll")).Grow(1).MinHeight(0).FillWidth().Children(func() {
@@ -844,9 +847,9 @@ func (a *app) renderInsightsPage(c *ui.Context, tx locales.Messages, colors work
 
 func (a *app) renderMaintenancePage(c *ui.Context, tx locales.Messages, colors workspaceColors) {
 	t := c.Theme()
-	ui.Column(c.Key("wb-maint-page")).Fill().Padding(20).Gap(16).Children(func() {
+	ui.Column(c.Key("wb-maint-page")).Fill().Padding(16, 20).Gap(12).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, wbLabel(c, "workbench.tabMaintenance")).FontSize(t.Rem(textHeading/textBody)).FontWeight(600).Grow(1)
+			ui.Text(c, wbLabel(c, "workbench.tabMaintenance")).FontSize(t.Rem(textHeading / textBody)).FontWeight(600).Grow(1)
 			quietButton(c.Key("mt-refresh"), wbLabel(c, "workbench.refresh"), "refresh-cw").
 				Height(controlHeight).Padding(0, 12).OnClick(a.loadMaintenance)
 		})
@@ -856,15 +859,15 @@ func (a *app) renderMaintenancePage(c *ui.Context, tx locales.Messages, colors w
 		if st := a.wb.maintStats; st != nil {
 			ui.Row(c).FillWidth().Gap(24).Padding(12, 0).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				ui.Column(c).Gap(4).Children(func() {
-					ui.Text(c, "Loose").FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+					ui.Text(c, "Loose").FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 					ui.Text(c, fmt.Sprintf("%d (%s)", st.LooseCount, st.LooseSize)).FontWeight(600).FontFeatures("tnum")
 				})
 				ui.Column(c).Gap(4).Children(func() {
-					ui.Text(c, "Packed").FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+					ui.Text(c, "Packed").FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 					ui.Text(c, fmt.Sprintf("%d (%s)", st.PackedCount, st.PackSize)).FontWeight(600).FontFeatures("tnum")
 				})
 				ui.Column(c).Gap(4).Children(func() {
-					ui.Text(c, "Packs").FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+					ui.Text(c, "Packs").FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 					ui.Text(c, fmt.Sprintf("%d", st.PackFiles)).FontWeight(600).FontFeatures("tnum")
 				})
 			})
@@ -889,7 +892,7 @@ func (a *app) renderMaintenancePage(c *ui.Context, tx locales.Messages, colors w
 		})
 		if out := strings.TrimSpace(a.wb.maintOutput); out != "" {
 			ui.TextArea(c.Key("mt-output"), &out).ReadOnly(true).FillWidth().Grow(1).MinHeight(0).
-				Font(workspaceCodeFont()).FontSize(t.Rem(12.0/textBody)).Label(wbLabel(c, "workbench.tabMaintenance"))
+				Font(workspaceCodeFont()).FontSize(t.Rem(12.0 / textBody)).Label(wbLabel(c, "workbench.tabMaintenance"))
 		}
 	})
 }

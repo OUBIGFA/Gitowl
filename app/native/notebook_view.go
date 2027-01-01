@@ -432,19 +432,13 @@ func notebookTab(c *ui.Context, title, icon, path string, active bool, selectTab
 
 func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceColors, width float32) {
 	arclang.SetLanguage(c.Locale())
-	_, winH := c.Size()
 	tabBarHeight := float32(44)
-	tabBarMargin := float32(12)
-	if winH < 660 {
-		tabBarHeight = controlHeight
-		tabBarMargin = 4
-	}
 	n := &a.notebook
 	p := a.notes()
 	if n.shown != 0 && n.width != n.shown {
 		n.inspector = n.total - n.width
 	}
-	n.width = width * .54
+	n.width = width - min(float32(400), max(float32(336), width*.35))
 	if width < 760 {
 		// Preserve readable review content after the wider divider inset.
 		n.width = width - min(float32(344), width*.55)
@@ -474,8 +468,8 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 	}
 	split := buildSplit(c.Key("notebook-split"), &splitWidth, func() {
 		c.SetTheme(baseTheme)
-		ui.Column(c.Key("note-pane")).Hidden(n.editorHidden).Fill().MinWidth(0).Padding(0, 12, 0, 0).Children(func() {
-			ui.Row(c.Key("note-tabs-bar")).Height(tabBarHeight).FillWidth().Padding(0, 0, 4, 0).Margin(0, 0, tabBarMargin, 0).
+		ui.Column(c.Key("note-pane")).Hidden(n.editorHidden).Fill().MinWidth(0).Padding(0, 12, 12, 12).Children(func() {
+			ui.Row(c.Key("note-tabs-bar")).Height(tabBarHeight).FillWidth().Margin(0, 0, 8, 0).
 				AlignItems(ui.Center).Gap(8).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				ui.ScrollHorizontal(c.Key("note-tabs")).Height(compactHeight).Grow(1).MinWidth(0).Children(func() {
 					ui.Row(c).AlignItems(ui.Center).Gap(4).Children(func() {
@@ -537,7 +531,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 				theme := *c.Theme()
 				style := theme.ScrollbarStyle.Resolve(&theme)
 				theme.ScrollbarStyle.TrackWidth = max(style.TrackWidth, style.ThumbWidth+12)
-				ui.Themed(c.Key("notebook-diff"), &theme).Grow(1).MinHeight(0).FillWidth().Children(func() { a.diffPane(c, tx, n.width-12) })
+				ui.Themed(c.Key("notebook-diff"), &theme).Grow(1).MinHeight(0).FillWidth().Children(func() { a.diffPane(c, tx, n.width-24) })
 				return
 			}
 			if d == nil {
@@ -546,8 +540,8 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 					label = tx.PopupWorking()
 				}
 				ui.Column(c).Grow(1).MinHeight(0).FillWidth().Center().Padding(24).Gap(12).Children(func() {
-					ui.Icon(c, icons["file-text"]).FontSize(28).TextColor(c.Theme().TextMuted.Alpha(0.7))
-					ui.Text(c, label).Busy(p.opening).TextAlign(ui.Center).TextColor(c.Theme().TextMuted)
+					ui.Icon(c, icons["file-code"]).FontSize(24).TextColor(c.Theme().TextMuted.Alpha(0.7))
+					ui.Text(c, label).FontSize(c.Theme().Rem(textSecondary / textBody)).Busy(p.opening).TextAlign(ui.Center).TextColor(c.Theme().TextMuted)
 				})
 				return
 			}
@@ -555,7 +549,7 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 				a.pinnedDiffView(c, d)
 				return
 			}
-			tools := ui.Row(c.Key("note-tools")).MinHeight(controlHeight).FillWidth().Padding(0, 4).Margin(0, 0, 12, 0).AlignItems(ui.Center).Gap(4)
+			tools := ui.Row(c.Key("note-tools")).MinHeight(controlHeight).FillWidth().Padding(0, 4).Margin(0, 0, 8, 0).AlignItems(ui.Center).Gap(4)
 			tools.Children(func() {
 				ui.Text(c, filepath.ToSlash(d.name)).FontSize(c.Theme().Rem(textSecondary / textBody)).SingleLine().TruncateMiddle().Grow(1).MinWidth(0).Tooltip(d.name).TextColor(c.Theme().TextMuted)
 				if d.rich != nil {
@@ -581,27 +575,23 @@ func (a *app) notebookView(c *ui.Context, tx locales.Messages, colors workspaceC
 			}
 			arclang.SetLanguage(c.Locale())
 			rich.View(c.Key(d.key()), d.rich, rich.Options{
-				Width: max(90, n.width-12), Theme: c.Theme(), FontSize: c.Theme().Rem(16.0 / textBody), LineHeight: 1.55,
+				Width: max(90, n.width-24), Theme: c.Theme(), FontSize: c.Theme().Rem(16.0 / textBody), LineHeight: 1.55,
 				LoadImage: func(src string) rich.ImageResource { return a.notebookImage(d, src, false) },
 				RetryImage: func(src string) {
 					delete(d.webImages, src)
 					a.notebookImage(d, src, true)
 					d.rich.InvalidateImage(src)
 				},
-				Outline:   n.outline,
+				Outline:    n.outline,
 				SetOutline: func(open bool) { n.outline = open },
-				OpenWiki: func(name string) { a.startNotebookSearch("wiki", name) },
-				OpenLink: func(url string) { a.openNotebookLink(d, url) },
+				OpenWiki:   func(name string) { a.startNotebookSearch("wiki", name) },
+				OpenLink:   func(url string) { a.openNotebookLink(d, url) },
 			}).Grow(1).FillWidth().MinHeight(0)
 		})
 	}, func() {
 		c.SetTheme(baseTheme)
-		inset := float32(16)
-		if n.editorHidden {
-			inset = 0
-		}
-		ui.Column(c.Key("review-pane")).Fill().MinWidth(0).Padding(0, 0, 0, inset).Children(func() {
-			ui.Row(c.Key("review-tabs")).FillWidth().Height(tabBarHeight).Padding(0, 0, 4, 0).Margin(0, 0, tabBarMargin, 0).
+		ui.Column(c.Key("review-pane")).Fill().MinWidth(0).Background(colors.rail).Padding(0, 12, 12, 12).Children(func() {
+			ui.Row(c.Key("review-tabs")).FillWidth().Height(tabBarHeight).Margin(0, 0, 8, 0).
 				AlignItems(ui.Center).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 				a.reviewTabs(c, tx, colors)
 				ui.Spacer(c)

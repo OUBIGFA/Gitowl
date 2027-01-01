@@ -494,6 +494,10 @@ func TestKernelSignInLongDiagnosticsRemainKeyboardReachableAndCopyable(t *testin
 // Artifacts never go into locales or the index; no second/demo renderer exists.
 func onboardingSnapshot(t *testing.T, tt *ui.Tester, name, locale string, dark bool) {
 	t.Helper()
+	if os.Getenv("GITOWL_NATIVE_UI_ARTIFACTS") != "" {
+		saveDesignEvidence(t, tt, "onboarding-"+name+".png")
+		return
+	}
 	if os.Getenv("GITOWL_ONBOARDING_SNAPSHOTS") != "1" {
 		return
 	}

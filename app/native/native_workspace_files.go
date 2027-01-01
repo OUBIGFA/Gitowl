@@ -75,7 +75,7 @@ func renderWorkspaceChangesList(c *ui.Context, state *nativeWorkspaceState, list
 	scrollbarWidth := baseTheme.ScrollbarStyle.Resolve(baseTheme).TrackWidth
 	list := ui.List(c.Key("workspace-changed-files"), listState, len(files), func(i int) {
 		file := files[i]
-		row := ui.Row(c.Key(file.ID)).Height(44).FillWidth().Padding(0, 4).Gap(8).AlignItems(ui.Center).Radius(radiusControl).Label(file.Path)
+		row := ui.Row(c.Key(file.ID)).Height(36).FillWidth().Padding(0, 4).Gap(4).AlignItems(ui.Center).Radius(radiusControl).Label(file.Path)
 		row.Children(func() {
 			included := callbacks.checkState(file.Path)
 			// Inclusion is independent of row selection. Keep the checkbox's
@@ -104,7 +104,7 @@ func renderWorkspaceChangesList(c *ui.Context, state *nativeWorkspaceState, list
 		if callbacks.contextMenu != nil {
 			callbacks.contextMenu(c, row, file.ID)
 		}
-	}).Grow(1).MinHeight(0).FillWidth().Gap(4).Padding(4, scrollbarWidth, 0, 0).
+	}).Grow(1).MinHeight(0).FillWidth().Gap(2).Padding(4, scrollbarWidth, 0, 0).
 		BorderWidth(1, 0, 0, 0).BorderColor(workspaceHairline(c)).Label(tx.ChangedFiles())
 	if list.Changed() {
 		var ids []string

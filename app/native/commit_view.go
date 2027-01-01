@@ -20,7 +20,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 	// keeps its exact position when review opens.
 	compact := height < 700
 	tight := height < 660
-	margin, padTop, gap := float32(16), float32(16), float32(8)
+	margin, padTop, gap := float32(12), float32(12), float32(8)
 	if tight {
 		margin, padTop, gap = 4, 8, 4
 	} else if compact {
@@ -56,7 +56,7 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 			if vm != nil && vm.DefaultSummary != nil {
 				placeholder = *vm.DefaultSummary
 			}
-			input := ui.TextInput(c.Key("commit-summary"), &a.commitSummary).FillWidth().MinHeight(actionHeight).Padding(8, 12).FontSize(c.Theme().Rem(15.0 / 15)).
+			input := ui.TextInput(c.Key("commit-summary"), &a.commitSummary).FillWidth().MinHeight(actionHeight).Padding(6, 10).FontSize(c.Theme().Rem(14.0 / textBody)).
 				Placeholder(placeholder).Label(tx.CommitSummary()).Disabled(a.composerLocked()).OnChange(a.generationDraftEdited)
 			a.focusCoreCommitMessage(input)
 			if a.coreFocusTarget == "focus-changes" && (a.status == nil || len(a.status.Files) == 0) {
@@ -99,9 +99,9 @@ func (a *app) commitForm(c *ui.Context, tx locales.Messages) {
 				if tight {
 					editorHeight = c.Theme().Rem(36.0 / 15)
 				}
-				descPadY := float32(12)
+				descPadY := float32(8)
 				if tight {
-					descPadY = 8
+					descPadY = 4
 				}
 				ui.TextArea(c.Key("commit-description"), &a.commitDescription).FillWidth().Height(editorHeight).MinHeight(editorHeight).MaxHeight(editorHeight).Padding(descPadY, 12).
 					Placeholder(tx.DescriptionPlaceholder()).Label(tx.VersionDescription()).KeepScrollbars(true).Disabled(a.composerLocked()).OnChange(a.generationDraftEdited)

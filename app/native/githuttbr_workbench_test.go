@@ -127,6 +127,61 @@ func populateRichWorkbenchState(a *app, now time.Time) {
 	}
 }
 
+func TestStudioHistoryTrackFollowsWorkspace(t *testing.T) {
+	workbench := designEvidenceApp(t, time.Now(), "history")
+	tester := designEvidenceTester(workbench, 1180, 760, "zh-Hans", true)
+	commit := workbench.commits[1]
+	label := commit.Summary + " · " + commit.SHA
+	track := visibleControl(t, tester, label, 1180, 760)
+	branch := visibleControl(t, tester, workspaceLabel("zh-Hans", "workspace.branches"), 1180, 760)
+	if track.Y < branch.Y+branch.H+8 || track.Y+track.H > 752 {
+		t.Fatalf("history track hits tool strip or window: %+v / %+v", track, branch)
+	}
+	if err := tester.Click(label); err != nil {
+		t.Fatal(err)
+	}
+	tester.Frame()
+	if workbench.workspaceHistoryFilesSHA != commit.SHA || workbench.workspaceHistorySelectionPending != 1 || workbench.workspaceHistoryRows[workbench.workspaceHistoryCursor].commit != 1 {
+		t.Fatal("track did not select the matching history record")
+	}
+	workbench.workspaceHistorySelectionPending = 0
+	workbench.loadingCommit = false
+	workbench.coreSnapshot.Selected.HistorySelection = []string{commit.SHA}
+	tester.Frame()
+	saveDesignEvidence(t, tester, "selected-history-track.png")
+	workbench.coreSnapshot.Selected.HistorySelection = append(workbench.coreSnapshot.Selected.HistorySelection, workbench.commits[0].SHA)
+	tester.Frame()
+	if node, ok := tester.AccessByRole(ui.RoleButton, label); !ok || !node.Disabled {
+		t.Fatal("track can replace a multi-selection")
+	}
+	workbench.wb.pendingRepoPath = "fixture/site"
+	tester.Frame()
+	if _, ok := tester.AccessByRole(ui.RoleButton, label); ok {
+		t.Fatal("stale history during repository switch")
+	}
+}
+
+func TestStudioToolSurfaces(t *testing.T) {
+	now := time.Now()
+	for _, locale := range []string{"zh-Hans", "zh-Hant", "en"} {
+		workbench := designEvidenceApp(t, now, "changes")
+		populateRichWorkbenchState(workbench, now)
+		workbench.setProWorkbench(true)
+		tester := designEvidenceTester(workbench, 900, 620, locale, true)
+		pages := []string{wbPageMission, wbPageRadar, wbPageCleanup, wbPageCompare, wbPageTimeMachine, wbPageAbsorb, wbPageSearch, wbPageInsights, wbPageMaintenance, wbPageEditor}
+		for _, page := range pages {
+			workbench.wb.activePage = page
+			tester.Frame()
+			visibleControl(t, tester, locales.In(locale).Settings(), 900, 620)
+			visibleControl(t, tester, nativeDialogLabel(locale, "workbench.toolbarTools"), 900, 620)
+			saveDesignEvidence(t, tester, "tools-"+locale+"-"+page+".png")
+		}
+		workbench.wb.toolsMenuOpen = true
+		tester.Frame()
+		saveDesignEvidence(t, tester, "tools-menu-"+locale+".png")
+	}
+}
+
 func TestInspectorAmendFitsPane(t *testing.T) {
 	workbench := designEvidenceApp(t, time.Now(), "changes")
 	workbench.ensureWorkbenchInitialized()

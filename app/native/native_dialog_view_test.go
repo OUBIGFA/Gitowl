@@ -81,13 +81,13 @@ func TestRepositoryDialogShowsEveryParameterWithoutFormScrolling(t *testing.T) {
 						continue
 					}
 					info, found := tt.AccessByRole(ui.RoleButton, nativeDialogLabel(locale, action.LabelKey))
-					if !found || info.Offscreen || info.Bounds.H < 40 || info.Bounds.Y+info.Bounds.H > float32(size[1]) {
+					if !found || info.Offscreen || info.Bounds.H < actionHeight || info.Bounds.Y+info.Bounds.H > float32(size[1]) {
 						t.Fatalf("dialog clips %s at %v: %+v", action.ID, size, info)
 					}
 				}
 				path, _ := tt.AccessByRole(ui.RoleTextField, nativeDialogLabel(locale, "repositoryDialog.path"))
 				choose, _ := tt.AccessByRole(ui.RoleButton, nativeDialogLabel(locale, "repositoryDialog.choose"))
-				if choose.Bounds.X < path.Bounds.X+path.Bounds.W || choose.Bounds.Y != path.Bounds.Y {
+				if choose.Bounds.X < path.Bounds.X+path.Bounds.W || choose.Bounds.Y != path.Bounds.Y || choose.Bounds.H != path.Bounds.H {
 					t.Fatalf("path chooser is detached from its input: path=%+v choose=%+v", path, choose)
 				}
 				confirm, _ := tt.AccessByRole(ui.RoleButton, nativeDialogLabel(locale, "repositoryDialog.createRepository"))
@@ -473,7 +473,7 @@ func TestWorktreeDialogKeepsPathChooserWithItsInput(t *testing.T) {
 				tt.Advance(time.Second)
 				path, _ := tt.AccessByRole(ui.RoleTextField, nativeDialogLabel(locale, "repositoryDialog.path"))
 				choose, _ := tt.AccessByRole(ui.RoleButton, nativeDialogLabel(locale, "repositoryDialog.choose"))
-				if choose.Bounds.X < path.Bounds.X+path.Bounds.W || choose.Bounds.Y != path.Bounds.Y {
+				if choose.Bounds.X < path.Bounds.X+path.Bounds.W || choose.Bounds.Y != path.Bounds.Y || choose.Bounds.H != path.Bounds.H {
 					t.Fatalf("detached chooser: path=%+v choose=%+v", path.Bounds, choose.Bounds)
 				}
 				name, _ := tt.AccessByRole(ui.RoleTextField, nativeDialogLabel(locale, "repositoryDialog.worktreeName"))

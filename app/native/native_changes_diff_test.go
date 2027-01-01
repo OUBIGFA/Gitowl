@@ -45,7 +45,7 @@ func TestHistoryDiffUsesEditorPaneBesideTimeline(test *testing.T) {
 					tester.Advance(time.Second)
 					history := visibleControl(test, tester, historyLabel, size[0], size[1])
 					diff := visibleControl(test, tester, tx.DiffTitle(), size[0], size[1])
-					if !application.reviewingFile || diff.X+diff.W >= history.X || diff.X < 12 || math.Abs(float64(diff.Y+diff.H-float32(size[1]-40))) > 1 {
+					if !application.reviewingFile || diff.X+diff.W >= history.X || diff.X < 12 || math.Abs(float64(diff.Y+diff.H-float32(size[1]-40-72-12-44))) > 1 {
 						test.Fatalf("history diff must stay left of the timeline with safe window margins: history=%+v diff=%+v", history, diff)
 					}
 					if tester.HasText(tx.SaveVersion()) || tester.HasText(tx.IncludeForSave()) || tester.HasText(tx.BackToVersion()) {
@@ -148,7 +148,7 @@ func TestChangesDiffPanelKeepsFilesDraftAndNativeEditingAcrossLayouts(t *testing
 					tt.Move(4, 4)
 					tt.Advance(time.Second)
 					saveDesignEvidence(t, tt, fmt.Sprintf("changes-expanded-%s-%d-dark-%v.png", locale, size[0], dark))
-					if diff.X+diff.W >= files.X || math.Abs(float64(diff.Y+diff.H-float32(size[1]-40))) > 1 {
+					if diff.X+diff.W >= files.X || math.Abs(float64(diff.Y+diff.H-float32(size[1]-40-12-44))) > 1 {
 						t.Fatalf("diff content lost its safe window margins: %+v in %v", diff, size)
 					}
 					if !a.reviewingFile || diff.X+diff.W >= files.X || !tt.HasText(tx.IncludeAll()) {
@@ -223,7 +223,7 @@ func TestChangesDiffPanelKeepsFilesDraftAndNativeEditingAcrossLayouts(t *testing
 					tt.Advance(time.Second)
 					image := visibleControl(t, tt, nativeImageLabel(locale, "preview"), size[0], size[1])
 					divider, ok = contentDivider(tt)
-					if !ok || image.X < 12 || image.X+image.W > divider.Bounds.X || math.Abs(float64(image.Y+image.H-float32(size[1]-40))) > 1 {
+					if !ok || image.X < 12 || image.X+image.W > divider.Bounds.X || math.Abs(float64(image.Y+image.H-float32(size[1]-40-12-44))) > 1 {
 						t.Fatalf("image preview lost the diff panel's safe margins: image=%+v divider=%+v", image, divider.Bounds)
 					}
 					saveDesignEvidence(t, tt, fmt.Sprintf("changes-image-%s-%d-dark-%v.png", locale, size[0], dark))

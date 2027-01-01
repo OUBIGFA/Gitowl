@@ -34,7 +34,7 @@ func renderRepositoryEntryFields(c *ui.Context, popup *backend.KernelPopupPresen
 			if quiet {
 				control = quietButton(c.Key(id), label, "").MinHeight(compactHeight).Padding(4, 8)
 			} else {
-				control = ui.Button(c.Key(id), label).MinHeight(actionHeight).Padding(8, 16)
+				control = ui.Button(c.Key(id), label).MinHeight(actionHeight).Padding(4, 12)
 			}
 			control.Shrink(0).Disabled(busy || action.Disabled).OnClick(func() { send(action) })
 		}
@@ -50,7 +50,7 @@ func renderRepositoryEntryFields(c *ui.Context, popup *backend.KernelPopupPresen
 		if f, ok := field("path"); ok {
 			ui.Field(c.Key("path"), nativeDialogLabel(c.Locale(), f.LabelKey), func() {
 				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.TextInput(c.Key("input"), &form.values[f.ID].text).MinHeight(actionHeight).Grow(1).MinWidth(0).
+					ui.TextInput(c.Key("input"), &form.values[f.ID].text).MinHeight(actionHeight).Padding(4, 8).Grow(1).MinWidth(0).
 						Disabled(form.busy || f.Disabled).ReadOnly(f.ReadOnly).Placeholder(f.Placeholder).OnChange(func() { changed(f) })
 					button("choose", false)
 				})

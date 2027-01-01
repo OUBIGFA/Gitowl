@@ -243,7 +243,7 @@ func TestRightPaneKeepsDraggedWidthAcrossResize(t *testing.T) {
 		a.saveWorkspaceLayout()
 	}, 1000, 700)
 	tt.Frame()
-	if a.notebook.width != 540 || a.notebook.inspector != 0 {
+	if a.notebook.width != 650 || a.notebook.inspector != 0 {
 		t.Fatalf("default split = %v / %v", a.notebook.width, a.notebook.inspector)
 	}
 	divider, ok := tt.AccessByRole(ui.RoleSplitter, "")
@@ -255,18 +255,18 @@ func TestRightPaneKeepsDraggedWidthAcrossResize(t *testing.T) {
 	tt.Move(x-60, y)
 	tt.Release(x-60, y)
 	tt.Frame()
-	if a.notebook.inspector != 520 {
+	if a.notebook.inspector != 410 {
 		t.Fatalf("dragged right pane = %v", a.notebook.inspector)
 	}
 	// A wider window grows the editor; the right pane keeps its width.
 	width = 1200
 	tt.SetSize(1200, 700)
 	tt.Frame()
-	if a.notebook.width != 680 {
+	if a.notebook.width != 790 {
 		t.Fatalf("resized editor = %v", a.notebook.width)
 	}
 	prefs, err := readWindowPreferences(path)
-	if err != nil || prefs.InspectorWidth != 520 {
+	if err != nil || prefs.InspectorWidth != 410 {
 		t.Fatalf("remembered right pane = %+v, %v", prefs, err)
 	}
 }

@@ -105,9 +105,7 @@ func TestWorkspaceOverviewReviewBackAcrossSizesAndLanguages(t *testing.T) {
 				}
 				typeDraft(t, h, tx, summary, description)
 				before := visibleControl(t, h.tt, tx.SaveVersion(), size.width, size.height)
-				// The outlined composer adds its own 12px inset and 1px border
-				// inside the 16px canvas gutter. Keep Save in the bottom 32px.
-				if before.H != 40 || before.X < projectRailWidth || before.Y+before.H < float32(size.height-32) {
+				if before.H != actionHeight || before.X < projectRailWidth || before.Y+before.H < float32(size.height-32) {
 					t.Fatalf("primary action is not naturally visible at the canvas bottom: %+v", before)
 				}
 				h.click(t, tx.OpenFile("first.txt"))
@@ -336,8 +334,8 @@ func TestWorkspaceTypeAndRenderedSelectionContrast(t *testing.T) {
 				tt.SetLocale(tag)
 				tt.SetDark(dark)
 				tx := locales.In(tag)
-				if theme.FontSize != 15 {
-					t.Fatalf("body text shrank below the agreed 15 DIP: %v", theme.FontSize)
+				if theme.FontSize != 13 {
+					t.Fatalf("shell text differs from 13 DIP: %v", theme.FontSize)
 				}
 				if runtime.GOOS == "windows" {
 					font := "Segoe UI, Microsoft YaHei UI"
@@ -361,7 +359,7 @@ func TestWorkspaceTypeAndRenderedSelectionContrast(t *testing.T) {
 					}
 				}
 				tt.SetPreferences(ui.Preferences{HighContrast: true, TextScale: 1.25})
-				if theme.FontSize != 18.75 || theme.Focus.A != 255 {
+				if theme.FontSize != 16.25 || theme.Focus.A != 255 {
 					t.Fatal("workspace overrode native text scaling or high-contrast focus")
 				}
 			})

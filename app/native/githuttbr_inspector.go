@@ -15,10 +15,7 @@ import (
 )
 
 func (a *app) githuttbrInspectorView(c *ui.Context, tx locales.Messages, colors workspaceColors, inspWidth float32) {
-	t := c.Theme()
-	ui.Column(c.Key("wb-inspector")).Fill().MinWidth(0).Background(t.Background).
-		BorderWidth(0, 0, 0, 1).BorderColor(colors.hairline).Children(func() {
-		// Inspector header bar (36 DIP aligned with center page tabs).
+	ui.Column(c.Key("wb-inspector")).Fill().MinWidth(0).Background(colors.rail).Children(func() {
 		title := wbLabel(c, "workbench.wipTitle")
 		switch a.wb.selectedKind {
 		case "commit":
@@ -26,7 +23,7 @@ func (a *app) githuttbrInspectorView(c *ui.Context, tx locales.Messages, colors 
 		case "stash":
 			title = wbLabel(c, "workbench.stashDetails")
 		}
-		ui.Row(c.Key("wb-inspector-header")).FillWidth().Height(controlHeight).Shrink(0).Padding(0, 12).Gap(8).
+		ui.Row(c.Key("wb-inspector-header")).FillWidth().Height(44).Shrink(0).Padding(0, 12).Gap(8).
 			AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 			ui.Text(c, title).FontWeight(600).SingleLine().Grow(1).MinWidth(0)
 			if a.wb.selectedKind != "wip" {
@@ -86,7 +83,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 					})
 					for _, cf := range conflicted {
 						filePath := cf.Path
-						row := ui.Row(c.Key("cf:" + filePath)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
+						row := ui.Row(c.Key("cf:"+filePath)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
 							AlignItems(ui.Center).Radius(radiusControl).Cursor(ui.CursorPointer)
 						if row.Hovered() {
 							row.Background(t.SurfaceHover)
@@ -103,7 +100,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 			// Staged Changes section.
 			ui.Column(c.Key("wb-staged-sec")).FillWidth().Gap(4).Children(func() {
 				ui.Row(c).FillWidth().Height(compactHeight).AlignItems(ui.Center).Gap(8).Children(func() {
-					ui.Text(c, wbLabel(c, "workbench.stagedChanges")).FontSize(t.Rem(textSecondary/textBody)).FontWeight(600).TextColor(t.Text)
+					ui.Text(c, wbLabel(c, "workbench.stagedChanges")).FontSize(t.Rem(textSecondary / textBody)).FontWeight(600).TextColor(t.Text)
 					countText(c, len(staged), t.Accent)
 					ui.Spacer(c)
 					if len(staged) > 0 {
@@ -125,7 +122,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 			ui.Column(c.Key("wb-unstaged-sec")).FillWidth().Gap(4).Padding(8, 0, 0, 0).
 				BorderWidth(1, 0, 0, 0).BorderColor(colors.hairline).Children(func() {
 				ui.Row(c).FillWidth().Height(compactHeight).AlignItems(ui.Center).Gap(8).Children(func() {
-					ui.Text(c, wbLabel(c, "workbench.unstagedChanges")).FontSize(t.Rem(textSecondary/textBody)).FontWeight(600).TextColor(t.Text)
+					ui.Text(c, wbLabel(c, "workbench.unstagedChanges")).FontSize(t.Rem(textSecondary / textBody)).FontWeight(600).TextColor(t.Text)
 					countText(c, len(unstaged), t.TextMuted)
 					ui.Spacer(c)
 					if len(unstaged) > 0 {
@@ -169,12 +166,12 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 					ui.Column(c).Width(240).Padding(8).Gap(4).Children(func() {
 						for _, gm := range commonGitmojis {
 							choice := gm
-							row := ui.ButtonBase(c.Key("gm:" + choice.Code)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).Justify(ui.Start)
+							row := ui.ButtonBase(c.Key("gm:"+choice.Code)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).Justify(ui.Start)
 							quietSurface(c, row).Children(func() {
 								ui.Text(c, choice.Emoji).NoWrap()
-								ui.Text(c, choice.Label).FontSize(t.Rem(textSecondary/textBody)).TextColor(t.Text)
+								ui.Text(c, choice.Label).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.Text)
 								ui.Spacer(c)
-								ui.Text(c, choice.Code).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+								ui.Text(c, choice.Code).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 							}).OnClick(func() {
 								a.commitSummary = applyGitmojiPrefix(a.commitSummary, choice.Emoji)
 								a.wb.gitmojiOpen = false
@@ -191,9 +188,9 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 				}
 				for _, cc := range shownTypes {
 					ccType := cc
-					btn := ui.ButtonBase(c.Key("cc:" + ccType)).Height(24).Padding(0, 8).Radius(radiusPill).Label(ccType)
+					btn := ui.ButtonBase(c.Key("cc:"+ccType)).Height(24).Padding(0, 8).Radius(radiusPill).Label(ccType)
 					quietSurface(c, btn).Children(func() {
-						ui.Text(c, ccType).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).NoWrap()
+						ui.Text(c, ccType).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).NoWrap()
 					}).OnClick(func() {
 						a.commitSummary = applyConventionalType(a.commitSummary, ccType)
 						a.generationDraftEdited()
@@ -215,7 +212,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 				cntColor = t.Warning
 			}
 			ui.Text(c, fmt.Sprintf("%d/%d", subjLen, commitSubjectMax)).
-				FontSize(t.Rem(12.0/textBody)).FontFeatures("tnum").TextColor(cntColor).Shrink(0)
+				FontSize(t.Rem(12.0 / textBody)).FontFeatures("tnum").TextColor(cntColor).Shrink(0)
 		})
 
 		// Live non-blocking commit linter hints.
@@ -224,7 +221,7 @@ func (a *app) renderWipComposerInspector(c *ui.Context, tx locales.Messages, col
 			if hint.Level == "error" {
 				col = t.Danger
 			}
-			ui.Text(c.Key(fmt.Sprintf("lint:%d", idx)), wbLabel(c, hint.LabelKey)).FontSize(t.Rem(12.0/textBody)).TextColor(col)
+			ui.Text(c.Key(fmt.Sprintf("lint:%d", idx)), wbLabel(c, hint.LabelKey)).FontSize(t.Rem(12.0 / textBody)).TextColor(col)
 		}
 
 		// Optional description disclosure + amend toggle. A narrow inspector
@@ -363,11 +360,11 @@ func (a *app) renderStageFileRow(c *ui.Context, tx locales.Messages, file gitcli
 			badgeCol = t.Warning
 		}
 		ui.Text(c, file.Status).Width(16).Shrink(0).Font(workspaceCodeFont()).FontWeight(600).
-			FontSize(t.Rem(12.0/textBody)).TextColor(badgeCol)
+			FontSize(t.Rem(12.0 / textBody)).TextColor(badgeCol)
 		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 			ui.Text(c, path.Base(file.Path)).SingleLine().FontSize(t.Rem(textSecondary / textBody))
 			if dir != "" {
-				ui.Text(c, dir).SingleLine().FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted)
+				ui.Text(c, dir).SingleLine().FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted)
 			}
 		})
 		actionLabel := wbLabel(c, "workbench.stageFile")
@@ -411,7 +408,7 @@ func (a *app) renderCommitDetailsInspector(c *ui.Context, tx locales.Messages, c
 	cm := *commit
 	ui.Scroll(c.Key("wb-commit-detail-scroll")).Grow(1).MinHeight(0).FillWidth().Children(func() {
 		ui.Column(c).FillWidth().Padding(16, 16, 16, 16).Gap(12).Children(func() {
-			ui.Text(c, emojifyCommitSubject(cm.Subject)).FontSize(t.Rem(16.0/textBody)).FontWeight(600)
+			ui.Text(c, emojifyCommitSubject(cm.Subject)).FontSize(t.Rem(16.0 / textBody)).FontWeight(600)
 			if len(cm.Refs) > 0 && a.wb.graphSnap != nil {
 				ui.Row(c).FillWidth().Gap(4).Wrap().Children(func() {
 					for _, g := range buildGraphRefGroups(cm.Refs, a.wb.graphSnap.Graph.Remotes) {
@@ -420,9 +417,9 @@ func (a *app) renderCommitDetailsInspector(c *ui.Context, tx locales.Messages, c
 				})
 			}
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, cm.Author).FontSize(t.Rem(textSecondary/textBody)).FontWeight(500)
+				ui.Text(c, cm.Author).FontSize(t.Rem(textSecondary / textBody)).FontWeight(500)
 				ui.Spacer(c)
-				ui.Text(c, cm.ShortHash).Font(workspaceCodeFont()).FontSize(t.Rem(13.0/textBody)).TextColor(t.TextMuted)
+				ui.Text(c, cm.ShortHash).Font(workspaceCodeFont()).FontSize(t.Rem(13.0 / textBody)).TextColor(t.TextMuted)
 				iconButton(c.Key("wb-copy-sha"), wbLabel(c, "workbench.copySHA"), "copy").Size(compactHeight, compactHeight).Padding(8).
 					OnClick(func() {
 						_ = mygo.Clipboard.Write(transfer.New(transfer.NewItem(transfer.Bytes(transfer.Text, []byte(cm.Hash)))))
@@ -430,18 +427,18 @@ func (a *app) renderCommitDetailsInspector(c *ui.Context, tx locales.Messages, c
 					})
 			})
 			if body := strings.TrimSpace(cm.Body); body != "" {
-				ui.Text(c, body).FontSize(t.Rem(textSecondary/textBody)).TextColor(t.TextMuted)
+				ui.Text(c, body).FontSize(t.Rem(textSecondary / textBody)).TextColor(t.TextMuted)
 			}
 			if len(cm.Parents) > 0 {
 				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-					ui.Text(c, wbLabel(c, "workbench.parents")).FontSize(t.Rem(12.0/textBody)).FontWeight(600).TextColor(t.TextMuted)
+					ui.Text(c, wbLabel(c, "workbench.parents")).FontSize(t.Rem(12.0 / textBody)).FontWeight(600).TextColor(t.TextMuted)
 					for _, parent := range cm.Parents {
 						pHash := parent
 						short := pHash
 						if len(short) > 7 {
 							short = short[:7]
 						}
-						quietButton(c.Key("par:" + pHash), short, "").Height(24).Padding(0, 8).
+						quietButton(c.Key("par:"+pHash), short, "").Height(24).Padding(0, 8).
 							OnClick(func() {
 								a.wb.selectedKind = "commit"
 								a.wb.selectedSHA = pHash
@@ -490,13 +487,13 @@ func (a *app) renderCommitDetailsInspector(c *ui.Context, tx locales.Messages, c
 			// Changed files in selected commit (from Core snapshot history files).
 			if a.coreSnapshot != nil && a.coreSnapshot.Selected != nil && len(a.coreSnapshot.Selected.HistoryFiles) > 0 {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-					ui.Text(c, wbLabel(c, "workbench.changedFiles")).FontSize(t.Rem(textSecondary/textBody)).FontWeight(600)
+					ui.Text(c, wbLabel(c, "workbench.changedFiles")).FontSize(t.Rem(textSecondary / textBody)).FontWeight(600)
 					countText(c, len(a.coreSnapshot.Selected.HistoryFiles), t.TextMuted)
 				})
 				for idx, hf := range a.coreSnapshot.Selected.HistoryFiles {
 					file := hf
 					fileIdx := idx
-					row := ui.Row(c.Key("hf:" + file.ID)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
+					row := ui.Row(c.Key("hf:"+file.ID)).FillWidth().Height(compactHeight).Padding(0, 8).Gap(8).
 						AlignItems(ui.Center).Radius(radiusControl).Cursor(ui.CursorPointer)
 					if row.Hovered() {
 						row.Background(t.SurfaceHover)
@@ -507,7 +504,7 @@ func (a *app) renderCommitDetailsInspector(c *ui.Context, tx locales.Messages, c
 					})
 					row.Children(func() {
 						ui.Text(c, path.Base(file.Path)).SingleLine().Grow(1).MinWidth(0).FontSize(t.Rem(textSecondary / textBody))
-						ui.Text(c, fileStatus(tx, file.Status)).FontSize(t.Rem(12.0/textBody)).TextColor(t.TextMuted).Shrink(0)
+						ui.Text(c, fileStatus(tx, file.Status)).FontSize(t.Rem(12.0 / textBody)).TextColor(t.TextMuted).Shrink(0)
 					})
 				}
 			}
@@ -533,7 +530,7 @@ func (a *app) renderStashDetailsInspector(c *ui.Context, tx locales.Messages, co
 	st := *stash
 	ui.Column(c.Key("wb-stash-details")).Fill().Padding(16).Gap(12).Children(func() {
 		renderRefPill(c, st.Ref, "stash", false)
-		ui.Text(c, st.Message).FontSize(t.Rem(16.0/textBody)).FontWeight(600)
+		ui.Text(c, st.Message).FontSize(t.Rem(16.0 / textBody)).FontWeight(600)
 		ui.Row(c).FillWidth().Gap(8).Wrap().Padding(8, 0).BorderWidth(1, 0, 1, 0).BorderColor(colors.hairline).Children(func() {
 			quietButton(c.Key("st-apply"), wbLabel(c, "workbench.applyStash"), "").Height(36).Padding(0, 12).OnClick(func() {
 				a.runGitHuttBrMutation(wbLabel(c, "workbench.applyStash"), func(ctx context.Context, k *backend.Kernel, rp string) error {

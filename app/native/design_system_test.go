@@ -131,25 +131,21 @@ func TestWorkspaceTitleBarResponsiveRemotePlacement(t *testing.T) {
 		a := designEvidenceApp(t, now, "changes")
 		tt := designEvidenceTester(a, tc.width, tc.height, "zh-Hans", false)
 		tx := locales.In("zh-Hans")
-		// Tier 1 (48 DIP repo tab bar) clears the 138 DIP native caption area.
 		switcher := visibleControl(t, tt, nativeDialogLabel("zh-Hans", "workbench.repoSwitcher"), tc.width, tc.height)
-		if switcher.Y < 0 || switcher.Y+switcher.H > 48 || switcher.X+switcher.W > float32(tc.width)-138 {
+		if switcher.Y < 4 || switcher.Y+switcher.H > 48 || switcher.X+switcher.W > float32(tc.width)-138 {
 			t.Fatalf("%dx%d top repo bar intruded into window caption area: switcher=%+v", tc.width, tc.height, switcher)
 		}
-		// Tier 2 (44 DIP Git action toolbar) keeps remote and inspector controls within [48, 92].
-		// The basic workbench shows the professional view toggle there, and the
-		// expanded one adds the inspector toggle in the same band.
 		pro := visibleControl(t, tt, nativeDialogLabel("zh-Hans", "workbench.proView"), tc.width, tc.height)
-		if pro.Y < 48 || pro.Y+pro.H > 92 {
-			t.Fatalf("%dx%d professional view toggle left [48,92] band: %+v", tc.width, tc.height, pro)
+		if pro.Y < float32(tc.height-36) || pro.Y+pro.H > float32(tc.height-4) {
+			t.Fatalf("%dx%d professional view toggle outside designated strip: %+v", tc.width, tc.height, pro)
 		}
 		a.setProWorkbench(true)
 		tt.Frame()
 		pull := visibleControl(t, tt, tx.PullUpdates(), tc.width, tc.height)
 		push := visibleControl(t, tt, tx.PushChanges(), tc.width, tc.height)
 		insp := visibleControl(t, tt, nativeDialogLabel("zh-Hans", "workbench.toolbarInspector"), tc.width, tc.height)
-		if pull.Y < 48 || pull.Y+pull.H > 92 || push.Y < 48 || push.Y+push.H > 92 || insp.Y < 48 || insp.Y+insp.H > 92 {
-			t.Fatalf("%dx%d action toolbar controls left [48,92] band: pull=%+v push=%+v insp=%+v", tc.width, tc.height, pull, push, insp)
+		if pull.Y < 4 || pull.Y+pull.H > 48 || push.Y != pull.Y || push.X+push.W > float32(tc.width-150) || insp.Y != pro.Y {
+			t.Fatalf("%dx%d action toolbar controls outside designated strip: pull=%+v push=%+v insp=%+v", tc.width, tc.height, pull, push, insp)
 		}
 	}
 }

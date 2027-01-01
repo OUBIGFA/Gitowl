@@ -864,7 +864,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 	}
 	searchLabel := workspaceLabel(c.Locale(), "workspace.searchProjects")
 	search := ui.SearchField(c.Key("project-search"), &a.coreProjectFilter).Height(controlHeight).FillWidth().Shrink(0).
-		Margin(12, 0, 8, 0).Label(searchLabel).Placeholder(searchLabel).Disabled(!a.ready).
+		Margin(4, 0, 8, 0).Label(searchLabel).Placeholder(searchLabel).Disabled(!a.ready).
 		OnChange(a.filterCoreProjects)
 	// The menu's original foldout becomes focus in the persistent project rail.
 	// Acknowledge only after focus is placed; never retain this frame's Element.
@@ -938,7 +938,7 @@ func (a *app) coreProjectList(c *ui.Context, tx locales.Messages, colors workspa
 		if repository.Alias != nil {
 			name = *repository.Alias
 		}
-		button := ui.ButtonBase(c.Key(repository.Path)).Height(controlHeight).FillWidth().Padding(4, 12).Gap(8).
+		button := ui.ButtonBase(c.Key(repository.Path)).Height(controlHeight).FillWidth().Padding(4, 8).Gap(6).
 			Label(name).Tooltip(repository.Path).Disabled(!canSelect)
 		quietSurface(c, button)
 		button.PopoverMenu(func(m *ui.Menu) { a.renderRepositoryMenu(m, c.Locale(), repository.KernelRepositoryReference) })

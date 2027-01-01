@@ -71,13 +71,14 @@ func (a *app) diffFileStep(delta int) bool {
 }
 
 func (a *app) diffNavigation(c *ui.Context) {
-	ui.Row(c.Key("diff-navigation")).FillWidth().MinHeight(compactHeight).AlignItems(ui.Center).Gap(4).Wrap().Margin(0, 0, 8, 0).Children(func() {
+	ui.Row(c.Key("diff-navigation")).FillWidth().MinHeight(36).Shrink(0).AlignItems(ui.Center).Gap(4).Wrap().Padding(6, 0, 0, 0).Margin(8, 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(workspaceHairline(c)).Children(func() {
 		notebookIcon(c, "previous-file", bookLabel(c, "PreviousFile"), "arrow-left", func() { a.diffFileStep(-1) }).Disabled(a.loadingDiff)
 		notebookIcon(c, "next-file", bookLabel(c, "NextFile"), "chevron-right", func() { a.diffFileStep(1) }).Disabled(a.loadingDiff)
 		p := a.preview
 		if p == nil || len(p.patches) == 0 {
 			return
 		}
+		ui.Spacer(c)
 		notebookIcon(c, "previous-change", bookLabel(c, "PreviousChange"), "arrow-up", func() {
 			if p.navigateHunk(-1) {
 				a.patchList.list().ScrollIntoView(p.activePatch)

@@ -15,16 +15,16 @@ const projectRailWidth float32 = 232
 // Design authority: references/ui-design.md. Keep semantic colors and shared
 // metrics here; new screens consume this scale instead of inventing a palette.
 const (
-	radiusSurface float32 = 16 // Dialogs and floating panels
-	radiusControl float32 = 8  // Buttons, inputs, tabs and rows
-	radiusInner   float32 = 8  // Status labels and hunk headers
-	radiusPill    float32 = 8  // Release labels share the small-control radius
-	controlHeight float32 = 36
-	actionHeight  float32 = 40
-	compactHeight float32 = 32
-	textBody      float32 = 15
-	textSecondary float32 = 14
-	textHeading   float32 = 24
+	radiusSurface float32 = 12
+	radiusControl float32 = 6
+	radiusInner   float32 = 4
+	radiusPill    float32 = 6
+	controlHeight float32 = 32
+	actionHeight  float32 = 32
+	compactHeight float32 = 28
+	textBody      float32 = 13
+	textSecondary float32 = 12
+	textHeading   float32 = 18
 )
 
 var (
@@ -57,23 +57,23 @@ func setWorkspaceTheme(c *ui.Context) workspaceColors {
 	colors := workspaceColors{rail: t.Surface, selected: t.SurfacePressed, hairline: t.Border}
 	if !c.Preferences().HighContrast {
 		if t.Dark {
-			t.Background, t.Surface = ui.Hex("#19191b"), ui.Hex("#222226")
-			t.SurfaceHover, t.SurfacePressed = ui.Hex("#2b2b30"), ui.Hex("#34343a")
-			t.Border, t.Text, t.TextMuted = ui.Hex("#3e3e46"), ui.Hex("#ededef"), ui.Hex("#a6a6b0")
+			t.Background, t.Surface = ui.Hex("#0c0c0d"), ui.Hex("#101011")
+			t.SurfaceHover, t.SurfacePressed = ui.Hex("#262628"), ui.Hex("#343437")
+			t.Border, t.Text, t.TextMuted = ui.Hex("#36363a"), ui.Hex("#ededef"), ui.Hex("#a6a6b0")
 			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#c5b5dd"), ui.Hex("#d6c9e7"), ui.Hex("#b4a2d0"), ui.Hex("#251b32")
 			t.Selection, t.Focus = ui.RGBA(197, 181, 221, 0.24), ui.Hex("#c5b5dd")
 			t.Danger, t.Warning, t.Success = dangerOnDark, ui.Hex("#d8bd87"), ui.Hex("#a0c6aa")
 			t.Scrollbar = ui.Hex("#8e8e96").Alpha(0.55)
-			colors = workspaceColors{rail: ui.Hex("#131315"), selected: t.SurfacePressed, hairline: ui.Hex("#2c2c32")}
+			colors = workspaceColors{rail: ui.Hex("#171718"), selected: t.SurfacePressed, hairline: ui.Hex("#28282b")}
 		} else {
-			t.Background, t.Surface = ui.Hex("#ffffff"), ui.Hex("#fafafb")
+			t.Background, t.Surface = ui.Hex("#ffffff"), ui.Hex("#f2f2f4")
 			t.SurfaceHover, t.SurfacePressed = ui.Hex("#f0f0f3"), ui.Hex("#ececf0")
-			t.Border, t.Text, t.TextMuted = ui.Hex("#ccccd2"), ui.Hex("#181818"), ui.Hex("#6a6a6a")
+			t.Border, t.Text, t.TextMuted = ui.Hex("#ccccd2"), ui.Hex("#181818"), ui.Hex("#606064")
 			t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = ui.Hex("#4b3267"), ui.Hex("#5c417a"), ui.Hex("#39234f"), ui.Hex("#ffffff")
 			t.Selection, t.Focus = ui.RGBA(75, 50, 103, 0.16), ui.Hex("#6b4b8c")
 			t.Danger, t.Warning, t.Success = dangerOnLight, ui.Hex("#795b22"), ui.Hex("#32623f")
 			t.Scrollbar = ui.Hex("#8e8e96").Alpha(0.55)
-			colors = workspaceColors{rail: ui.Hex("#f7f7f8"), selected: t.SurfacePressed, hairline: ui.Hex("#e0e0e5")}
+			colors = workspaceColors{rail: ui.Hex("#f8f8f9"), selected: t.SurfacePressed, hairline: ui.Hex("#e0e0e5")}
 		}
 	}
 	c.SetTheme(&t)
@@ -86,9 +86,9 @@ func workspaceColorsFor(c *ui.Context) workspaceColors {
 		return workspaceColors{rail: t.Surface, selected: t.SurfacePressed, hairline: t.Border}
 	}
 	if t.Dark {
-		return workspaceColors{rail: ui.Hex("#131315"), selected: ui.Hex("#34343a"), hairline: ui.Hex("#2c2c32")}
+		return workspaceColors{rail: ui.Hex("#171718"), selected: ui.Hex("#343437"), hairline: ui.Hex("#28282b")}
 	}
-	return workspaceColors{rail: ui.Hex("#f7f7f8"), selected: ui.Hex("#ececf0"), hairline: ui.Hex("#e0e0e5")}
+	return workspaceColors{rail: ui.Hex("#f8f8f9"), selected: ui.Hex("#ececf0"), hairline: ui.Hex("#e0e0e5")}
 }
 
 func workspaceHairline(c *ui.Context) ui.Color {

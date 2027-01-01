@@ -83,20 +83,29 @@ func renderKernelOnboarding(c *ui.Context, tx locales.Messages, state *backend.K
 		actions.Advance("Start")
 	}
 	ui.Row(c.Key("kernel-onboarding")).Fill().AlignItems(ui.Stretch).FontWeight(400).Children(func() {
-		ui.Column(c.Key("setup-rail")).Width(projectRailWidth).FillHeight().Shrink(0).Background(colors.rail).
+		ui.Column(c.Key("setup-rail")).Width(264).FillHeight().Shrink(0).Background(colors.rail).
 			BorderWidth(0, 1, 0, 0).BorderColor(colors.hairline).Children(func() {
 			bar := c.TitleBar()
 			ui.Row(c).Height(max(48, bar.Height)).Padding(0, 20, 0, 20+bar.Left).AlignItems(ui.Center).DragWindow().Children(func() {
-				ui.Text(c, tx.AppName()).FontSize(c.Theme().Rem(17.0 / 15)).FontWeight(500)
+				ui.Text(c, tx.AppName()).FontSize(c.Theme().Rem(textHeading / textBody)).FontWeight(500)
 			})
-			ui.Column(c).Padding(24, 12).Gap(8).Label(tx.OnboardingSteps()).Children(func() {
+			ui.Column(c).Padding(12, 16).Gap(4).Label(tx.OnboardingSteps()).Children(func() {
 				for i, label := range []string{tx.OnboardingAccountStep(), tx.OnboardingAuthorStep()} {
 					active := (i == 1) == (state.Step == "ConfigureGit")
-					row := ui.Row(c.Key(i)).FillWidth().Padding(8, 12).Radius(radiusControl).AlignItems(ui.Center)
+					row := ui.Row(c.Key(i)).FillWidth().Height(44).Padding(0, 12).Gap(10).Radius(radiusControl).AlignItems(ui.Center)
 					if active {
 						row.Background(colors.selected)
 					}
 					row.Children(func() {
+						symbol := "server"
+						if i == 1 {
+							symbol = "file-text"
+						}
+						ink := c.Theme().TextMuted
+						if active {
+							ink = c.Theme().Accent
+						}
+						ui.Icon(c, icons[symbol]).FontSize(16).TextColor(ink)
 						text := ui.Text(c, label).TextColor(c.Theme().TextMuted)
 						if active {
 							text.TextColor(c.Theme().Text).FontWeight(500).Current(ui.CurrentStep)
@@ -110,21 +119,21 @@ func renderKernelOnboarding(c *ui.Context, tx locales.Messages, state *backend.K
 		ui.Column(c.Key(form.session)).Grow(1).MinWidth(0).FillHeight().Children(func() {
 			bar := c.TitleBar()
 			ui.Row(c).Height(max(48, bar.Height)).Shrink(0).Padding(0, bar.Right+padding, 0, padding).DragWindow()
-			ui.Column(c).Grow(1).MinHeight(0).FillWidth().MaxWidth(880).AlignSelf(ui.Center).Padding(24, padding).Gap(20).Children(func() {
+			ui.Column(c).Grow(1).MinHeight(0).FillWidth().MaxWidth(760).AlignSelf(ui.Start).Padding(12, padding, 24, padding).Gap(16).Children(func() {
 				switch state.Step {
 				case "Start":
 					onboardingHeading(c, tx.OnboardingTitle())
-					ui.Scroll(c.Key("start-body")).Grow(1).MinHeight(0).FillWidth().Gap(24).Children(func() {
+					ui.Scroll(c.Key("start-body")).Grow(1).MinHeight(0).FillWidth().Gap(16).Children(func() {
 						ui.Text(c, tx.OnboardingIntro()).TextColor(c.Theme().TextMuted).Shrink(0)
 						ui.Row(c).Gap(12).Wrap().FillWidth().Shrink(0).Children(func() {
-							ui.PrimaryButton(c.Key("dotcom"), tx.OnboardingDotcom()).Height(44).Padding(8, 16).FontWeight(500).AutoFocus().
+							ui.PrimaryButton(c.Key("dotcom"), tx.OnboardingDotcom()).Height(36).Padding(4, 16).FontWeight(500).AutoFocus().
 								Disabled(form.busy || state.Loading || actions.Advance == nil).OnClick(func() { advance("SignInToDotComWithBrowser") })
-							ui.Button(c.Key("enterprise"), tx.OnboardingEnterprise()).Height(44).Padding(8, 16).FontWeight(500).
+							ui.Button(c.Key("enterprise"), tx.OnboardingEnterprise()).Height(36).Padding(4, 16).FontWeight(500).
 								Disabled(form.busy || state.Loading || actions.Advance == nil).OnClick(func() { advance("SignInToEnterprise") })
 						})
 						ui.Text(c, tx.OnboardingBrowserOnly()).Shrink(0)
 						ui.Link(c, tx.OnboardingCreateAccount(), "https://github.com/join?source=github-desktop").AlignSelf(ui.Start)
-						ui.Button(c.Key("skip"), tx.OnboardingSkip()).Height(actionHeight).Padding(8, 16).AlignSelf(ui.Start).
+						quietButton(c.Key("skip"), tx.OnboardingSkip(), "folder-open").Height(actionHeight).Padding(4, 12).AlignSelf(ui.Start).
 							Disabled(form.busy || state.Loading || actions.Advance == nil).OnClick(func() { advance("ConfigureGit") })
 						onboardingRequestStatus(c, tx, state.Loading || form.busy, form.err)
 					})
@@ -293,9 +302,9 @@ func onboardingAuthor(c *ui.Context, tx locales.Messages, state *backend.KernelO
 		onboardingRequestStatus(c, tx, blocked, form.err)
 	})
 	ui.Row(c.Key("author-actions")).Gap(12).Wrap().FillWidth().Shrink(0).Children(func() {
-		ui.PrimaryButton(c.Key("finish"), tx.OnboardingFinish()).Height(44).Padding(8, 20).FontWeight(500).
+		ui.PrimaryButton(c.Key("finish"), tx.OnboardingFinish()).Height(36).Padding(4, 20).FontWeight(500).
 			Disabled(blocked || actions.Configure == nil || form.useAccount && (state.Account == nil || !slices.Contains(state.Account.Emails, form.accountEmail))).OnClick(save)
-		ui.Button(c.Key("cancel"), tx.Cancel()).Height(44).Padding(8, 16).Disabled(form.canceling || actions.Advance == nil).OnClick(cancel)
+		ui.Button(c.Key("cancel"), tx.Cancel()).Height(36).Padding(4, 16).Disabled(form.canceling || actions.Advance == nil).OnClick(cancel)
 	})
 }
 
