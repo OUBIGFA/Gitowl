@@ -576,7 +576,7 @@ export async function validateRuntime(root: string, reference: Artifact) {
   )
   check(
     config.name === 'Gitowl' &&
-      config.version === '0.1.0' &&
+      config.version === '0.2.0' &&
       config.identifier === 'io.github.oubigfa.gitowl',
     'Fixed native product identity changed'
   )
@@ -1023,7 +1023,7 @@ export async function validateAcceptance(root: string, receiptPath: string) {
   )
   return {
     product: 'Gitowl',
-    version: '0.1.0',
+    version: '0.2.0',
     identifier: 'io.github.oubigfa.gitowl',
     originalCore: 'desktop/desktop',
     sourceDigest: source.sourceDigest,
@@ -1091,7 +1091,7 @@ export async function validatePackagedExecutable(
       values.every(
         v =>
           v.ProductName === 'Gitowl' &&
-          v.ProductVersion === '0.1.0' &&
+          v.ProductVersion === '0.2.0' &&
           v.OriginalFilename === 'Gitowl.exe' &&
           v.MyGoIdentifier === 'io.github.oubigfa.gitowl'
       ),
@@ -1120,7 +1120,7 @@ export async function validatePackagedAssets(
     'icons',
     'logo.png',
     'build-info.json',
-    'gitowl-setup-0.1.0-amd64.exe',
+    'gitowl-setup-0.2.0-amd64.exe',
     '.mygo-files',
   ])
   for (const name of await readdir(stage)) {
@@ -1176,7 +1176,7 @@ export async function validatePackagedAssets(
   )
   const installer = await artifact(
     root,
-    `${directory}/gitowl-setup-0.1.0-amd64.exe`
+    `${directory}/gitowl-setup-0.2.0-amd64.exe`
   )
   check(
     (await captureSourceTreeEvidence(root)).sourceDigest ===

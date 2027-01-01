@@ -148,7 +148,7 @@ func productVersion() string {
 	if version := mygo.App.Version(); version != "" {
 		return version
 	}
-	return "0.1.0"
+	return "0.2.0"
 }
 
 func (a *app) interfaceVersionView(c *ui.Context, tx locales.Messages) {

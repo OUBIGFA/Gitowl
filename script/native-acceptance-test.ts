@@ -143,7 +143,7 @@ async function fixture(t: { after: (fn: () => Promise<void>) => void }) {
   })
   await json('app/native/mygo.json', {
     name: 'Gitowl',
-    version: '0.1.0',
+    version: '0.2.0',
     identifier: 'io.github.oubigfa.gitowl',
     resources: [
       '../static/logos/gitowl/logo.png',
@@ -859,7 +859,7 @@ it('checks trimmed Windows executable identity without requiring omitted linker 
       { lang: 1033, codepage: 1200 },
       {
         ProductName: name,
-        ProductVersion: '0.1.0',
+        ProductVersion: '0.2.0',
         OriginalFilename: 'Gitowl.exe',
         MyGoIdentifier: 'io.github.oubigfa.gitowl',
       }

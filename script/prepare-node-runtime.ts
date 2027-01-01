@@ -303,7 +303,7 @@ async function prepare() {
       JSON.stringify({
         name: 'gitowl-backend',
         productName: 'Gitowl',
-        version: '0.1.0',
+        version: '0.2.0',
         bundleID: 'io.github.oubigfa.gitowl',
         main: 'main.js',
         private: true,

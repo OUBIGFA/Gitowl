@@ -1,6 +1,6 @@
 # Gitowl 原生测试安装器
 
-产品版本固定为 `0.1.0`，标识为 `io.github.oubigfa.gitowl`。测试迭代使用内部构建号、Git 源码树和 SHA-256 区分，不改变用户数据目录。界面使用 MyGo，生产后台使用同进程 Go；完整结构及旧数据迁移见 [后台说明](native-backend.md)。
+产品版本固定为 `0.2.0`，标识为 `io.github.oubigfa.gitowl`。测试迭代使用内部构建号、Git 源码树和 SHA-256 区分，不改变用户数据目录。界面使用 MyGo，生产后台使用同进程 Go；完整结构及旧数据迁移见 [后台说明](native-backend.md)。
 
 ## 本地构建
 
@@ -14,8 +14,8 @@ npm run build:native
 
 固定输出：
 
-- `output/release/Gitowl-0.1.0-Setup.exe`
-- `output/release/Gitowl-0.1.0-Setup.exe.sha256`
+- `output/release/Gitowl-0.2.0-Setup.exe`
+- `output/release/Gitowl-0.2.0-Setup.exe.sha256`
 - `output/release/build-info.json`
 
 构建入口检查暂存源码树、运行时输入和最终安装器哈希。临时包放在 `_temp/native-packages/<构建号>/`，同一构建号不重复覆盖。安装包校验完成后才替换固定文件。该入口不提交、不推送、不创建标签或 Release，也不执行用户安装版的安装、升级和卸载验收。

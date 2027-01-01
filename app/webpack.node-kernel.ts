@@ -139,7 +139,7 @@ const config: webpack.Configuration = {
     new webpack.DefinePlugin({
       ...getReplacements(),
       __APP_NAME__: JSON.stringify('Gitowl'),
-      __APP_VERSION__: JSON.stringify('0.1.0'),
+      __APP_VERSION__: JSON.stringify('0.2.0'),
       __PROCESS_KIND__: JSON.stringify('native-service'),
       __UPDATES_URL__: JSON.stringify(''),
     }),

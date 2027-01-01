@@ -30,7 +30,7 @@ func nativeJSON(ctx context.Context, client *http.Client, method, address string
 		request.Header = make(http.Header)
 	}
 	request.Header.Set("Accept", "application/json")
-	request.Header.Set("User-Agent", "Gitowl/0.1.0")
+	request.Header.Set("User-Agent", "Gitowl/0.2.0")
 	if body != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
